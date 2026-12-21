@@ -1492,6 +1492,20 @@
         );
       }
 
+      function markCommsReadOnServer(kind, ids) {
+        if (!state.currentUser || !Array.isArray(ids) || ids.length === 0) return;
+        const uName = state.currentUser.name;
+        if (hasGasRun()) {
+          google.script.run.markCommsRead(kind, ids, uName);
+        } else if (state.gasUrl) {
+          fetch(state.gasUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ authAction: "mark_comms_read", kind: kind, ids: ids, userName: uName })
+          }).catch(() => {});
+        }
+      }
+
       function loadComms(showToastMsg) {
         if (!state.currentUser) return;
         const uName = state.currentUser.name, uRole = state.currentUser.role;
@@ -3217,37 +3231,7 @@
       function monthDays() { return Array.from({ length: new Date(state.year, state.month, 0).getDate() }, (_, i) => i + 1); }
 
       function exportAttendanceExcel() {
-        const excelHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>body{font-family:"Times New Roman",serif;font-size:10.5pt;}table{border-collapse:collapse;width:100%;}th,td{border:0.5pt solid #000;padding:3px 4px;text-align:center;}th{background:#e6f4f1;}.l{text-align:left;}.r{text-align:right;}.we{background:#d8d8d8;}.ho{background:#d8c8f0;}.sum td{background:#e6f4f1;font-weight:bold;}</style></head><body>' + buildAttendancePrintInnerHtml() + '
-  <script>
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").then(function (reg) {
-          // Tu dong kiem tra ban cap nhat moi moi 5 phut khi dang mo app
-          setInterval(function () { reg.update().catch(function () {}); }, 300000);
-          reg.addEventListener("updatefound", function () {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener("statechange", function () {
-              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                if (typeof showToast === "function") {
-                  showToast("🔄 Đang cập nhật phiên bản mới...");
-                }
-                newWorker.postMessage({ type: "SKIP_WAITING" });
-              }
-            });
-          });
-        }).catch(function () {});
-
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener("controllerchange", function () {
-          if (refreshing) return;
-          refreshing = true;
-          window.location.reload();
-        });
-      });
-    }
-  </script>
-</body></html>';
+        const excelHtml = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="UTF-8" /><style>body{font-family:"Times New Roman",serif;font-size:10.5pt;}table{border-collapse:collapse;width:100%;}th,td{border:0.5pt solid #000;padding:3px 4px;text-align:center;}th{background:#e6f4f1;}.l{text-align:left;}.r{text-align:right;}.we{background:#d8d8d8;}.ho{background:#d8c8f0;}.sum td{background:#e6f4f1;font-weight:bold;}</style></head><body>' + buildAttendancePrintInnerHtml() + '</body></html>';
         const fileName = "Bang_cham_cong_thuong_truc_T" + pad2(state.month) + "_" + state.year + ".xls";
         const a = document.createElement("a");
         a.href = URL.createObjectURL(new Blob(["\uFEFF" + excelHtml], { type: "application/vnd.ms-excel;charset=utf-8" }));
@@ -3598,6 +3582,32 @@
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
       else initApp();
     })();
+  </script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./sw.js").then(function (reg) {
+          // Tu dong kiem tra ban cap nhat moi moi 5 phut khi dang mo app
+          setInterval(function () { reg.update().catch(function () {}); }, 300000);
+          reg.addEventListener("updatefound", function () {
+            const newWorker = reg.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener("statechange", function () {
+              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: "SKIP_WAITING" });
+              }
+            });
+          });
+        }).catch(function () {});
+
+        let refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (refreshing) return;
+          refreshing = true;
+          window.location.reload();
+        });
+      });
+    }
   </script>
 </body>
 </html>
