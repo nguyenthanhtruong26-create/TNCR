@@ -1,4 +1,4 @@
-const APP_VERSION = 'v5.0.1';
+const APP_VERSION = 'v5.0.2';
 const CACHE_NAME = 'khoa-tiet-nieu-pwa-' + APP_VERSION;
 const SHELL = ['./', './index.html', './manifest.json', './icon.svg'];
 
