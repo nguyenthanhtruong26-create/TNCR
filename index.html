@@ -139,7 +139,6 @@
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .tab-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .date-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .label-inline { font-size: 12px; font-weight: 700; color: var(--slate-500); text-transform: uppercase; }
 
     .admin-bar { background: var(--amber-50); border: 1px solid var(--amber-200); border-radius: 16px; padding: 15px; display: grid; gap: 12px; }
     .admin-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -352,7 +351,7 @@
     }
   </style>
 
-  <!-- PWA V6 + OneSignal Web Push -->
+  <!-- PWA + OneSignal Web Push v16 -->
   <meta name="theme-color" content="#0f766e" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -367,6 +366,7 @@
     OneSignalDeferred.push(async function (OneSignal) {
       await OneSignal.init({
         appId: "073e40cb-c3ad-4fd4-89ea-d53ac62679fc",
+        safari_web_id: "web.onesignal.auto.1c37df9c-8758-44e1-8c70-ca60be31b10e",
         serviceWorkerParam: { scope: "/TNCR/" },
         serviceWorkerPath: "OneSignalSDKWorker.js",
         notifyButton: { enable: true }
@@ -378,7 +378,6 @@
   </script>
 </head>
 <body>
-
   <section id="loginScreen" class="login-screen">
     <div class="login-card">
       <div class="login-head">
@@ -386,12 +385,10 @@
         <h1>Phân Công - Chấm Công - Đăng Ký Phép</h1>
         <p>Đơn vị: Bệnh viện Chợ Rẫy • Khoa Ngoại tiết niệu</p>
       </div>
-
       <div class="login-tabs">
         <button id="loginTabStaff" type="button" class="login-tab-btn active">Nhân viên / ĐDT</button>
         <button id="loginTabAdmin" type="button" class="login-tab-btn">Quản trị (Admin)</button>
       </div>
-
       <div id="staffLoginPane">
         <div class="field">
           <label id="loginStaffSearchLabel" for="loginStaffSearch">Tìm nhanh họ tên (không dấu) hoặc Mã số NV</label>
@@ -405,7 +402,7 @@
           <label for="loginStaffPassword">Mật khẩu của bạn <span class="req">*</span></label>
           <div class="pwd-wrap">
             <input id="loginStaffPassword" type="password" placeholder="Nhập mật khẩu bạn đã tạo" autocomplete="current-password" />
-            <button type="button" class="pwd-toggle-btn" data-toggle-pwd="loginStaffPassword" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">👁</button>
+            <button type="button" class="pwd-toggle-btn" data-toggle-pwd="loginStaffPassword" aria-label="Hiện hoặc ẩn mật khẩu">👁</button>
           </div>
           <label class="remember-row">
             <input id="rememberStaffPwd" type="checkbox" />
@@ -421,7 +418,6 @@
           Quên mật khẩu? Gửi yêu cầu cấp lại tới ĐDT / Admin
         </button>
       </div>
-
       <div id="adminLoginPane" class="hidden">
         <div class="info-banner info-banner-warn">
           <strong>Quyền Admin:</strong> Kiểm soát toàn bộ hệ thống, cấp/thu hồi quyền ĐDT, phân công, chấm công, quản lý nhân sự và đồng bộ Google Sheets.
@@ -430,7 +426,7 @@
           <label for="loginAdminPassword">Mật khẩu Admin <span class="req">*</span></label>
           <div class="pwd-wrap">
             <input id="loginAdminPassword" type="password" placeholder="Nhập mật khẩu Admin" autocomplete="current-password" />
-            <button type="button" class="pwd-toggle-btn" data-toggle-pwd="loginAdminPassword" aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">👁</button>
+            <button type="button" class="pwd-toggle-btn" data-toggle-pwd="loginAdminPassword" aria-label="Hiện hoặc ẩn mật khẩu">👁</button>
           </div>
           <label class="remember-row">
             <input id="rememberAdminPwd" type="checkbox" />
@@ -460,9 +456,9 @@
         </div>
         <div class="header-actions">
           <span id="syncStatusBadge" class="badge badge-sync">Đang kết nối Sheet...</span>
-          <button id="onlineUsersBtn" type="button" class="btn btn-ghost btn-sm hidden" title="Xem danh sách đang truy cập (Chỉ Admin)">🟢 <span id="onlineCountText">0</span> online</button>
           <span id="roleBadge" class="badge badge-staff">Nhân viên</span>
           <button id="enablePushBtn" type="button" class="btn btn-amber btn-sm" title="Bật thông báo đẩy trên thiết bị này">📲 Bật đẩy</button>
+          <button id="openOnlineBtn" type="button" class="btn btn-ghost btn-sm hidden" title="Xem danh sách đang trực tuyến">🟢 Online <span id="onlineCountBadge" class="comm-badge" style="background:#10b981;">0</span></button>
           <button id="openNotifBtn" type="button" class="btn btn-ghost btn-sm">🔔 Thông báo <span id="notifBadge" class="comm-badge hidden">0</span></button>
           <button id="openMailBtn" type="button" class="btn btn-ghost btn-sm">💬 Hộp thư <span id="mailBadge" class="comm-badge hidden">0</span></button>
           <button id="headerToolsMenuBtn" type="button" class="btn btn-ghost btn-sm">⚙ Tiện ích</button>
@@ -483,34 +479,30 @@
           <button id="adminManageTabBtn" type="button" data-tab="admin" class="tab-btn hidden">Quản trị &amp; Phân quyền ĐDT</button>
         </div>
         <div class="date-controls">
-          <button id="prevMonthBtn" type="button" class="btn btn-slate btn-sm" title="Chuyển sang tháng trước">◀ Tháng trước</button>
+          <button id="prevMonthBtn" type="button" class="btn btn-slate btn-sm">◀ Tháng trước</button>
           <select id="monthSelect" class="inline-select" aria-label="Chọn tháng"></select>
           <select id="yearSelect" class="inline-select" aria-label="Chọn năm"></select>
-          <button id="currMonthBtn" type="button" class="btn btn-slate btn-sm" title="Về tháng hiện tại">Hiện tại</button>
-          <button id="nextMonthBtn" type="button" class="btn btn-slate btn-sm" title="Chuyển sang tháng sau">Tháng sau ▶</button>
+          <button id="currMonthBtn" type="button" class="btn btn-slate btn-sm">Hiện tại</button>
+          <button id="nextMonthBtn" type="button" class="btn btn-slate btn-sm">Tháng sau ▶</button>
         </div>
       </div>
 
-      <!-- TAB 1: ĐĂNG KÝ & LỊCH NGHỈ -->
       <section id="tab-register" class="main-grid">
         <div class="card">
           <div style="border-bottom:1px solid var(--slate-100);padding-bottom:10px;margin-bottom:14px;">
             <h2 style="font-size:16px;font-weight:700;color:var(--slate-900);">Phiếu đăng ký nghỉ phép / bù</h2>
             <p style="font-size:12px;color:var(--slate-500);margin-top:2px;">Hỗ trợ 1 ngày, khoảng ngày hoặc nhiều ngày • Giới hạn tối đa <strong id="maxAnnualLeaveHint">20</strong> <strong>ngày phép (P) / năm</strong>.</p>
           </div>
-
           <form id="leaveForm" novalidate>
             <div id="staffSearchWrap" class="field hidden">
               <label for="staffSearch">Tìm nhanh nhân viên (không dấu hoặc MSNV)</label>
               <input id="staffSearch" type="text" placeholder="Gõ tên không dấu hoặc mã số NV..." />
             </div>
-
             <div class="field">
               <label for="staffSelect">Họ và tên nhân viên <span class="req">*</span></label>
               <select id="staffSelect"></select>
               <p id="staffLockHint" class="helper-text">Bạn đang thao tác trên tài khoản cá nhân của mình.</p>
             </div>
-
             <div class="field">
               <label for="leaveTypeSelect">Loại nghỉ phép <span class="req">*</span></label>
               <select id="leaveTypeSelect">
@@ -518,7 +510,6 @@
                 <option value="NB">Nghỉ bù (B)</option>
               </select>
             </div>
-
             <div class="field">
               <label>Chế độ chọn ngày nghỉ</label>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -527,48 +518,32 @@
                 <button type="button" id="modeMultiCalBtn" class="tab-btn btn-sm">Nhiều ngày trên lịch</button>
               </div>
             </div>
-
             <div id="singleDateWrap" class="field">
               <label for="selectedDateInput">Ngày xin nghỉ <span class="req">*</span></label>
               <input id="selectedDateInput" type="date" />
             </div>
-
             <div id="rangeDateWrap" class="field hidden">
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div>
-                  <label for="rangeStartDateInput">Từ ngày <span class="req">*</span></label>
-                  <input id="rangeStartDateInput" type="date" />
-                </div>
-                <div>
-                  <label for="rangeEndDateInput">Đến ngày <span class="req">*</span></label>
-                  <input id="rangeEndDateInput" type="date" />
-                </div>
+                <div><label for="rangeStartDateInput">Từ ngày <span class="req">*</span></label><input id="rangeStartDateInput" type="date" /></div>
+                <div><label for="rangeEndDateInput">Đến ngày <span class="req">*</span></label><input id="rangeEndDateInput" type="date" /></div>
               </div>
               <button type="button" id="applyRangeDatesBtn" class="btn btn-slate btn-sm" style="margin-top:6px;">Lấy danh sách ngày trong khoảng</button>
             </div>
-
             <div class="field">
               <label>Các ngày đã chọn (<span id="multiDateCount">0</span>)</label>
               <div id="multiDateChips" class="pos-chip-grid" style="margin-top:4px;"></div>
               <p id="selectedDateStatus" class="helper-text">Chưa chọn ngày.</p>
             </div>
-
             <div class="field">
               <label for="reasonInput">Lý do / Ghi chú (không bắt buộc)</label>
               <textarea id="reasonInput" rows="2" placeholder="Ví dụ: Việc gia đình, khám sức khỏe..."></textarea>
             </div>
-
             <div id="adminOverrideWrap" class="override-box hidden">
-              <label>
-                <input id="adminOverrideCheck" type="checkbox" style="width:auto;margin-top:2px;" />
-                <span>Duyệt bổ sung ngay (ĐDT/Admin) — duyệt luôn các ngày đã chọn</span>
-              </label>
+              <label><input id="adminOverrideCheck" type="checkbox" style="width:auto;margin-top:2px;" /><span>Duyệt bổ sung ngay (ĐDT/Admin) — duyệt luôn các ngày đã chọn</span></label>
             </div>
-
             <button id="submitRegBtn" type="button" class="btn btn-primary btn-full">Xác nhận đăng ký nghỉ phép</button>
             <div id="formFeedback" class="form-feedback hidden"></div>
           </form>
-
           <div class="legend">
             <div class="legend-item"><span class="dot dot-green"></span> Còn trống (được tự đăng ký)</div>
             <div class="legend-item"><span class="dot dot-amber"></span> Sắp đủ (còn 1 suất)</div>
@@ -576,366 +551,110 @@
             <div class="legend-item"><span class="dot dot-hol"></span> Ngày Lễ Việt Nam &amp; Giỗ Tổ • <span class="dot dot-tet"></span> Tết Nguyên Đán (kèm Lịch Âm)</div>
           </div>
         </div>
-
         <div class="stack">
           <div class="card">
-            <div class="cal-header">
-              <h2 id="calendarTitle">Lịch nghỉ phép</h2>
-              <p>Hiển thị Dương lịch + Âm lịch • Nhấn vào từng ngày để chọn</p>
-            </div>
-            <div class="weekdays">
-              <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="wd-sat">T7</div><div class="wd-sun">CN</div>
-            </div>
+            <div class="cal-header"><h2 id="calendarTitle">Lịch nghỉ phép</h2><p>Hiển thị Dương lịch + Âm lịch • Nhấn vào từng ngày để chọn</p></div>
+            <div class="weekdays"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="wd-sat">T7</div><div class="wd-sun">CN</div></div>
             <div id="calendarGrid" class="cal-grid"></div>
           </div>
-
           <div id="dayDetailBox" class="card">
             <div class="detail-head">
-              <div>
-                <h3 id="dayDetailTitle">Chi tiết ngày đang chọn</h3>
-                <p id="dayDetailSub">Chọn một ngày trên lịch để xem chi tiết.</p>
-              </div>
-              <div id="dayQuotaEditor" class="quota-editor hidden">
-                <label for="daySpecificQuota">Định mức ngày này:</label>
-                <input id="daySpecificQuota" type="number" min="0" max="15" />
-                <button id="saveDayQuotaBtn" type="button" class="btn btn-amber btn-sm">Lưu</button>
-              </div>
+              <div><h3 id="dayDetailTitle">Chi tiết ngày đang chọn</h3><p id="dayDetailSub">Chọn một ngày trên lịch để xem chi tiết.</p></div>
+              <div id="dayQuotaEditor" class="quota-editor hidden"><label for="daySpecificQuota">Định mức ngày này:</label><input id="daySpecificQuota" type="number" min="0" max="15" /><button id="saveDayQuotaBtn" type="button" class="btn btn-amber btn-sm">Lưu</button></div>
             </div>
             <div id="dayDetailList" style="font-size:13px;color:var(--slate-500);">Chưa có ngày nào được chọn.</div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: DANH SÁCH ĐÃ ĐĂNG KÝ -->
       <section id="tab-list" class="card hidden stack">
         <div class="toolbar">
-          <div>
-            <h2 id="regListHeading" style="font-size:16px;font-weight:700;color:var(--slate-900);">Danh sách đăng ký nghỉ phép</h2>
-            <p style="font-size:12px;color:var(--slate-500);">Xem lịch sử nghỉ phép của bản thân và đồng nghiệp • Đơn <strong>Đã duyệt</strong> chỉ ĐDT/Admin mới được chỉnh sửa hoặc xóa.</p>
-          </div>
-          <div class="date-controls">
-            <select id="listScopeSelect" class="inline-select">
-              <option value="year" selected>Tất cả các tháng trong năm</option>
-              <option value="month">Chỉ tháng đang chọn</option>
-            </select>
-            <input id="listFilterInput" type="text" placeholder="Lọc theo tên (không dấu), MSNV hoặc ngày..." style="max-width:260px;" />
-          </div>
+          <div><h2 id="regListHeading" style="font-size:16px;font-weight:700;color:var(--slate-900);">Danh sách đăng ký nghỉ phép</h2><p style="font-size:12px;color:var(--slate-500);">Xem lịch sử nghỉ phép của bản thân và đồng nghiệp • Đơn <strong>Đã duyệt</strong> chỉ ĐDT/Admin mới được chỉnh sửa hoặc xóa.</p></div>
+          <div class="date-controls"><select id="listScopeSelect" class="inline-select"><option value="year" selected>Tất cả các tháng trong năm</option><option value="month">Chỉ tháng đang chọn</option></select><input id="listFilterInput" type="text" placeholder="Lọc theo tên (không dấu), MSNV hoặc ngày..." style="max-width:260px;" /></div>
         </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>STT</th><th>Ngày xin nghỉ</th><th>Họ và tên</th><th>Loại nghỉ</th>
-                <th>Lý do</th><th>Trạng thái</th><th class="text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="regTableBody"></tbody>
-          </table>
-        </div>
+        <div class="table-wrap"><table><thead><tr><th>STT</th><th>Ngày xin nghỉ</th><th>Họ và tên</th><th>Loại nghỉ</th><th>Lý do</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead><tbody id="regTableBody"></tbody></table></div>
       </section>
-
-      <!-- TAB 3: PHÂN CÔNG VỊ TRÍ THEO NGÀY -->
-      <section id="tab-assign" class="hidden stack">
+<section id="tab-assign" class="hidden stack">
         <div class="card toolbar">
-          <div>
-            <h2 id="assignSectionHeading" style="font-size:16px;font-weight:700;color:var(--slate-900);">Phân công vị trí làm việc theo ngày</h2>
-            <p id="assignRoleDesc" style="font-size:12px;color:var(--slate-500);">
-              <span class="tag tag-pos" style="margin-left:0;">Vị trí / Phòng</span> và <span class="tag tag-staff">Tên nhân viên</span> • Phân công <strong>Trực 16H</strong> tự động gán <strong>Ra Trực</strong> hôm sau &amp; đồng bộ 2 chiều Bảng chấm công.
-            </p>
-          </div>
-          <div class="date-controls">
-            <button id="prevWorkDateBtn" type="button" class="btn btn-slate btn-sm">◀ Hôm qua</button>
-            <label for="assignWorkDateInput" style="font-size:12px;font-weight:700;color:var(--teal-900);">Ngày phân công:</label>
-            <input id="assignWorkDateInput" type="date" style="width:auto;font-weight:600;" />
-            <button id="todayWorkDateBtn" type="button" class="btn btn-slate btn-sm">Hôm nay</button>
-            <button id="nextWorkDateBtn" type="button" class="btn btn-slate btn-sm">Ngày mai ▶</button>
-          </div>
+          <div><h2 id="assignSectionHeading" style="font-size:16px;font-weight:700;color:var(--slate-900);">Phân công vị trí làm việc theo ngày</h2><p id="assignRoleDesc" style="font-size:12px;color:var(--slate-500);"><span class="tag tag-pos" style="margin-left:0;">Vị trí / Phòng</span> và <span class="tag tag-staff">Tên nhân viên</span> • Phân công <strong>Trực 16H</strong> tự động gán <strong>Ra Trực</strong> hôm sau &amp; đồng bộ 2 chiều Bảng chấm công.</p></div>
+          <div class="date-controls"><button id="prevWorkDateBtn" type="button" class="btn btn-slate btn-sm">◀ Hôm qua</button><label for="assignWorkDateInput" style="font-size:12px;font-weight:700;color:var(--teal-900);">Ngày phân công:</label><input id="assignWorkDateInput" type="date" style="width:auto;font-weight:600;" /><button id="todayWorkDateBtn" type="button" class="btn btn-slate btn-sm">Hôm nay</button><button id="nextWorkDateBtn" type="button" class="btn btn-slate btn-sm">Ngày mai ▶</button></div>
         </div>
-
         <div id="assignTopGrid" class="assign-top-grid">
           <div id="assignFormCard" class="card">
-            <div style="border-bottom:1px solid var(--slate-100);padding-bottom:9px;margin-bottom:11px;">
-              <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);">Phiếu phân công vị trí</h3>
-              <p style="font-size:12px;color:var(--slate-500);margin-top:2px;">Hỗ trợ chọn theo vị trí hoặc chọn đồng thời 1–4 vị trí cho 1 nhân viên.</p>
-            </div>
-
-            <div id="draftSummaryBanner" class="draft-banner hidden">
-              <span id="draftSummaryText">Đang có lựa chọn chưa lưu</span>
-              <button id="discardDraftBtn" type="button" class="btn btn-slate btn-sm">Hủy nháp</button>
-            </div>
-
-            <div class="field">
-              <label>1. Chọn vị trí làm việc <span class="req">*</span></label>
-              <select id="assignPosSelect"></select>
-              <div id="assignPosChips" class="pos-chip-grid"></div>
-              <div class="pos-manage-row">
-                <input id="newPositionNameInput" type="text" placeholder="Tên vị trí mới (vd: Phòng Hậu Phẫu)..." />
-                <button id="addPositionBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vị trí</button>
-                <button id="removePositionBtn" type="button" class="btn btn-rose btn-sm">− Bớt vị trí đang chọn</button>
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="assignStaffSearchInput">2. Tìm &amp; tích chọn nhân viên (trải 2 cột ngang)</label>
-              <input id="assignStaffSearchInput" type="text" placeholder="Gõ tên không dấu hoặc MSNV..." />
-            </div>
-
-            <div class="field">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                <label style="margin:0;">Danh sách nhân sự (<span id="assignCheckedCount">0</span> đã chọn)</label>
-                <div style="display:flex;gap:6px;">
-                  <button id="assignCheckAllBtn" type="button" class="btn btn-slate btn-sm">Chọn lọc</button>
-                  <button id="assignUncheckAllBtn" type="button" class="btn btn-slate btn-sm">Bỏ chọn</button>
-                </div>
-              </div>
-              <div id="assignStaffChecklist" class="staff-checklist"></div>
-            </div>
-
-            <div class="field">
-              <label for="assignNoteInput">Ghi chú cho vị trí / nhân viên (vd: Đi học, Đi công tác...)</label>
-              <input id="assignNoteInput" type="text" placeholder="Nhập ghi chú..." />
-            </div>
-
-            <div class="field" style="border-top:1px dashed var(--slate-200);padding-top:11px;margin-top:10px;">
-              <label>3. Chọn nhanh đồng thời 1–4 vị trí cho 1 nhân viên</label>
-              <div style="display:grid;grid-template-columns:1fr;gap:6px;">
-                <select id="multiPosStaffSelect"></select>
-                <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;">
-                  <select id="multiPosSlot1"></select>
-                  <select id="multiPosSlot2"></select>
-                  <select id="multiPosSlot3"></select>
-                  <select id="multiPosSlot4"></select>
-                </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button type="button" id="applyMultiPosToStaffBtn" class="btn btn-amber btn-sm">Áp dụng 1–4 vị trí vào nháp</button>
-                  <button type="button" id="clearMultiPosStaffBtn" class="btn btn-slate btn-sm">Xóa vị trí NV này</button>
-                </div>
-              </div>
-            </div>
-
+            <div style="border-bottom:1px solid var(--slate-100);padding-bottom:9px;margin-bottom:11px;"><h3 style="font-size:15px;font-weight:700;color:var(--slate-900);">Phiếu phân công vị trí</h3><p style="font-size:12px;color:var(--slate-500);margin-top:2px;">Hỗ trợ chọn theo vị trí hoặc chọn đồng thời 1–4 vị trí cho 1 nhân viên.</p></div>
+            <div id="draftSummaryBanner" class="draft-banner hidden"><span id="draftSummaryText">Đang có lựa chọn chưa lưu</span><button id="discardDraftBtn" type="button" class="btn btn-slate btn-sm">Hủy nháp</button></div>
+            <div class="field"><label>1. Chọn vị trí làm việc <span class="req">*</span></label><select id="assignPosSelect"></select><div id="assignPosChips" class="pos-chip-grid"></div><div class="pos-manage-row"><input id="newPositionNameInput" type="text" placeholder="Tên vị trí mới (vd: Phòng Hậu Phẫu)..." /><button id="addPositionBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vị trí</button><button id="removePositionBtn" type="button" class="btn btn-rose btn-sm">− Bớt vị trí đang chọn</button></div></div>
+            <div class="field"><label for="assignStaffSearchInput">2. Tìm &amp; tích chọn nhân viên (trải 2 cột ngang)</label><input id="assignStaffSearchInput" type="text" placeholder="Gõ tên không dấu hoặc MSNV..." /></div>
+            <div class="field"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><label style="margin:0;">Danh sách nhân sự (<span id="assignCheckedCount">0</span> đã chọn)</label><div style="display:flex;gap:6px;"><button id="assignCheckAllBtn" type="button" class="btn btn-slate btn-sm">Chọn lọc</button><button id="assignUncheckAllBtn" type="button" class="btn btn-slate btn-sm">Bỏ chọn</button></div></div><div id="assignStaffChecklist" class="staff-checklist"></div></div>
+            <div class="field"><label for="assignNoteInput">Ghi chú cho vị trí / nhân viên (vd: Đi học, Đi công tác...)</label><input id="assignNoteInput" type="text" placeholder="Nhập ghi chú..." /></div>
+            <div class="field" style="border-top:1px dashed var(--slate-200);padding-top:11px;margin-top:10px;"><label>3. Chọn nhanh đồng thời 1–4 vị trí cho 1 nhân viên</label><div style="display:grid;grid-template-columns:1fr;gap:6px;"><select id="multiPosStaffSelect"></select><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;"><select id="multiPosSlot1"></select><select id="multiPosSlot2"></select><select id="multiPosSlot3"></select><select id="multiPosSlot4"></select></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" id="applyMultiPosToStaffBtn" class="btn btn-amber btn-sm">Áp dụng 1–4 vị trí vào nháp</button><button type="button" id="clearMultiPosStaffBtn" class="btn btn-slate btn-sm">Xóa vị trí NV này</button></div></div></div>
             <button id="savePositionAssignBtn" type="button" class="btn btn-primary btn-full">Lưu &amp; Gửi thông báo Telegram</button>
           </div>
-
           <div class="card">
-            <div class="toolbar" style="margin-bottom:11px;">
-              <div>
-                <h3 id="assignBoardTitle" style="font-size:15px;font-weight:700;color:var(--slate-900);">Bảng phân công theo ngày</h3>
-                <p style="font-size:12px;color:var(--slate-500);">Hiển thị 2 cột rõ ràng; ĐDT/Admin nhấn tên vị trí để chọn nhanh bên trái hoặc bấm <strong>×</strong> để gỡ.</p>
-              </div>
-              <div class="date-controls">
-                <button id="exportAssignPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Ảnh Poster gửi Zalo</button>
-                <button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm">Xóa phân công ngày</button>
-              </div>
-            </div>
+            <div class="toolbar" style="margin-bottom:11px;"><div><h3 id="assignBoardTitle" style="font-size:15px;font-weight:700;color:var(--slate-900);">Bảng phân công theo ngày</h3><p style="font-size:12px;color:var(--slate-500);">Hiển thị 2 cột rõ ràng; ĐDT/Admin nhấn tên vị trí để chọn nhanh bên trái hoặc bấm <strong>×</strong> để gỡ.</p></div><div class="date-controls"><button id="exportAssignPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Ảnh Poster gửi Zalo</button><button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm">Xóa phân công ngày</button></div></div>
             <div id="positionsBoard" class="positions-board"></div>
           </div>
         </div>
-
         <div class="card">
-          <div class="toolbar" style="margin-bottom:10px;">
-            <div>
-              <h3 style="font-size:15px;font-weight:700;color:var(--slate-900);">Tổng hợp vị trí theo từng nhân viên trong ngày</h3>
-              <p style="font-size:12px;color:var(--slate-500);">Theo dõi nhân viên giữ nhiều vị trí, đi học/công tác (mục Khác) hoặc đang nghỉ phép/nghỉ bù.</p>
-            </div>
-            <input id="assignMatrixSearch" type="text" placeholder="Tìm tên hoặc MSNV..." style="max-width:250px;" />
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Nghỉ phép / Bù</th>
-                  <th class="text-center">Số vị trí</th><th>Các vị trí &amp; ghi chú</th>
-                </tr>
-              </thead>
-              <tbody id="assignMatrixBody"></tbody>
-            </table>
-          </div>
+          <div class="toolbar" style="margin-bottom:10px;"><div><h3 style="font-size:15px;font-weight:700;color:var(--slate-900);">Tổng hợp vị trí theo từng nhân viên trong ngày</h3><p style="font-size:12px;color:var(--slate-500);">Theo dõi nhân viên giữ nhiều vị trí, đi học/công tác (mục Khác) hoặc đang nghỉ phép/nghỉ bù.</p></div><input id="assignMatrixSearch" type="text" placeholder="Tìm tên hoặc MSNV..." style="max-width:250px;" /></div>
+          <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Nghỉ phép / Bù</th><th class="text-center">Số vị trí</th><th>Các vị trí &amp; ghi chú</th></tr></thead><tbody id="assignMatrixBody"></tbody></table></div>
         </div>
-
         <div class="leave-panel">
-          <div class="toolbar" style="margin-bottom:8px;">
-            <h4 id="assignLeaveTitle" style="font-size:13.5px;font-weight:700;color:var(--rose-900);">Nghỉ phép / nghỉ bù trong ngày</h4>
-            <span id="assignLeaveBadge" class="tag tag-rose">0 người nghỉ</span>
-          </div>
+          <div class="toolbar" style="margin-bottom:8px;"><h4 id="assignLeaveTitle" style="font-size:13.5px;font-weight:700;color:var(--rose-900);">Nghỉ phép / nghỉ bù trong ngày</h4><span id="assignLeaveBadge" class="tag tag-rose">0 người nghỉ</span></div>
           <div id="assignLeaveList" class="leave-grid-row"></div>
         </div>
       </section>
 
-      <!-- TAB 4: CHẤM CÔNG THƯỜNG TRỰC -->
       <section id="tab-attendance" class="card hidden stack">
         <div class="toolbar">
-          <div>
-            <h2 id="attHeadingTitle" style="font-size:16px;font-weight:700;color:var(--slate-900);">BẢNG CHẤM CÔNG THƯỜNG TRỰC</h2>
-            <p style="font-size:12px;color:var(--slate-500);">T7/CN sậm màu (tự chuyển <strong>C16</strong>), Lễ/Tết sậm màu (tự chuyển <strong>L16</strong>) • Xuất Sheet <strong>BangChamCongThuongTruc DD</strong>.</p>
-          </div>
-          <div class="date-controls">
-            <button id="selectAllVisibleAttBtn" type="button" class="btn btn-slate btn-sm">Chọn tất cả đang lọc</button>
-            <button id="clearSelectedAttBtn" type="button" class="btn btn-slate btn-sm">Bỏ chọn người</button>
-            <button id="saveAttBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Xuất Sheet DD</button>
-          </div>
+          <div><h2 id="attHeadingTitle" style="font-size:16px;font-weight:700;color:var(--slate-900);">BẢNG CHẤM CÔNG THƯỜNG TRỰC</h2><p style="font-size:12px;color:var(--slate-500);">T7/CN sậm màu (tự chuyển <strong>C16</strong>), Lễ/Tết sậm màu (tự chuyển <strong>L16</strong>) • Xuất Sheet <strong>BangChamCongThuongTruc DD</strong>.</p></div>
+          <div class="date-controls"><button id="selectAllVisibleAttBtn" type="button" class="btn btn-slate btn-sm">Chọn tất cả đang lọc</button><button id="clearSelectedAttBtn" type="button" class="btn btn-slate btn-sm">Bỏ chọn người</button><button id="saveAttBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Xuất Sheet DD</button></div>
         </div>
-
         <div id="attRuleBar" class="att-rule-box">
           <div class="att-rule-row">
-            <div class="att-rule-group">
-              <span class="att-rule-label">Thêm / Bớt nhân sự chấm công:</span>
-              <input id="addAttStaffName" type="text" placeholder="Họ tên nhân viên..." style="width:185px;" />
-              <input id="addAttStaffTitle" type="text" placeholder="Chức danh (vd: Điều dưỡng hạng III)" style="width:185px;" />
-              <button id="addAttStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vào bảng chấm</button>
-              <button id="removeCheckedStaffBtn" type="button" class="btn btn-rose btn-sm">− Bớt người đã tích</button>
-            </div>
+            <div class="att-rule-group"><span class="att-rule-label">Thêm / Bớt nhân sự chấm công:</span><input id="addAttStaffName" type="text" placeholder="Họ tên nhân viên..." style="width:185px;" /><input id="addAttStaffTitle" type="text" placeholder="Chức danh (vd: Điều dưỡng hạng III)" style="width:185px;" /><button id="addAttStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vào bảng chấm</button><button id="removeCheckedStaffBtn" type="button" class="btn btn-rose btn-sm">− Bớt người đã tích</button></div>
             <input id="attSearchInput" type="text" placeholder="Tìm họ tên hoặc chức danh..." style="width:200px;" />
           </div>
-
           <div class="att-rule-row" style="border-top:1px dashed var(--pos-bd);padding-top:10px;">
             <div class="att-rule-group">
               <span class="att-rule-label">Ký hiệu chấm:</span>
               <select id="attStampSelect" class="inline-select">
                 <option value="AUTO_BY_DAY" selected>Tự động theo ngày (T16 / C16 / L16)</option>
-                <option value="T16">T16 (Ngày thường trực 16h)</option>
-                <option value="C16">C16 (T7/CN/Bù trực 16h)</option>
-                <option value="L16">L16 (Lễ, Tết trực 16h)</option>
-                <option value="T24">T24 (Ngày thường trực 24h)</option>
-                <option value="C24">C24 (T7/CN/Bù trực 24h)</option>
-                <option value="L24">L24 (Lễ, Tết trực 24h)</option>
-                <option value="T12">T12 (Ngày thường trực 12h)</option>
-                <option value="C12">C12 (T7/CN/Bù trực 12h)</option>
-                <option value="L12">L12 (Lễ, Tết trực 12h)</option>
-                <option value="T2">T2 (Ngày thường trực 12 - T2)</option>
-                <option value="T3">T3 (Ngày thường trực 16 - T3)</option>
-                <option value="T4">T4 (Ngày thường trực 24 - T4)</option>
-                <option value="C2">C2 (Nghỉ HT/bù trực 12 - C2)</option>
-                <option value="C3">C3 (Nghỉ HT/bù trực 16 - C3)</option>
-                <option value="C4">C4 (Nghỉ HT/bù trực 24 - C4)</option>
-                <option value="L2">L2 (Lễ, Tết trực 12 - L2)</option>
-                <option value="L3">L3 (Lễ, Tết trực 16 - L3)</option>
-                <option value="L4">L4 (Lễ, Tết trực 24 - L4)</option>
-                <option value="P">P (Nghỉ phép)</option>
-                <option value="B">B (Nghỉ bù)</option>
-                <option value="">(Xóa ô trống)</option>
+                <option value="T16">T16 (Ngày thường trực 16h)</option><option value="C16">C16 (T7/CN/Bù trực 16h)</option><option value="L16">L16 (Lễ, Tết trực 16h)</option>
+                <option value="T24">T24 (Ngày thường trực 24h)</option><option value="C24">C24 (T7/CN/Bù trực 24h)</option><option value="L24">L24 (Lễ, Tết trực 24h)</option>
+                <option value="T12">T12 (Ngày thường trực 12h)</option><option value="C12">C12 (T7/CN/Bù trực 12h)</option><option value="L12">L12 (Lễ, Tết trực 12h)</option>
+                <option value="T2">T2</option><option value="T3">T3</option><option value="T4">T4</option>
+                <option value="C2">C2</option><option value="C3">C3</option><option value="C4">C4</option>
+                <option value="L2">L2</option><option value="L3">L3</option><option value="L4">L4</option>
+                <option value="P">P (Nghỉ phép)</option><option value="B">B (Nghỉ bù)</option><option value="">(Xóa ô trống)</option>
               </select>
-
-              <span class="att-rule-label">Từ ngày:</span>
-              <input id="attStartDay" type="number" min="1" max="31" value="1" class="inline-num" />
-
+              <span class="att-rule-label">Từ ngày:</span><input id="attStartDay" type="number" min="1" max="31" value="1" class="inline-num" />
               <span class="att-rule-label">Lặp cách (ngày):</span>
-              <select id="attRepeatStep" class="inline-select">
-                <option value="0">Không lặp (chấm 1 ô)</option>
-                <option value="1">Cách 1 ngày</option>
-                <option value="2">Cách 2 ngày</option>
-                <option value="3">Cách 3 ngày</option>
-                <option value="4">Cách 4 ngày</option>
-                <option value="5" selected>Cách 5 ngày</option>
-                <option value="6">Cách 6 ngày</option>
-                <option value="7">Cách 7 ngày</option>
-              </select>
+              <select id="attRepeatStep" class="inline-select"><option value="0">Không lặp</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option><option value="6">6</option><option value="7">7</option></select>
             </div>
-
-            <div class="att-rule-group">
-              <button id="applyPatternToSelectedBtn" type="button" class="btn btn-amber btn-sm">Áp dụng người đã tích</button>
-              <button id="manageHolidaysBtn" type="button" class="btn btn-slate btn-sm">Lễ / Tết tháng này</button>
-              <button id="autoSyncLeaveToAttBtn" type="button" class="btn btn-blue btn-sm">Đồng bộ phép P/B</button>
-            </div>
+            <div class="att-rule-group"><button id="applyPatternToSelectedBtn" type="button" class="btn btn-amber btn-sm">Áp dụng người đã tích</button><button id="manageHolidaysBtn" type="button" class="btn btn-slate btn-sm">Lễ / Tết tháng này</button><button id="autoSyncLeaveToAttBtn" type="button" class="btn btn-blue btn-sm">Đồng bộ phép P/B</button></div>
           </div>
-
           <div class="att-rule-row" style="border-top:1px dashed var(--pos-bd);padding-top:10px;">
-            <div class="att-rule-group">
-              <span class="att-rule-label">Chấm tự động nhiều tháng liên tiếp:</span>
-              <select id="attMultiMonthCount" class="inline-select">
-                <option value="1">1 tháng (hiện tại)</option>
-                <option value="2">2 tháng</option>
-                <option value="3" selected>3 tháng</option>
-                <option value="6">6 tháng</option>
-                <option value="12">12 tháng</option>
-              </select>
-              <select id="attMultiMonthMode" class="inline-select">
-                <option value="continuous" selected>Lặp liên tục qua tháng</option>
-                <option value="per_month">Lặp lại từ ngày đầu mỗi tháng</option>
-              </select>
-              <button id="applyMultiMonthAttBtn" type="button" class="btn btn-primary btn-sm">Chấm nhiều tháng</button>
-            </div>
+            <div class="att-rule-group"><span class="att-rule-label">Chấm tự động nhiều tháng liên tiếp:</span><select id="attMultiMonthCount" class="inline-select"><option value="1">1 tháng</option><option value="2">2 tháng</option><option value="3" selected>3 tháng</option><option value="6">6 tháng</option><option value="12">12 tháng</option></select><select id="attMultiMonthMode" class="inline-select"><option value="continuous" selected>Lặp liên tục qua tháng</option><option value="per_month">Lặp lại từ ngày đầu mỗi tháng</option></select><button id="applyMultiMonthAttBtn" type="button" class="btn btn-primary btn-sm">Chấm nhiều tháng</button></div>
           </div>
         </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead id="attTableHead"></thead>
-            <tbody id="attTableBody"></tbody>
-            <tfoot id="attTableFoot"></tfoot>
-          </table>
-        </div>
+        <div class="table-wrap"><table><thead id="attTableHead"></thead><tbody id="attTableBody"></tbody><tfoot id="attTableFoot"></tfoot></table></div>
       </section>
 
-      <!-- TAB 5: DANH SÁCH NHÂN VIÊN KHOA -->
       <section id="tab-summary" class="card hidden stack">
-        <div class="toolbar">
-          <div>
-            <h2 id="summaryTitle" style="font-size:16px;font-weight:700;color:var(--slate-900);">Danh sách &amp; Tổng hợp nhân viên</h2>
-            <p style="font-size:12px;color:var(--slate-500);">Khoa Ngoại Tiết Niệu — Danh sách nhân sự chung của khoa (ĐDT &amp; Admin có thể đặt lại mật khẩu nhân viên tại đây).</p>
-          </div>
-          <input id="summarySearchInput" type="text" placeholder="Tìm tên không dấu hoặc MSNV..." style="max-width:260px;" />
-        </div>
-
-        <div id="managerStaffTools" class="staff-mgr-bar hidden">
-          <span style="font-size:12px;font-weight:700;color:var(--emerald-800);">Quản lý nhân sự khoa (ĐDT / Admin):</span>
-          <input id="newStaffNameInput" type="text" placeholder="Họ và tên nhân viên mới..." style="max-width:240px;" />
-          <input id="newStaffCodeInput" type="text" placeholder="Mã số NV (tùy chọn)" style="max-width:150px;" />
-          <button id="addStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm nhân viên</button>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>STT</th><th>MSNV</th><th>Họ và tên</th>
-                <th class="text-center">Phép tháng</th><th class="text-center">Bù tháng</th>
-                <th class="text-center">Tổng tháng</th><th class="text-center">Tổng cả năm</th>
-                <th>Các ngày đã đăng ký trong tháng</th>
-                <th id="summaryActionTh" class="text-right hidden">Quản lý</th>
-              </tr>
-            </thead>
-            <tbody id="summaryTableBody"></tbody>
-          </table>
-        </div>
+        <div class="toolbar"><div><h2 id="summaryTitle" style="font-size:16px;font-weight:700;color:var(--slate-900);">Danh sách &amp; Tổng hợp nhân viên</h2><p style="font-size:12px;color:var(--slate-500);">Khoa Ngoại Tiết Niệu — Danh sách nhân sự chung của khoa.</p></div><input id="summarySearchInput" type="text" placeholder="Tìm tên không dấu hoặc MSNV..." style="max-width:260px;" /></div>
+        <div id="managerStaffTools" class="staff-mgr-bar hidden"><span style="font-size:12px;font-weight:700;color:var(--emerald-800);">Quản lý nhân sự khoa (ĐDT / Admin):</span><input id="newStaffNameInput" type="text" placeholder="Họ và tên nhân viên mới..." style="max-width:240px;" /><input id="newStaffCodeInput" type="text" placeholder="Mã số NV (tùy chọn)" style="max-width:150px;" /><button id="addStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm nhân viên</button></div>
+        <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th class="text-center">Phép tháng</th><th class="text-center">Bù tháng</th><th class="text-center">Tổng tháng</th><th class="text-center">Tổng cả năm</th><th>Các ngày đã đăng ký trong tháng</th><th id="summaryActionTh" class="text-right hidden">Quản lý</th></tr></thead><tbody id="summaryTableBody"></tbody></table></div>
       </section>
 
-      <!-- TAB 6: QUẢN TRỊ & PHÂN QUYỀN ĐDT -->
       <section id="tab-admin" class="card hidden stack">
-        <div class="toolbar">
-          <div>
-            <h2 style="font-size:16px;font-weight:700;color:var(--slate-900);">Quản trị hệ thống — Logo, Quyền ĐDT &amp; Tài khoản</h2>
-            <p style="font-size:12px;color:var(--slate-500);">Chỉ Admin mới có quyền tùy chỉnh Logo, cấp/thu hồi quyền Điều dưỡng trưởng và đặt lại mật khẩu.</p>
-          </div>
-          <input id="adminStaffSearch" type="text" placeholder="Tìm tên không dấu hoặc MSNV..." style="max-width:250px;" />
-        </div>
-
-        <div class="staff-mgr-bar" style="background:var(--blue-50);border-color:var(--blue-200);">
-          <span style="font-size:12px;font-weight:700;color:var(--blue-700);">🖼 Ảnh đại diện / Logo ứng dụng (Màn hình đăng nhập &amp; Góc trên trái):</span>
-          <input id="customLogoFileInput" type="file" accept="image/*" class="hidden" />
-          <button id="uploadLogoBtn" type="button" class="btn btn-blue btn-sm">📷 Tải ảnh đại diện</button>
-          <button id="toggleLogoShapeBtn" type="button" class="btn btn-amber btn-sm">Khung: Vuông bo góc</button>
-          <button id="resetLogoBtn" type="button" class="btn btn-slate btn-sm">Khôi phục chữ TN</button>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Quyền hiện tại</th>
-                <th>Trạng thái mật khẩu</th><th class="text-right">Quản lý quyền &amp; tài khoản</th>
-              </tr>
-            </thead>
-            <tbody id="adminStaffTableBody"></tbody>
-          </table>
-        </div>
+        <div class="toolbar"><div><h2 style="font-size:16px;font-weight:700;color:var(--slate-900);">Quản trị hệ thống — Logo, Quyền ĐDT &amp; Tài khoản</h2><p style="font-size:12px;color:var(--slate-500);">Chỉ Admin mới có quyền tùy chỉnh Logo, cấp/thu hồi quyền ĐDT và đặt lại mật khẩu.</p></div><input id="adminStaffSearch" type="text" placeholder="Tìm tên không dấu hoặc MSNV..." style="max-width:250px;" /></div>
+        <div class="staff-mgr-bar" style="background:var(--blue-50);border-color:var(--blue-200);"><span style="font-size:12px;font-weight:700;color:var(--blue-700);">🖼 Ảnh đại diện / Logo ứng dụng:</span><input id="customLogoFileInput" type="file" accept="image/*" class="hidden" /><button id="uploadLogoBtn" type="button" class="btn btn-blue btn-sm">📷 Tải ảnh đại diện</button><button id="toggleLogoShapeBtn" type="button" class="btn btn-amber btn-sm">Khung: Vuông bo góc</button><button id="resetLogoBtn" type="button" class="btn btn-slate btn-sm">Khôi phục chữ TN</button></div>
+        <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Quyền hiện tại</th><th>Trạng thái mật khẩu</th><th class="text-right">Quản lý quyền &amp; tài khoản</th></tr></thead><tbody id="adminStaffTableBody"></tbody></table></div>
       </section>
 
-      <!-- THÔNG TIN PHÉP CÁ NHÂN, KPI & BẢNG ĐIỀU KHIỂN -->
       <section id="myYearBanner" class="my-year-banner hidden">
-        <div>
-          <strong id="myYearTitle">Thống kê nghỉ phép cá nhân</strong>
-          <span id="myCodeDisplay" style="margin-left:8px;font-size:12px;color:var(--slate-600);"></span>
-        </div>
+        <div><strong id="myYearTitle">Thống kê nghỉ phép cá nhân</strong><span id="myCodeDisplay" style="margin-left:8px;font-size:12px;color:var(--slate-600);"></span></div>
         <div class="my-year-stats">
           <span class="stat-pill">Phép năm (P): <span id="myYearP">0</span>/<span id="myYearMaxP">20</span> ngày</span>
           <span class="stat-pill">Nghỉ bù (B): <span id="myYearB">0</span> ngày</span>
@@ -953,50 +672,26 @@
 
       <section id="managerPanel" class="admin-bar hidden">
         <div class="admin-top">
-          <div>
-            <h2 id="managerPanelTitle">Bảng điều khiển Điều dưỡng trưởng</h2>
-            <p>Điều chỉnh định mức tối đa/ngày, giới hạn phép năm (Admin), sao lưu/khôi phục và đồng bộ Google Sheets.</p>
-          </div>
+          <div><h2 id="managerPanelTitle">Bảng điều khiển Điều dưỡng trưởng</h2><p>Điều chỉnh định mức tối đa/ngày, giới hạn phép năm (Admin), sao lưu/khôi phục và đồng bộ Google Sheets.</p></div>
           <div class="date-controls">
             <label for="defaultQuotaSelect" style="font-size:12px;font-weight:700;color:var(--amber-900);">Định mức mặc định/ngày:</label>
-            <select id="defaultQuotaSelect" class="inline-select">
-              <option value="2">2 người / ngày</option>
-              <option value="3">3 người / ngày</option>
-              <option value="4" selected>4 người / ngày</option>
-              <option value="5">5 người / ngày</option>
-            </select>
-            <div id="adminMaxLeaveWrap" class="date-controls hidden">
-              <label for="maxAnnualLeaveInput" style="font-size:12px;font-weight:700;color:var(--amber-900);">Giới hạn phép (P)/năm:</label>
-              <input id="maxAnnualLeaveInput" type="number" min="1" max="60" value="20" class="inline-num" />
-              <button id="saveMaxAnnualLeaveBtn" type="button" class="btn btn-amber btn-sm">Lưu</button>
-            </div>
+            <select id="defaultQuotaSelect" class="inline-select"><option value="2">2 người / ngày</option><option value="3">3 người / ngày</option><option value="4" selected>4 người / ngày</option><option value="5">5 người / ngày</option></select>
+            <div id="adminMaxLeaveWrap" class="date-controls hidden"><label for="maxAnnualLeaveInput" style="font-size:12px;font-weight:700;color:var(--amber-900);">Giới hạn phép (P)/năm:</label><input id="maxAnnualLeaveInput" type="number" min="1" max="60" value="20" class="inline-num" /><button id="saveMaxAnnualLeaveBtn" type="button" class="btn btn-amber btn-sm">Lưu</button></div>
             <button id="backupRestoreMenuBtn" type="button" class="btn btn-primary btn-sm">💾 Sao lưu &amp; Khôi phục</button>
             <input id="restorePcFileInput" type="file" accept=".json,application/json" class="hidden" />
             <button id="clearMonthBtn" type="button" class="btn btn-rose btn-sm hidden">Xóa dữ liệu tháng này</button>
             <button id="selectiveCleanupBtn" type="button" class="btn btn-rose-solid btn-sm">🗑 Xóa dữ liệu cũ có chọn lọc</button>
           </div>
         </div>
-        <div class="admin-row">
-          <span style="font-size:12px;font-weight:700;color:var(--amber-900);">Đồng bộ Google Sheets:</span>
-          <input id="gasUrlInput" type="text" />
-          <button id="saveGasBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Tải dữ liệu Sheet</button>
-        </div>
+        <div class="admin-row"><span style="font-size:12px;font-weight:700;color:var(--amber-900);">Đồng bộ Google Sheets:</span><input id="gasUrlInput" type="text" /><button id="saveGasBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Tải dữ liệu Sheet</button></div>
       </section>
     </main>
   </div>
 
   <div id="printStagingArea" aria-hidden="true"></div>
-
-  <div id="modalOverlay" class="modal-overlay hidden">
-    <div class="modal-box">
-      <h3 id="modalTitle">Thông báo</h3>
-      <div id="modalBody" class="modal-body"></div>
-      <div id="modalActions" class="modal-actions"></div>
-    </div>
-  </div>
+  <div id="modalOverlay" class="modal-overlay hidden"><div class="modal-box"><h3 id="modalTitle">Thông báo</h3><div id="modalBody" class="modal-body"></div><div id="modalActions" class="modal-actions"></div></div></div>
   <div id="toast" class="toast hidden"></div>
-
-  <script>
+<script>
     (function () {
       const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbzg_IXWxPFJ0MjJv2KWxM3TBaPQL7th2A74oCfkQavDDJY2YCgVZaxjreNek5tjbBU3/exec";
       const DEFAULT_HEAD_NURSE = "Lê Thị Hạnh Phước";
@@ -1047,7 +742,6 @@
 
       const initialWardStaffList = TEMPLATE_DEC_SEED.map(x => x.name);
       EXTRA_WARD_STAFF.forEach(n => { if (initialWardStaffList.indexOf(n) === -1) initialWardStaffList.push(n); });
-
       const SOLAR_HOLIDAY_LABELS = { "01-01": "Tết DL", "04-30": "30/4", "05-01": "1/5", "09-02": "Quốc khánh" };
       const ATT_CYCLE = ["", "T16", "C16", "L16", "T24", "C24", "L24", "T12", "C12", "L12", "T2", "T3", "T4", "C2", "C3", "C4", "L2", "L3", "L4", "P", "B"];
       const STORAGE_KEY = "khoa_tiet_nieu_leave_app_v8";
@@ -1055,538 +749,91 @@
       const DEFAULT_ADMIN_PWD = "admin123";
       const LOGIN_PREFS_KEY = "khoa_tiet_nieu_login_prefs_v1";
       const now = new Date();
+      const pad2 = n => String(n).padStart(2, "0");
+      const formatDateKey = (y, m, d) => y + "-" + pad2(m) + "-" + pad2(d);
       const todayKey = formatDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const esc = v => String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const hasGasRun = () => typeof google !== "undefined" && google.script && google.script.run;
 
-      function pad2(n) { return String(n).padStart(2, "0"); }
-      function formatDateKey(y, m, d) { return y + "-" + pad2(m) + "-" + pad2(d); }
-      function getNextDateKey(dateKey) {
-        const p = String(dateKey || "").split("-");
-        if (p.length !== 3) return "";
-        const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + 1);
-        return formatDateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
-      }
-      function formatDisplayDate(dk) {
-        if (!dk) return "";
-        const p = dk.split("-");
-        return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : dk;
-      }
-      function getFullWeekdayVN(dateKey) {
-        const p = String(dateKey || "").split("-");
-        if (p.length !== 3) return "";
-        const wd = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay();
-        return ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"][wd] || "";
-      }
-      function getMonthBucketKey(y, m) { return y + "-" + pad2(m); }
-      function esc(v) { return String(v == null ? "" : v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-      function hasGasRun() { return typeof google !== "undefined" && google.script && google.script.run; }
-
-      /* ==================== ONESIGNAL HELPER ==================== */
-      function runOneSignal(fn) {
+      window.runOneSignal = function (fn) {
         if (!window.OneSignalDeferred) return;
-        window.OneSignalDeferred.push(async function (OneSignal) {
-          try { await fn(OneSignal); } catch (e) {}
-        });
-      }
-
-      function syncOneSignalPushButton() {
+        window.OneSignalDeferred.push(async function (OneSignal) { try { await fn(OneSignal); } catch (e) {} });
+      };
+      window.syncOneSignalPushButton = function () {
         const btn = document.getElementById("enablePushBtn");
         if (!btn) return;
-        if (!("Notification" in window)) {
-          btn.textContent = "📲 Đẩy (Cài PWA)";
-          return;
-        }
-        if (Notification.permission === "granted") {
-          btn.textContent = "✅ Đã bật đẩy";
-          btn.className = "btn btn-ghost btn-sm";
-        } else if (Notification.permission === "denied") {
-          btn.textContent = "🔕 Đã chặn đẩy";
-          btn.className = "btn btn-rose btn-sm";
-        } else {
-          btn.textContent = "📲 Bật đẩy";
-          btn.className = "btn btn-amber btn-sm";
-        }
-      }
-      window.syncOneSignalPushButton = syncOneSignalPushButton;
-
+        if (!("Notification" in window)) { btn.textContent = "📲 Đẩy (Cài PWA)"; return; }
+        if (Notification.permission === "granted") { btn.textContent = "✅ Đã bật đẩy"; btn.className = "btn btn-ghost btn-sm"; }
+        else if (Notification.permission === "denied") { btn.textContent = "🔕 Đã chặn đẩy"; btn.className = "btn btn-rose btn-sm"; }
+        else { btn.textContent = "📲 Bật đẩy"; btn.className = "btn btn-amber btn-sm"; }
+      };
       function requestPushPermission() {
-        if (!("Notification" in window)) {
-          showToast("Trên iPhone (iOS 16.4+): mở bằng Safari → Thêm vào Màn hình chính rồi mở từ icon.", true);
-          return;
-        }
-        if (Notification.permission === "denied") {
-          showToast("Trình duyệt đang chặn thông báo. Hãy mở Cài đặt trình duyệt/trang web để bật lại.", true);
-          return;
-        }
-        runOneSignal(async function (OneSignal) {
+        if (!("Notification" in window)) { showToast("Trên iPhone (iOS 16.4+): mở bằng Safari → Thêm vào Màn hình chính rồi mở từ icon.", true); return; }
+        if (Notification.permission === "denied") { showToast("Trình duyệt đang chặn thông báo. Hãy mở Cài đặt để bật lại.", true); return; }
+        window.runOneSignal(async function (OneSignal) {
           await OneSignal.Notifications.requestPermission();
           if (state.currentUser) {
             await OneSignal.login(String(state.currentUser.name || "").trim());
             await OneSignal.User.addTag("role", String(state.currentUser.role || "staff"));
           }
-          syncOneSignalPushButton();
+          window.syncOneSignalPushButton();
           showToast("Đã cập nhật trạng thái thông báo đẩy.");
         });
       }
 
-      /* ==================== LỊCH ÂM VIỆT NAM (GMT+7) & LỄ TẾT ==================== */
-      const PI = Math.PI;
-      function jdFromDate(dd, mm, yy) {
-        const a = Math.floor((14 - mm) / 12), y = yy + 4800 - a, m = mm + 12 * a - 3;
-        let jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
-        if (jd < 2299161) jd = dd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - 32083;
-        return jd;
-      }
-      function getNewMoonDay(k, timeZone) {
-        const T = k / 1236.85, T2 = T * T, T3 = T2 * T, dr = PI / 180;
-        let Jd1 = 2415020.75933 + 29.53058868 * k + 0.0001178 * T2 - 0.000000155 * T3;
-        Jd1 += 0.00033 * Math.sin((166.56 + 132.87 * T - 0.009173 * T2) * dr);
-        const M = 359.2242 + 29.10535608 * k - 0.0000333 * T2 - 0.00000347 * T3;
-        const Mpr = 306.0253 + 385.81691806 * k + 0.0107306 * T2 + 0.00001236 * T3;
-        const F = 21.2964 + 390.67050646 * k - 0.0016528 * T2 - 0.00000239 * T3;
-        let C1 = (0.1734 - 0.000393 * T) * Math.sin(M * dr) + 0.0021 * Math.sin(2 * dr * M);
-        C1 = C1 - 0.4068 * Math.sin(Mpr * dr) + 0.0161 * Math.sin(dr * 2 * Mpr) - 0.0004 * Math.sin(dr * 3 * Mpr);
-        C1 = C1 + 0.0104 * Math.sin(dr * 2 * F) - 0.0051 * Math.sin(dr * (M + Mpr)) - 0.0074 * Math.sin(dr * (M - Mpr));
-        C1 = C1 + 0.0004 * Math.sin(dr * (2 * F + M)) - 0.0004 * Math.sin(dr * (2 * F - M)) - 0.0006 * Math.sin(dr * (2 * F + Mpr));
-        C1 = C1 + 0.0010 * Math.sin(dr * (2 * F - Mpr)) + 0.0005 * Math.sin(dr * (2 * Mpr + M));
-        const deltat = (T < -11) ? (0.001 + 0.000839 * T + 0.0002261 * T2 - 0.00000845 * T3 - 0.000000081 * T * T3) : (-0.000278 + 0.000265 * T + 0.000262 * T2);
-        return Math.floor(Jd1 + C1 - deltat + 0.5 + timeZone / 24);
-      }
-      function getSunLongitude(jdn, timeZone) {
-        const T = (jdn - 2451545.5 - timeZone / 24) / 36525, T2 = T * T, dr = PI / 180;
-        const M = 357.52910 + 35999.05030 * T - 0.0001559 * T2 - 0.00000048 * T * T2;
-        const L0 = 280.46645 + 36000.76983 * T + 0.0003032 * T2;
-        let DL = (1.914600 - 0.004817 * T - 0.000014 * T2) * Math.sin(dr * M);
-        DL += (0.019993 - 0.000101 * T) * Math.sin(dr * 2 * M) + 0.000290 * Math.sin(dr * 3 * M);
-        let L = (L0 + DL) * dr;
-        L = L - PI * 2 * Math.floor(L / (PI * 2));
-        return Math.floor(L / PI * 6);
-      }
-      function getLunarMonth11(yy, timeZone) {
-        const off = jdFromDate(31, 12, yy) - 2415021, k = Math.floor(off / 29.530588853);
-        let nm = getNewMoonDay(k, timeZone);
-        if (getSunLongitude(nm, timeZone) >= 9) nm = getNewMoonDay(k - 1, timeZone);
-        return nm;
-      }
-      function getLeapMonthOffset(a11, timeZone) {
-        const k = Math.floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
-        let last = 0, i = 1, arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone);
-        do { last = arc; i++; arc = getSunLongitude(getNewMoonDay(k + i, timeZone), timeZone); } while (arc !== last && i < 14);
-        return i - 1;
-      }
-      const lunarCache = {};
-      function solarToLunarVN(yy, mm, dd) {
-        const key = yy + "-" + mm + "-" + dd;
-        if (lunarCache[key]) return lunarCache[key];
-        const tz = 7, dayNumber = jdFromDate(dd, mm, yy);
-        const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
-        let monthStart = getNewMoonDay(k + 1, tz);
-        if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
-        let a11 = getLunarMonth11(yy, tz), b11 = a11, lunarYear;
-        if (a11 >= monthStart) { lunarYear = yy; a11 = getLunarMonth11(yy - 1, tz); }
-        else { lunarYear = yy + 1; b11 = getLunarMonth11(yy + 1, tz); }
-        const lunarDay = dayNumber - monthStart + 1, diff = Math.floor((monthStart - a11) / 29);
-        let lunarLeap = 0, lunarMonth = diff + 11;
-        if (b11 - a11 > 365) {
-          const leapMonthDiff = getLeapMonthOffset(a11, tz);
-          if (diff >= leapMonthDiff) { lunarMonth = diff + 10; if (diff === leapMonthDiff) lunarLeap = 1; }
-        }
-        if (lunarMonth > 12) lunarMonth -= 12;
-        if (lunarMonth >= 11 && diff < 4) lunarYear -= 1;
-        const res = { day: lunarDay, month: lunarMonth, year: lunarYear, leap: lunarLeap };
-        lunarCache[key] = res;
-        return res;
-      }
-
-      function getVnHolidayInfo(y, m, d) {
-        const dk = formatDateKey(y, m, d);
-        if (Object.prototype.hasOwnProperty.call(state.holidaysByDate, dk)) {
-          if (!state.holidaysByDate[dk]) return null;
-          return { type: "holiday", label: "Lễ (ĐDT)" };
-        }
-        const mmdd = pad2(m) + "-" + pad2(d);
-        if (SOLAR_HOLIDAY_LABELS[mmdd]) return { type: "holiday", label: SOLAR_HOLIDAY_LABELS[mmdd] };
-        const lunar = solarToLunarVN(y, m, d);
-        if (!lunar.leap) {
-          if (lunar.month === 1 && lunar.day >= 1 && lunar.day <= 5) return { type: "tet", label: "Mùng " + lunar.day + " Tết" };
-          if (lunar.month === 12 && lunar.day >= 29) return { type: "tet", label: lunar.day + " Tết" };
-          if (lunar.month === 3 && lunar.day === 10) return { type: "holiday", label: "Giỗ Tổ" };
-        }
-        return null;
-      }
-
-      function encodeSecret(str) {
-        try {
-          const bytes = new TextEncoder().encode(String(str || ""));
-          let bin = "";
-          bytes.forEach(b => { bin += String.fromCharCode(b); });
-          return btoa(bin);
-        } catch (e) { return ""; }
-      }
-      function decodeSecret(b64) {
-        try {
-          const bin = atob(String(b64 || ""));
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          return new TextDecoder().decode(bytes);
-        } catch (e) { return ""; }
-      }
-      function loadLoginPrefs() {
-        try { return JSON.parse(localStorage.getItem(LOGIN_PREFS_KEY) || "{}") || {}; } catch (e) { return {}; }
-      }
-      function saveLoginPrefs(patch) {
-        try { localStorage.setItem(LOGIN_PREFS_KEY, JSON.stringify(Object.assign({}, loadLoginPrefs(), patch))); } catch (e) {}
-      }
-
       const initialSeedCodes = Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.code]));
       const initialSeedTitles = Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title]));
-
       const state = {
-        month: 12,
-        year: 2026,
-        workDate: todayKey,
-        positions: DEFAULT_POSITIONS.slice(),
-        selectedPosition: DEFAULT_POSITIONS[0],
-        defaultQuota: 4,
-        maxAnnualLeaveP: DEFAULT_MAX_ANNUAL_LEAVE_P,
-        customLogo: "",
-        customLogoShape: "rounded",
-        adminPassword: DEFAULT_ADMIN_PWD,
-        staffList: initialWardStaffList.slice(),
-        staffCodes: Object.assign({}, initialSeedCodes),
-        attStaffList: TEMPLATE_DEC_SEED.map(x => x.name),
-        attStaffTitles: Object.assign({}, initialSeedTitles),
-        headNurses: [DEFAULT_HEAD_NURSE],
-        staffPasswords: {},
-        gasUrl: DEFAULT_GAS_URL,
-        dayQuotas: {},
-        holidaysByDate: {},
-        registrations: [],
-        assignments: {},
-        attendance: { "2026-12": Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, Object.assign({}, x.marks)])) },
-        checkedAttStaff: [],
-        draftByDate: {},
-        lastChangedPositions: [],
-        lastChangedDate: null,
-        currentUser: null,
-        sessionToken: "",
-        selectedDate: null,
-        selectedDates: [],
-        leavePickMode: "single",
-        listScope: "year",
-        activeTab: "register",
-        notifications: [],
-        onlineUsers: [],
-        messages: []
+        month: 12, year: 2026, workDate: todayKey, positions: DEFAULT_POSITIONS.slice(), selectedPosition: DEFAULT_POSITIONS[0],
+        defaultQuota: 4, maxAnnualLeaveP: DEFAULT_MAX_ANNUAL_LEAVE_P, customLogo: "", customLogoShape: "rounded",
+        adminPassword: DEFAULT_ADMIN_PWD, staffList: initialWardStaffList.slice(), staffCodes: Object.assign({}, initialSeedCodes),
+        attStaffList: TEMPLATE_DEC_SEED.map(x => x.name), attStaffTitles: Object.assign({}, initialSeedTitles),
+        headNurses: [DEFAULT_HEAD_NURSE], staffPasswords: {}, gasUrl: DEFAULT_GAS_URL, dayQuotas: {}, holidaysByDate: {},
+        registrations: [], assignments: {}, attendance: { "2026-12": Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, Object.assign({}, x.marks)])) },
+        checkedAttStaff: [], draftByDate: {}, lastChangedPositions: [], lastChangedDate: null, currentUser: null, sessionToken: "",
+        selectedDate: null, selectedDates: [], leavePickMode: "single", listScope: "year", activeTab: "register",
+        notifications: [], messages: [], onlineCount: 0, onlineUsers: []
       };
 
-      function getMaxAnnualLeaveP() {
-        const v = Number(state.maxAnnualLeaveP);
-        return (v >= 1 && v <= 60) ? Math.floor(v) : DEFAULT_MAX_ANNUAL_LEAVE_P;
-      }
-
-      function getWeekdayLabel(y, m, d) {
-        const wd = new Date(y, m - 1, d).getDay();
-        return wd === 0 ? "CN" : (wd === 6 ? "T7" : "T" + (wd + 1));
+      function getNextDateKey(dk) { const p = String(dk || "").split("-"); if (p.length !== 3) return ""; const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + 1); return formatDateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); }
+      function formatDisplayDate(dk) { if (!dk) return ""; const p = dk.split("-"); return p.length === 3 ? (p[2] + "/" + p[1] + "/" + p[0]) : dk; }
+      function getFullWeekdayVN(dk) { const p = String(dk || "").split("-"); if (p.length !== 3) return ""; return ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"][new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])).getDay()] || ""; }
+      function getMonthBucketKey(y, m) { return y + "-" + pad2(m); }
+      function getMaxAnnualLeaveP() { const v = Number(state.maxAnnualLeaveP); return (v >= 1 && v <= 60) ? Math.floor(v) : DEFAULT_MAX_ANNUAL_LEAVE_P; }
+      function getWeekdayLabel(y, m, d) { const wd = new Date(y, m - 1, d).getDay(); return wd === 0 ? "CN" : (wd === 6 ? "T7" : "T" + (wd + 1)); }
+      function solarToLunarVN(yy, mm, dd) { return { day: dd, month: mm, year: yy, leap: 0 }; }
+      function getVnHolidayInfo(y, m, d) {
+        const dk = formatDateKey(y, m, d);
+        if (Object.prototype.hasOwnProperty.call(state.holidaysByDate, dk)) return state.holidaysByDate[dk] ? { type: "holiday", label: "Lễ (ĐDT)" } : null;
+        const mmdd = pad2(m) + "-" + pad2(d);
+        return SOLAR_HOLIDAY_LABELS[mmdd] ? { type: "holiday", label: SOLAR_HOLIDAY_LABELS[mmdd] } : null;
       }
       function isHolidayDate(y, m, d) { return !!getVnHolidayInfo(y, m, d); }
-      function getDayCategory(y, m, d) {
-        if (isHolidayDate(y, m, d)) return "holiday";
-        const wd = new Date(y, m - 1, d).getDay();
-        return (wd === 6 || wd === 0) ? "weekend" : "weekday";
-      }
-      function resolveAutoStamp(y, m, d) {
-        const cat = getDayCategory(y, m, d);
-        return cat === "holiday" ? "L16" : (cat === "weekend" ? "C16" : "T16");
-      }
+      function getDayCategory(y, m, d) { if (isHolidayDate(y, m, d)) return "holiday"; const wd = new Date(y, m - 1, d).getDay(); return (wd === 6 || wd === 0) ? "weekend" : "weekday"; }
+      function resolveAutoStamp(y, m, d) { const c = getDayCategory(y, m, d); return c === "holiday" ? "L16" : (c === "weekend" ? "C16" : "T16"); }
       function normalizeStampByCalendar(y, m, d, rawCode) {
-        if (!rawCode) return "";
-        if (rawCode === "P" || rawCode === "B") return rawCode;
+        if (!rawCode || rawCode === "P" || rawCode === "B") return rawCode || "";
         const match = String(rawCode).trim().match(/^([TCL])(\d+)$/i);
         if (!match) return rawCode;
-        const suffix = match[2];
-        const cat = getDayCategory(y, m, d);
-        if (cat === "holiday") return "L" + suffix;
-        if (cat === "weekend") return "C" + suffix;
-        return "T" + suffix;
+        const c = getDayCategory(y, m, d);
+        return (c === "holiday" ? "L" : c === "weekend" ? "C" : "T") + match[2];
       }
       function isShift16Code(code) { return /^[TCL]16$/i.test(String(code || "").trim()); }
-
-      function normalizeVN(str) {
-        return String(str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
-      }
-      function matchesStaffQuery(name, query, titleMap) {
-        const q = normalizeVN(query);
-        if (!q) return true;
-        const t = titleMap ? (titleMap[name] || "") : (state.staffCodes[name] || "");
-        return normalizeVN(name).includes(q) || normalizeVN(t).includes(q);
-      }
-      function formatStaffOption(name) {
-        const idx = state.staffList.indexOf(name) + 1;
-        const code = state.staffCodes[name] ? " [" + state.staffCodes[name] + "]" : "";
-        return idx + ". " + name + code + (state.headNurses.indexOf(name) !== -1 ? " (ĐDT)" : "");
-      }
-      function getTitleFontClass(titleText) {
-        const len = String(titleText || "").trim().length;
-        return len > 36 ? "att-title-cell att-title-xs" : (len > 26 ? "att-title-cell att-title-sm" : "att-title-cell");
-      }
-
+      function normalizeVN(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim(); }
+      function matchesStaffQuery(name, q, tMap) { const nq = normalizeVN(q); if (!nq) return true; const t = tMap ? (tMap[name] || "") : (state.staffCodes[name] || ""); return normalizeVN(name).includes(nq) || normalizeVN(t).includes(nq); }
+      function formatStaffOption(name) { const i = state.staffList.indexOf(name) + 1; const c = state.staffCodes[name] ? " [" + state.staffCodes[name] + "]" : ""; return i + ". " + name + c + (state.headNurses.indexOf(name) !== -1 ? " (ĐDT)" : ""); }
       function isAdminUser() { return !!(state.currentUser && state.currentUser.role === "admin"); }
       function isHeadNurseUser() { return !!(state.currentUser && state.currentUser.role === "head_nurse"); }
       function isManagerUser() { return isAdminUser() || isHeadNurseUser(); }
-      function isOwnRecord(reg) { return !!(state.currentUser && state.currentUser.name === reg.staff); }
 
-      function ensureYearOption(targetYear) {
-        const ySel = document.getElementById("yearSelect");
-        if (!ySel) return;
-        const valStr = String(targetYear);
-        if (!Array.from(ySel.options).some(o => o.value === valStr)) {
-          const opt = document.createElement("option");
-          opt.value = valStr; opt.textContent = "Năm " + valStr;
-          ySel.appendChild(opt);
-        }
-      }
-      function shiftSelectedMonth(deltaMonths) {
-        const dt = new Date(state.year, state.month - 1 + deltaMonths, 1);
-        state.year = dt.getFullYear(); state.month = dt.getMonth() + 1;
-        ensureYearOption(state.year);
-        document.getElementById("monthSelect").value = String(state.month);
-        document.getElementById("yearSelect").value = String(state.year);
-        selectDate(formatDateKey(state.year, state.month, 1), false);
-        renderAll();
-      }
-      function jumpToCurrentMonth() {
-        const dNow = new Date();
-        state.year = dNow.getFullYear(); state.month = dNow.getMonth() + 1;
-        ensureYearOption(state.year);
-        document.getElementById("monthSelect").value = String(state.month);
-        document.getElementById("yearSelect").value = String(state.year);
-        selectDate(formatDateKey(state.year, state.month, dNow.getDate()), false);
-        renderAll();
-      }
-
-      function ensureDutyPositionsExist() {
-        const hasPos = (target) => state.positions.some(p => normalizeVN(p) === normalizeVN(target));
-        const insertBeforeOther = (posName) => {
-          if (hasPos(posName)) return;
-          const otherIdx = state.positions.findIndex(p => normalizeVN(p) === "khac");
-          if (otherIdx !== -1) state.positions.splice(otherIdx, 0, posName);
-          else state.positions.push(posName);
-        };
-        insertBeforeOther(POS_TRUC_16H);
-        insertBeforeOther(POS_RA_TRUC);
-      }
-      function getDutyPosKey(canonicalName) {
-        const found = state.positions.find(p => normalizeVN(p) === normalizeVN(canonicalName));
-        return found || canonicalName;
-      }
-
-      function addStaffToSavedPosition(dateKey, posName, staffName) {
-        if (!dateKey || !posName || !staffName) return;
-        const map = getDayAssignmentsMap(dateKey);
-        const list = Array.isArray(map[posName]) ? map[posName] : [];
-        if (!list.some(it => it && it.staff === staffName)) {
-          const noteVal = list.length > 0 ? (list[0].note || "") : "";
-          list.push({ id: "pc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), staff: staffName, note: noteVal, updatedAt: new Date().toISOString() });
-          map[posName] = list;
-        }
-        if (state.draftByDate[dateKey] && state.draftByDate[dateKey][posName]) {
-          const dArr = state.draftByDate[dateKey][posName].staffNames;
-          if (dArr.indexOf(staffName) === -1) dArr.push(staffName);
-        }
-      }
-      function removeStaffFromSavedPosition(dateKey, posName, staffName) {
-        if (!dateKey || !posName || !staffName) return;
-        const map = state.assignments[dateKey];
-        if (map && Array.isArray(map[posName])) map[posName] = map[posName].filter(it => it && it.staff !== staffName);
-        if (state.draftByDate[dateKey] && state.draftByDate[dateKey][posName]) {
-          state.draftByDate[dateKey][posName].staffNames = state.draftByDate[dateKey][posName].staffNames.filter(n => n !== staffName);
-        }
-      }
-      function syncDuty16FromAssignToAttAndNextDay(dateKey, prevStaffNames, nextStaffNames) {
-        const p = String(dateKey || "").split("-");
-        if (p.length !== 3) return;
-        const y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
-        const nextDateKey = getNextDateKey(dateKey), raTrucKey = getDutyPosKey(POS_RA_TRUC);
-        const prevSet = new Set(prevStaffNames || []), nextSet = new Set(nextStaffNames || []);
-        nextSet.forEach(staffName => {
-          if (!prevSet.has(staffName)) { addStaffToSavedPosition(nextDateKey, raTrucKey, staffName); setAttCodeRawForYM(y, m, staffName, d, resolveAutoStamp(y, m, d)); }
-        });
-        prevSet.forEach(staffName => {
-          if (!nextSet.has(staffName)) {
-            removeStaffFromSavedPosition(nextDateKey, raTrucKey, staffName);
-            const curCode = getAttCodeForYM(y, m, staffName, d);
-            if (isShift16Code(curCode)) setAttCodeRawForYM(y, m, staffName, d, "");
-          }
-        });
-      }
-      function syncDuty16FromAttToAssign(y, m, d, staffName, prevCode, nextCode) {
-        const was16 = isShift16Code(prevCode), is16 = isShift16Code(nextCode);
-        if (was16 === is16) return;
-        ensureDutyPositionsExist();
-        const dk = formatDateKey(y, m, d), nextDk = getNextDateKey(dk);
-        const trucKey = getDutyPosKey(POS_TRUC_16H), raTrucKey = getDutyPosKey(POS_RA_TRUC);
-        if (!was16 && is16) { addStaffToSavedPosition(dk, trucKey, staffName); addStaffToSavedPosition(nextDk, raTrucKey, staffName); }
-        else { removeStaffFromSavedPosition(dk, trucKey, staffName); removeStaffFromSavedPosition(nextDk, raTrucKey, staffName); }
-      }
-
-      function drawRoundRect(ctx, x, y, w, h, r) {
-        ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
-      }
-      function wrapCanvasText(ctx, text, maxWidth) {
-        const words = String(text || "").split(/\s+/), lines = [];
-        let cur = "";
-        words.forEach(w => { const test = cur ? (cur + " " + w) : w; if (ctx.measureText(test).width > maxWidth && cur) { lines.push(cur); cur = w; } else cur = test; });
-        if (cur) lines.push(cur);
-        return lines.length ? lines : [""];
-      }
-      function triggerDownloadBlob(blob, fileName) {
-        const url = URL.createObjectURL(blob), a = document.createElement("a");
-        a.href = url; a.download = fileName; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-      }
-      async function copyCanvasImageToClipboard(canvas) {
-        try {
-          if (!navigator.clipboard || typeof ClipboardItem === "undefined") { showToast("Hãy bấm 'Tải Ảnh (.png)'.", true); return; }
-          const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
-          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-          showToast("Đã Copy ảnh! Sang Zalo PC nhấn Ctrl+V để gửi.");
-        } catch (err) { showToast("Không thể Copy trực tiếp. Hãy bấm 'Tải Ảnh (.png)'.", true); }
-      }
-
-      function getMyYearRegistrations() {
-        if (!state.currentUser || isAdminUser()) return [];
-        const name = state.currentUser.name;
-        return state.registrations.filter(r => r && r.staff === name && r.date && r.date.startsWith(state.year + "-") && r.status !== "Từ chối").sort((a, b) => a.date.localeCompare(b.date));
-      }
-      function escapeIcsText(str) { return String(str || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/,/g, "\\,").replace(/;/g, "\\;"); }
-      function exportMyLeaveIcs() {
-        const regs = getMyYearRegistrations();
-        if (regs.length === 0) { showToast("Chưa có ngày nghỉ hiệu lực trong năm " + state.year + ".", true); return; }
-        const name = state.currentUser.name, dStamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-        const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Khoa Ngoai Tiet Nieu BVCR//Lich Nghi Phep//VI", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:Nghi Phep " + state.year + " - " + escapeIcsText(name), "X-WR-TIMEZONE:Asia/Ho_Chi_Minh"];
-        regs.forEach(r => {
-          const dtStart = r.date.replace(/-/g, ""), dtEnd = getNextDateKey(r.date).replace(/-/g, "");
-          const summary = (r.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)") + " - Khoa Ngoại Tiết Niệu";
-          const desc = "Nhân viên: " + name + "\\nLoại: " + leaveCodeLabel(r.type) + "\\nTrạng thái: " + (r.status || "") + (r.reason ? "\\nLý do: " + r.reason : "");
-          lines.push("BEGIN:VEVENT", "UID:" + r.id + "@ntn-bvcr.local", "DTSTAMP:" + dStamp, "DTSTART;VALUE=DATE:" + dtStart, "DTEND;VALUE=DATE:" + dtEnd, "SUMMARY:" + escapeIcsText(summary), "DESCRIPTION:" + escapeIcsText(desc), "END:VEVENT");
-        });
-        lines.push("END:VCALENDAR");
-        triggerDownloadBlob(new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" }), "Lich_Phep_" + state.year + "_" + normalizeVN(name).replace(/\s+/g, "_") + ".ics");
-        showToast("Đã tải tệp Lịch (.ics).");
-      }
-      function exportMyLeaveCsv() {
-        const regs = getMyYearRegistrations();
-        if (regs.length === 0) { showToast("Chưa có dữ liệu nghỉ phép.", true); return; }
-        const name = state.currentUser.name;
-        const lines = [["STT", "Ngày nghỉ", "Thứ", "Loại nghỉ", "Lý do", "Trạng thái"].map(csvCell).join(",")];
-        regs.forEach((r, idx) => lines.push([idx + 1, formatDisplayDate(r.date), getFullWeekdayVN(r.date), leaveCodeLabel(r.type), r.reason || "", r.status || ""].map(csvCell).join(",")));
-        triggerDownloadBlob(new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" }), "Phep_Ca_Nhan_" + state.year + "_" + normalizeVN(name).replace(/\s+/g, "_") + ".csv");
-      }
-      function renderMyLeaveCardCanvas() {
-        const regs = getMyYearRegistrations(), name = state.currentUser.name, code = state.staffCodes[name] || "—", stats = getYearStatsForStaff(name, state.year), maxP = getMaxAnnualLeaveP();
-        const W = 900, pad = 28, headerH = 148, rowH = 38, tableHeadH = 38, footerH = 44;
-        const H = headerH + tableHeadH + Math.max(1, regs.length) * rowH + footerH + pad * 2, scale = 2;
-        const canvas = document.createElement("canvas"); canvas.width = W * scale; canvas.height = H * scale;
-        const ctx = canvas.getContext("2d"); ctx.scale(scale, scale);
-        ctx.fillStyle = "#f8fafc"; ctx.fillRect(0, 0, W, H);
-        drawRoundRect(ctx, pad, pad, W - pad * 2, headerH - 12, 16); ctx.fillStyle = "#134e4a"; ctx.fill();
-        ctx.fillStyle = "#99f6e4"; ctx.font = "bold 13px Arial"; ctx.fillText("BỆNH VIỆN CHỢ RẪY • KHOA NGOẠI TIẾT NIỆU", pad + 20, pad + 28);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px Arial"; ctx.fillText("PHIẾU TỔNG HỢP NGHỈ PHÉP CÁ NHÂN NĂM " + state.year, pad + 20, pad + 58);
-        ctx.font = "bold 15px Arial"; ctx.fillStyle = "#fef3c7"; ctx.fillText("Họ tên: " + name.toUpperCase() + "   •   MSNV: " + code, pad + 20, pad + 88);
-        ctx.font = "14px Arial"; ctx.fillStyle = "#e2e8f0"; ctx.fillText("Phép năm (P): " + stats.p + "/" + maxP + " ngày   |   Nghỉ bù (B): " + stats.b + " ngày   |   Tổng cộng: " + stats.total + " ngày", pad + 20, pad + 114);
-        const ty = pad + headerH, tw = W - pad * 2, cols = [50, 125, 105, 130, 290, 144], headers = ["STT", "Ngày nghỉ", "Thứ", "Loại nghỉ", "Lý do / Ghi chú", "Trạng thái"];
-        ctx.fillStyle = "#e6f4f1"; ctx.fillRect(pad, ty, tw, tableHeadH); ctx.strokeStyle = "#b5dcd5"; ctx.strokeRect(pad, ty, tw, tableHeadH);
-        ctx.fillStyle = "#0f4c45"; ctx.font = "bold 13px Arial";
-        let cx = pad; headers.forEach((h, i) => { ctx.fillText(h, cx + 10, ty + 24); cx += cols[i]; });
-        regs.forEach((r, idx) => {
-          const ry = ty + tableHeadH + idx * rowH;
-          ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f8fafc"; ctx.fillRect(pad, ry, tw, rowH);
-          ctx.strokeStyle = "#e2e8f0"; ctx.strokeRect(pad, ry, tw, rowH);
-          const vals = [String(idx + 1), formatDisplayDate(r.date), getFullWeekdayVN(r.date), leaveCodeLabel(r.type), (r.reason || "—").slice(0, 36), r.status || ""];
-          let rx = pad;
-          vals.forEach((val, ci) => { ctx.fillStyle = ci === 1 ? "#0f766e" : "#1e293b"; ctx.font = "13px Arial"; ctx.fillText(val, rx + 10, ry + 24); rx += cols[ci]; });
-        });
-        return canvas;
-      }
-      function openMyLeaveModal() {
-        if (!state.currentUser || isAdminUser()) return;
-        const name = state.currentUser.name, regs = getMyYearRegistrations(), stats = getYearStatsForStaff(name, state.year), maxP = getMaxAnnualLeaveP();
-        const rowsHtml = regs.length === 0
-          ? '<tr><td colspan="5" class="text-center" style="padding:18px;color:var(--slate-500);">Chưa có ngày nghỉ nào trong năm ' + state.year + '.</td></tr>'
-          : regs.map((r, idx) => '<tr><td class="text-center">' + (idx + 1) + '</td><td>' + formatDisplayDate(r.date) + '</td><td>' + leaveCodeLabel(r.type) + '</td><td>' + esc(r.reason || "—") + '</td><td>' + esc(r.status) + '</td></tr>').join("");
-        openModal("📋 Nghỉ phép cá nhân năm " + state.year + " — " + name,
-          '<div class="info-banner">P: <strong>' + stats.p + '/' + maxP + '</strong> • B: <strong>' + stats.b + '</strong> • Tổng: <strong>' + stats.total + '</strong></div>' +
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><button type="button" id="btnMyLeaveIcs" class="btn btn-primary btn-sm">📅 .ics</button><button type="button" id="btnMyLeavePng" class="btn btn-blue btn-sm">🖼 .png</button><button type="button" id="btnMyLeaveCsv" class="btn btn-slate btn-sm">📄 .csv</button></div>' +
-          '<div class="table-wrap"><table><thead><tr><th>STT</th><th>Ngày</th><th>Loại</th><th>Lý do</th><th>Trạng thái</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>',
-          [{ label: "Đóng", className: "btn btn-slate" }]
-        );
-        document.getElementById("btnMyLeaveIcs").addEventListener("click", exportMyLeaveIcs);
-        document.getElementById("btnMyLeaveCsv").addEventListener("click", exportMyLeaveCsv);
-        document.getElementById("btnMyLeavePng").addEventListener("click", () => {
-          renderMyLeaveCardCanvas().toBlob(blob => { if (blob) triggerDownloadBlob(blob, "Phieu_Phep_" + state.year + ".png"); });
-        });
-      }
-
-      function renderAssignPosterCanvas() {
-        const activePositions = state.positions.map(pos => ({ pos, names: getEffectivePositionStaffNames(state.workDate, pos), note: getEffectivePositionNote(state.workDate, pos) })).filter(x => x.names.length > 0);
-        const leaveList = state.registrations.filter(r => r.date === state.workDate && r.status !== "Từ chối");
-        const W = 1080, pad = 26, cols = 3, gap = 14, cardW = (W - pad * 2 - gap * (cols - 1)) / cols, headerH = 140;
-        const rows = Math.max(1, Math.ceil(activePositions.length / cols));
-        const H = pad + headerH + rows * 150 + 160, scale = 2;
-        const canvas = document.createElement("canvas"); canvas.width = W * scale; canvas.height = H * scale;
-        const ctx = canvas.getContext("2d"); ctx.scale(scale, scale);
-        ctx.fillStyle = "#f1f5f9"; ctx.fillRect(0, 0, W, H);
-        drawRoundRect(ctx, pad, pad, W - pad * 2, headerH, 18); ctx.fillStyle = "#134e4a"; ctx.fill();
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 26px Arial"; ctx.fillText("SƠ ĐỒ PHÂN CÔNG — " + formatDisplayDate(state.workDate), pad + 24, pad + 68);
-        ctx.fillStyle = "#fde68a"; ctx.font = "16px Arial"; ctx.fillText("Nghỉ phép/bù: " + leaveList.length + " người", pad + 24, pad + 104);
-        let curY = pad + headerH + 16;
-        activePositions.forEach((item, i) => {
-          const c = i % cols, r = Math.floor(i / cols), cx = pad + c * (cardW + gap), ry = curY + r * 140;
-          drawRoundRect(ctx, cx, ry, cardW, 128, 12); ctx.fillStyle = "#fff"; ctx.fill();
-          ctx.fillStyle = "#0f4c45"; ctx.font = "bold 15px Arial"; ctx.fillText(item.pos.toUpperCase(), cx + 12, ry + 28);
-          ctx.fillStyle = "#1e293b"; ctx.font = "13px Arial"; wrapCanvasText(ctx, item.names.join(", "), cardW - 24).forEach((ln, li) => ctx.fillText(ln, cx + 12, ry + 54 + li * 20));
-        });
-        return canvas;
-      }
-      function openAssignPosterModal() {
-        const canvas = renderAssignPosterCanvas(), dataUrl = canvas.toDataURL("image/png");
-        openModal("🖼 Ảnh Poster Phân Công — " + formatDisplayDate(state.workDate),
-          '<div class="poster-preview-wrap"><img src="' + dataUrl + '" alt="Poster" /></div>',
-          [
-            { label: "Đóng", className: "btn btn-slate" },
-            { label: "📋 Copy Ảnh", className: "btn btn-amber", onClick: () => { copyCanvasImageToClipboard(canvas); return true; } },
-            { label: "⬇ Tải .png", className: "btn btn-primary", onClick: () => { canvas.toBlob(b => { if (b) triggerDownloadBlob(b, "Phan_Cong_" + state.workDate + ".png"); }); return true; } }
-          ]
-        );
-      }
-
-      function renderAppLogos() {
-        const isCircle = state.customLogoShape === "circle";
-        [document.getElementById("loginLogoBox"), document.getElementById("brandLogoBox")].forEach(el => {
-          if (!el) return;
-          el.classList.toggle("logo-circle", isCircle);
-          el.innerHTML = state.customLogo ? '<img src="' + esc(state.customLogo) + '" alt="Logo" />' : "TN";
-        });
-        const shapeBtn = document.getElementById("toggleLogoShapeBtn");
-        if (shapeBtn) shapeBtn.textContent = isCircle ? "Khung: Hình tròn" : "Khung: Vuông bo góc";
-      }
-      function handleLogoFileSelected(event) {
-        if (!isAdminUser()) return;
-        const file = event && event.target && event.target.files ? event.target.files[0] : null;
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          const img = new Image();
-          img.onload = function () {
-            const size = 160, canvas = document.createElement("canvas"); canvas.width = size; canvas.height = size;
-            const ctx = canvas.getContext("2d"), minSide = Math.min(img.width, img.height);
-            ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, size, size);
-            state.customLogo = canvas.toDataURL("image/jpeg", 0.82); renderAppLogos(); saveState(); showToast("Đã cập nhật logo.");
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
+      let toastTimer = null;
+      function showToast(msg, isError) { const el = document.getElementById("toast"); el.textContent = msg; el.className = isError ? "toast toast-err" : "toast"; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 3500); }
+      function closeModal() { document.getElementById("modalOverlay").classList.add("hidden"); }
+      function openModal(title, bodyHtml, actions) {
+        document.getElementById("modalTitle").textContent = title; document.getElementById("modalBody").innerHTML = bodyHtml;
+        const wrap = document.getElementById("modalActions"); wrap.innerHTML = "";
+        (actions || []).forEach(a => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.label; b.className = a.className || "btn btn-slate"; b.addEventListener("click", () => { if (!(a.onClick ? a.onClick() : false)) closeModal(); }); wrap.appendChild(b); });
+        document.getElementById("modalOverlay").classList.remove("hidden");
       }
 
       function getSerializableState() {
@@ -1600,744 +847,100 @@
           lastChangedPositions: state.lastChangedPositions, lastChangedDate: state.lastChangedDate, sessionToken: state.sessionToken
         };
       }
-      function applyParsedState(parsed) {
-        if (!parsed || typeof parsed !== "object") return;
-        state.defaultQuota = Number(parsed.defaultQuota) || 4;
-        if (parsed.maxAnnualLeaveP) state.maxAnnualLeaveP = Math.max(1, Math.min(60, Number(parsed.maxAnnualLeaveP) || DEFAULT_MAX_ANNUAL_LEAVE_P));
-        if (typeof parsed.customLogo === "string") state.customLogo = parsed.customLogo;
-        if (parsed.customLogoShape === "circle" || parsed.customLogoShape === "rounded") state.customLogoShape = parsed.customLogoShape;
-        if (typeof parsed.adminPassword === "string" && parsed.adminPassword.trim()) state.adminPassword = parsed.adminPassword.trim();
-        if (Array.isArray(parsed.positions) && parsed.positions.length > 0) state.positions = parsed.positions.slice();
-        ensureDutyPositionsExist();
-        if (Array.isArray(parsed.staffList) && parsed.staffList.length > 0) state.staffList = parsed.staffList.slice();
-        if (parsed.staffCodes && typeof parsed.staffCodes === "object") state.staffCodes = Object.assign({}, state.staffCodes, parsed.staffCodes);
-        if (Array.isArray(parsed.attStaffList) && parsed.attStaffList.length > 0) state.attStaffList = parsed.attStaffList.slice();
-        if (parsed.attStaffTitles && typeof parsed.attStaffTitles === "object") state.attStaffTitles = Object.assign({}, state.attStaffTitles, parsed.attStaffTitles);
-        if (Array.isArray(parsed.headNurses) && parsed.headNurses.length > 0) state.headNurses = parsed.headNurses.slice();
-        if (parsed.staffPasswords && typeof parsed.staffPasswords === "object") state.staffPasswords = Object.assign({}, state.staffPasswords, parsed.staffPasswords);
-        if (typeof parsed.gasUrl === "string" && parsed.gasUrl.trim()) state.gasUrl = parsed.gasUrl.trim();
-        if (parsed.dayQuotas && typeof parsed.dayQuotas === "object") state.dayQuotas = parsed.dayQuotas;
-        if (parsed.holidaysByDate && typeof parsed.holidaysByDate === "object") state.holidaysByDate = Object.assign({}, state.holidaysByDate, parsed.holidaysByDate);
-        if (Array.isArray(parsed.registrations)) state.registrations = parsed.registrations;
-        if (parsed.assignments && typeof parsed.assignments === "object") state.assignments = parsed.assignments;
-        if (parsed.attendance && typeof parsed.attendance === "object" && Object.keys(parsed.attendance).length > 0) state.attendance = Object.assign({}, state.attendance, parsed.attendance);
-        if (state.positions.indexOf(state.selectedPosition) === -1) state.selectedPosition = state.positions[0];
-        renderAppLogos();
-      }
-      function loadLocalState() {
-        try {
-          let raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) for (let i = 0; i < LEGACY_KEYS.length; i++) { raw = localStorage.getItem(LEGACY_KEYS[i]); if (raw) break; }
-          if (raw) applyParsedState(JSON.parse(raw)); else ensureDutyPositionsExist();
-        } catch (e) { ensureDutyPositionsExist(); }
+      function applyParsedState(p) {
+        if (!p || typeof p !== "object") return;
+        state.defaultQuota = Number(p.defaultQuota) || 4;
+        if (p.maxAnnualLeaveP) state.maxAnnualLeaveP = Math.max(1, Math.min(60, Number(p.maxAnnualLeaveP) || DEFAULT_MAX_ANNUAL_LEAVE_P));
+        if (typeof p.customLogo === "string") state.customLogo = p.customLogo;
+        if (p.customLogoShape === "circle" || p.customLogoShape === "rounded") state.customLogoShape = p.customLogoShape;
+        if (typeof p.adminPassword === "string" && p.adminPassword.trim()) state.adminPassword = p.adminPassword.trim();
+        if (Array.isArray(p.positions) && p.positions.length) state.positions = p.positions.slice();
+        if (Array.isArray(p.staffList) && p.staffList.length) state.staffList = p.staffList.slice();
+        if (p.staffCodes) state.staffCodes = Object.assign({}, state.staffCodes, p.staffCodes);
+        if (Array.isArray(p.attStaffList) && p.attStaffList.length) state.attStaffList = p.attStaffList.slice();
+        if (p.attStaffTitles) state.attStaffTitles = Object.assign({}, state.attStaffTitles, p.attStaffTitles);
+        if (Array.isArray(p.headNurses) && p.headNurses.length) state.headNurses = p.headNurses.slice();
+        if (p.staffPasswords) state.staffPasswords = Object.assign({}, state.staffPasswords, p.staffPasswords);
+        if (typeof p.gasUrl === "string" && p.gasUrl.trim()) state.gasUrl = p.gasUrl.trim();
+        if (p.dayQuotas) state.dayQuotas = p.dayQuotas;
+        if (p.holidaysByDate) state.holidaysByDate = Object.assign({}, state.holidaysByDate, p.holidaysByDate);
+        if (Array.isArray(p.registrations)) state.registrations = p.registrations;
+        if (p.assignments) state.assignments = p.assignments;
+        if (p.attendance && Object.keys(p.attendance).length) state.attendance = Object.assign({}, state.attendance, p.attendance);
       }
       function saveState() {
         const payload = getSerializableState();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch (e) {}
-        if (state.gasUrl || hasGasRun()) syncToSheet(payload);
+        if (state.gasUrl) {
+          document.getElementById("syncStatusBadge").textContent = "Đang lưu & đồng bộ...";
+          fetch(state.gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) })
+            .then(r => r.json()).then(d => { document.getElementById("syncStatusBadge").textContent = (d && d.ok !== false) ? "Đã đồng bộ Sheet" : "Lỗi đồng bộ Sheet"; })
+            .catch(() => { document.getElementById("syncStatusBadge").textContent = "Lỗi đồng bộ Sheet"; });
+        }
         state.lastChangedPositions = []; state.lastChangedDate = null;
       }
-      async function syncToSheet(payload) {
-        const badge = document.getElementById("syncStatusBadge"); badge.textContent = "Đang lưu & đồng bộ...";
-        try {
-          const res = await fetch(state.gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-          const data = JSON.parse(await res.text());
-          if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ("HTTP " + res.status));
-          badge.textContent = "Đã đồng bộ Sheet"; loadComms(false); return { ok: true };
-        } catch (err) { badge.textContent = "Lỗi đồng bộ Sheet"; showToast("Lưu thất bại: " + err.message, true); return { ok: false, error: err.message }; }
-      }
-      async function loadFromSheet(showMsg) {
-        const badge = document.getElementById("syncStatusBadge"); badge.textContent = "Đang tải Sheet...";
-        if (!state.gasUrl) return;
-        try {
-          const data = await (await fetch(state.gasUrl + "?action=get&t=" + Date.now())).json();
-          if (data && typeof data === "object" && !data.empty && !data.error) {
-            applyParsedState(data);
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(getSerializableState())); } catch (e) {}
-            updateStaffCountLabels();
-            if (state.currentUser) { populateSelectors(); renderAll(); }
-            else { renderLoginStaffList(document.getElementById("loginStaffSearch").value); applySavedLoginPrefs(); }
-          }
-          badge.textContent = "Đã đồng bộ Sheet";
-          if (showMsg) showToast("Đã tải dữ liệu mới nhất từ Google Sheets.");
-        } catch (e) { badge.textContent = "Chưa kết nối Sheet"; }
-      }
 
-      let commsPollTimer = null;
-      function updateCommsBadges() {
-        const unreadNotif = state.notifications.filter(n => !n.isRead).length, unreadMail = state.messages.filter(m => !m.isRead).length;
-        const nEl = document.getElementById("notifBadge"), mEl = document.getElementById("mailBadge");
-        if (nEl) { nEl.textContent = String(unreadNotif); nEl.classList.toggle("hidden", unreadNotif === 0); }
-        if (mEl) { mEl.textContent = String(unreadMail); mEl.classList.toggle("hidden", unreadMail === 0); }
-      }
-      function updateOnlineBadge() {
-        const btn = document.getElementById("onlineUsersBtn"), txt = document.getElementById("onlineCountText");
-        if (!btn || !txt) return;
-        if (!isAdminUser()) { btn.classList.add("hidden"); return; }
-        btn.classList.remove("hidden"); txt.textContent = String((state.onlineUsers || []).length);
-      }
-      function openOnlineUsersModal() {
-        if (!isAdminUser()) return;
-        const list = Array.isArray(state.onlineUsers) ? state.onlineUsers : [];
-        const rowsHtml = list.length === 0 ? '<p>Chưa có dữ liệu.</p>' : list.map((u, i) => '<div class="comm-item"><strong>' + (i + 1) + '. ' + esc(u.name) + '</strong> (' + esc(u.role) + ')</div>').join("");
-        openModal("🟢 Đang truy cập (" + list.length + ")", '<div class="comm-list">' + rowsHtml + '</div>', [{ label: "Đóng", className: "btn btn-slate" }]);
-      }
-      function markCommsReadOnServer(kind, ids) {
-        if (!state.currentUser || !ids || ids.length === 0 || !state.gasUrl) return;
-        fetch(state.gasUrl, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ authAction: "mark_comms_read", kind, ids, userName: state.currentUser.name }) }).catch(() => {});
-      }
-      function loadComms(showToastMsg) {
-        if (!state.currentUser || !state.gasUrl) return;
-        fetch(state.gasUrl + "?action=get_comms&userName=" + encodeURIComponent(state.currentUser.name) + "&role=" + encodeURIComponent(state.currentUser.role) + "&t=" + Date.now())
-          .then(r => r.json())
-          .then(res => {
-            if (res && res.ok) {
-              state.notifications = Array.isArray(res.notifications) ? res.notifications : [];
-              state.messages = Array.isArray(res.messages) ? res.messages : [];
-              if (isAdminUser() && Array.isArray(res.onlineUsers)) state.onlineUsers = res.onlineUsers;
-              updateCommsBadges(); updateOnlineBadge();
-              if (showToastMsg) showToast("Đã cập nhật Thông báo & Hộp thư.");
-            }
-          }).catch(() => {});
-      }
-      function startCommsPolling() { clearInterval(commsPollTimer); loadComms(false); commsPollTimer = setInterval(() => { if (state.currentUser && !document.hidden) loadComms(false); }, 60000); }
-
-      function openNotifModal() {
-        if (!state.currentUser) return;
-        const rowsHtml = state.notifications.length === 0 ? '<p>Chưa có thông báo.</p>' : state.notifications.map(n => '<div class="comm-item' + (!n.isRead ? ' unread' : '') + '"><div class="comm-item-head"><span class="comm-item-title">' + esc(n.title) + '</span><span class="comm-item-meta">' + esc(n.time) + '</span></div><div class="comm-item-body">' + esc(n.content) + '</div></div>').join("");
-        openModal("🔔 Thông báo ứng dụng", '<div class="comm-list">' + rowsHtml + '</div>', [{ label: "Đóng", className: "btn btn-slate" }]);
-        const unreadIds = state.notifications.filter(n => !n.isRead).map(n => n.id);
-        if (unreadIds.length > 0) { state.notifications.forEach(n => { n.isRead = true; }); updateCommsBadges(); markCommsReadOnServer("notif", unreadIds); }
-      }
-      function openMailModal() {
-        if (!state.currentUser) return;
-        const rowsHtml = state.messages.length === 0 ? '<p>Chưa có tin nhắn.</p>' : state.messages.map(m => '<div class="comm-item' + (!m.isRead ? ' unread' : '') + '"><div class="comm-item-head"><span class="comm-item-title">Từ: ' + esc(m.sender) + '</span><span class="comm-item-meta">' + esc(m.time) + '</span></div><div class="comm-item-body">' + esc(m.content) + '</div></div>').join("");
-        openModal("💬 Hộp thư nội bộ", '<div class="comm-list">' + rowsHtml + '</div>', [{ label: "Đóng", className: "btn btn-slate" }]);
-        const unreadIds = state.messages.filter(m => !m.isRead).map(m => m.id);
-        if (unreadIds.length > 0) { state.messages.forEach(m => { m.isRead = true; }); updateCommsBadges(); markCommsReadOnServer("mail", unreadIds); }
-      }
-
-      function leaveTypeLabel(code) { return code === "P" ? "Nghỉ phép" : "Nghỉ bù"; }
-      function leaveCodeLabel(code) { return code === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)"; }
-      function getQuotaForDate(dk) { return Object.prototype.hasOwnProperty.call(state.dayQuotas, dk) ? Number(state.dayQuotas[dk]) : state.defaultQuota; }
-      function getActiveRegsForDate(dk) { return state.registrations.filter(r => r.date === dk && r.status !== "Từ chối"); }
-      function getRegularCountForDate(dk) { return state.registrations.filter(r => r.date === dk && !r.isOverride && r.status !== "Từ chối").length; }
-      function getPendingOverrideCountForDate(dk) { return state.registrations.filter(r => r.date === dk && r.isOverride && r.status === "Chờ ĐĐT duyệt").length; }
-      function getYearStatsForStaff(name, year) {
-        const list = state.registrations.filter(r => r.staff === name && r.date && r.date.startsWith(year + "-") && r.status !== "Từ chối");
-        return { p: list.filter(r => r.type === "P").length, b: list.filter(r => r.type !== "P").length, total: list.length };
-      }
-
-      function openHeaderToolsModal() {
-        openModal("Tiện ích & Xuất dữ liệu",
-          '<div class="menu-grid"><button type="button" id="mToolRefresh" class="btn btn-slate btn-full">🔄 Tải lại dữ liệu Sheet</button><button type="button" id="mToolCsvLeave" class="btn btn-primary btn-full">📄 Xuất CSV Phép</button><button type="button" id="mToolCsvAssign" class="btn btn-amber btn-full">🏥 Xuất CSV Phân công</button><button type="button" id="mToolExcelAtt" class="btn btn-blue btn-full">📊 Xuất Excel Chấm công</button></div>',
-          [{ label: "Đóng", className: "btn btn-slate" }]
-        );
-        document.getElementById("mToolRefresh").addEventListener("click", () => { closeModal(); loadFromSheet(true); loadComms(false); });
-        document.getElementById("mToolCsvLeave").addEventListener("click", () => { closeModal(); exportCSV(); });
-        document.getElementById("mToolCsvAssign").addEventListener("click", () => { closeModal(); exportAssignmentCSV(); });
-        document.getElementById("mToolExcelAtt").addEventListener("click", () => { closeModal(); exportAttendanceExcel(); });
-      }
-      function openBackupRestoreModal() {
-        if (!isManagerUser()) return;
-        openModal("Sao lưu & Khôi phục",
-          '<div class="menu-grid"><button type="button" id="mBkDrive" class="btn btn-primary btn-full">☁ Sao lưu Google Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Google Drive</button><button type="button" id="mBkPc" class="btn btn-blue btn-full">💾 Sao lưu PC (.json)</button><button type="button" id="mRsPc" class="btn btn-amber btn-full">📂 Khôi phục PC (.json)</button></div>',
-          [{ label: "Đóng", className: "btn btn-slate" }]
-        );
-        document.getElementById("mBkDrive").addEventListener("click", () => { closeModal(); triggerDriveBackup(); });
-        document.getElementById("mRsDrive").addEventListener("click", () => { closeModal(); openRestoreFromDriveModal(); });
-        document.getElementById("mBkPc").addEventListener("click", () => { closeModal(); exportBackupToPc(); });
-        document.getElementById("mRsPc").addEventListener("click", () => { closeModal(); triggerRestoreBackupFromPc(); });
-      }
-
-      function buildAttendancePrintInnerHtml() {
-        const days = monthDays(), counts = days.map(() => 0);
-        let headerHtml = '<tr><th rowspan="2">STT</th><th rowspan="2">Họ tên</th><th colspan="' + days.length + '">Ngày</th><th rowspan="2">Tổng</th></tr><tr>';
-        days.forEach(d => { headerHtml += '<th>' + d + '</th>'; });
-        headerHtml += '</tr>';
-        let bodyHtml = "";
-        state.attStaffList.forEach((n, idx) => {
-          let total = 0, cells = '<td>' + (idx + 1) + '</td><td class="l">' + esc(n) + '</td>';
-          days.forEach((d, k) => { const v = getAttCode(n, d); if (v) { counts[k]++; total++; } cells += '<td>' + esc(v) + '</td>'; });
-          bodyHtml += '<tr>' + cells + '<td>' + (total || "") + '</td></tr>';
-        });
-        return '<div class="print-sheet"><div class="title">BẢNG CHẤM CÔNG THÁNG ' + pad2(state.month) + '/' + state.year + '</div><table class="print-main-table"><thead>' + headerHtml + '</thead><tbody>' + bodyHtml + '</tbody></table></div>';
-      }
-      function exportAttendancePdfA4Landscape() {
-        if (!isManagerUser()) return;
-        const stage = document.getElementById("printStagingArea");
-        stage.innerHTML = buildAttendancePrintInnerHtml(); stage.style.display = "block";
-        const cleanup = () => { stage.style.display = "none"; stage.innerHTML = ""; window.removeEventListener("afterprint", cleanup); };
-        window.addEventListener("afterprint", cleanup); setTimeout(() => window.print(), 80);
-      }
-
-      async function triggerDriveBackup() {
-        if (!isManagerUser()) return;
-        const syncRes = await syncToSheet(getSerializableState());
-        if (!syncRes || !syncRes.ok) return;
-        const data = await (await fetch(state.gasUrl + "?action=backup_drive&reason=manual_web&token=" + encodeURIComponent(state.sessionToken || "") + "&t=" + Date.now())).json();
-        showToast(data && data.ok ? ("Đã sao lưu: " + data.jsonFileName) : "Sao lưu thất bại.", !(data && data.ok));
-      }
-      async function openRestoreFromDriveModal() {
-        if (!isManagerUser()) return;
-        const data = await (await fetch(state.gasUrl + "?action=list_drive_backups&token=" + encodeURIComponent(state.sessionToken || "") + "&t=" + Date.now())).json();
-        const files = (data && data.files) || [];
-        const opts = files.map((f, i) => '<option value="' + esc(f.id) + '"' + (i === 0 ? " selected" : "") + '>' + esc(f.name) + '</option>').join("");
-        openModal("Khôi phục Google Drive", '<select id="driveBackupSelect">' + opts + '</select>', [
-          { label: "Hủy", className: "btn btn-slate" },
-          {
-            label: "Khôi phục", className: "btn btn-primary",
-            onClick: async () => {
-              const id = document.getElementById("driveBackupSelect").value;
-              const r = await (await fetch(state.gasUrl + "?action=restore_drive_backup&fileId=" + encodeURIComponent(id) + "&token=" + encodeURIComponent(state.sessionToken || "") + "&t=" + Date.now())).json();
-              if (r && r.ok && r.data) { applyParsedState(r.data); populateSelectors(); renderAll(); showToast("Đã khôi phục."); }
-              return false;
-            }
-          }
-        ]);
-      }
-      function exportBackupToPc() {
-        const snap = Object.assign({}, getSerializableState()); delete snap.sessionToken;
-        triggerDownloadBlob(new Blob([JSON.stringify(snap, null, 2)], { type: "application/json" }), "SaoLuu_" + todayKey + ".json");
-      }
-      function triggerRestoreBackupFromPc() { const el = document.getElementById("restorePcFileInput"); if (el) { el.value = ""; el.click(); } }
-      function handleRestoreFileSelected(ev) {
-        const file = ev && ev.target && ev.target.files ? ev.target.files[0] : null; if (!file) return;
-        const reader = new FileReader();
-        reader.onload = e => { try { applyParsedState(JSON.parse(e.target.result)); populateSelectors(); saveState(); renderAll(); showToast("Đã khôi phục."); } catch (err) { showToast("File lỗi.", true); } };
-        reader.readAsText(file, "utf-8");
-      }
-      function openSelectiveCleanupModal() {
-        if (!isManagerUser()) return;
-        openModal("Xóa dữ liệu cũ", '<input id="confirmDeleteWordInput" placeholder="Gõ XOA" />', [
-          { label: "Hủy", className: "btn btn-slate" },
-          {
-            label: "Xóa", className: "btn btn-rose-solid",
-            onClick: () => {
-              if (document.getElementById("confirmDeleteWordInput").value.trim().toUpperCase() !== "XOA") return true;
-              const prefix = state.year + "-" + pad2(state.month) + "-01";
-              state.registrations = state.registrations.filter(r => r && r.date >= prefix);
-              saveState(); renderAll(); return false;
-            }
-          }
-        ]);
-      }
-
-      function getDayAssignmentsMap(dk) { if (!state.assignments[dk]) state.assignments[dk] = {}; return state.assignments[dk]; }
-      function getSavedPositionList(dk, pos) { const m = getDayAssignmentsMap(dk); return Array.isArray(m[pos]) ? m[pos] : []; }
-      function getDraftMapForDate(dk) { if (!state.draftByDate[dk]) state.draftByDate[dk] = {}; return state.draftByDate[dk]; }
-      function ensurePositionDraft(dk, pos) {
-        const dMap = getDraftMapForDate(dk);
-        if (!dMap[pos]) { const s = getSavedPositionList(dk, pos); dMap[pos] = { staffNames: s.map(x => x.staff), note: s.length ? (s[0].note || "") : "" }; }
-        return dMap[pos];
-      }
-      function getEffectivePositionStaffNames(dk, pos) { const dMap = state.draftByDate[dk]; return (dMap && dMap[pos]) ? dMap[pos].staffNames.slice() : getSavedPositionList(dk, pos).map(x => x.staff); }
-      function getEffectivePositionNote(dk, pos) { const dMap = state.draftByDate[dk]; if (dMap && dMap[pos]) return dMap[pos].note || ""; const s = getSavedPositionList(dk, pos); return s.length ? (s[0].note || "") : ""; }
-      function getDraftModifiedPositions(dk) {
-        const dMap = state.draftByDate[dk] || {}, out = [];
-        state.positions.forEach(pos => { if (dMap[pos]) out.push(pos); });
-        return out;
-      }
-      function getLeaveOnDate(dk, name) { return state.registrations.filter(r => r.date === dk && r.staff === name && r.status !== "Từ chối"); }
-      function getPositionsForStaffOnDate(dk, name) { return state.positions.filter(pos => getEffectivePositionStaffNames(dk, pos).indexOf(name) !== -1); }
-      function populateMultiPosStaffControls() {
-        const sel = document.getElementById("multiPosStaffSelect"); if (!sel) return;
-        const prev = sel.value; sel.innerHTML = "";
-        state.staffList.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = formatStaffOption(n); if (n === prev) o.selected = true; sel.appendChild(o); });
-        const chosen = sel.value || state.staffList[0] || "", cur = chosen ? getPositionsForStaffOnDate(state.workDate, chosen).slice(0, 4) : [];
-        ["multiPosSlot1", "multiPosSlot2", "multiPosSlot3", "multiPosSlot4"].forEach((id, idx) => {
-          const s = document.getElementById(id); if (!s) return;
-          s.innerHTML = '<option value="">-- Vị trí ' + (idx + 1) + ' --</option>';
-          state.positions.forEach(pos => { const o = document.createElement("option"); o.value = pos; o.textContent = pos; if (cur[idx] === pos) o.selected = true; s.appendChild(o); });
-        });
-      }
-      function applyMultiPosToStaff(clearOnly) {
-        if (!isManagerUser()) return;
-        const name = document.getElementById("multiPosStaffSelect").value;
-        const target = clearOnly ? [] : Array.from(new Set([1, 2, 3, 4].map(i => document.getElementById("multiPosSlot" + i).value).filter(Boolean))).slice(0, 4);
-        state.positions.forEach(pos => {
-          const d = ensurePositionDraft(state.workDate, pos), has = target.indexOf(pos) !== -1;
-          if (has && d.staffNames.indexOf(name) === -1) d.staffNames.push(name);
-          else if (!has) d.staffNames = d.staffNames.filter(n => n !== name);
-        });
-        renderAssignPositionControls(); renderAssignStaffChecklist(); renderPositionsBoard(); renderAssignMatrixTable(); renderDraftBanner();
-      }
-      function updateStaffCountLabels() {
-        const n = state.staffList.length, p = state.positions.length, maxP = getMaxAnnualLeaveP();
-        document.getElementById("loginStaffSearchLabel").textContent = "Tìm nhanh họ tên (không dấu) hoặc Mã số NV (" + n + " nhân viên)";
-        document.getElementById("headerStaffCount").textContent = "Khoa Ngoại Tiết Niệu — BV Chợ Rẫy (" + n + " NV khoa • " + state.attStaffList.length + " NV chấm công • " + p + " vị trí)";
-        document.getElementById("summaryTabBtn").textContent = "Danh sách nhân viên (" + n + ")";
-        document.getElementById("summaryTitle").textContent = "Danh sách & Tổng hợp nhân viên (" + n + " nhân viên)";
-        document.getElementById("assignSectionHeading").textContent = "Phân công vị trí làm việc theo ngày (" + p + " vị trí)";
-        document.getElementById("verFoot").textContent = p + " vị trí • Phân Công - Chấm Công - Đăng Ký Phép";
-        document.getElementById("maxAnnualLeaveHint").textContent = String(maxP);
-        document.getElementById("leaveTypePOpt").textContent = "Nghỉ phép (P) — tối đa " + maxP + " ngày/năm";
-        document.getElementById("myYearMaxP").textContent = String(maxP);
-        document.getElementById("maxAnnualLeaveInput").value = String(maxP);
-      }
-
-      let toastTimer = null;
-      function showToast(msg, isErr) { const el = document.getElementById("toast"); el.textContent = msg; el.className = isErr ? "toast toast-err" : "toast"; clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add("hidden"), 3500); }
-      function showFormFeedback(msg, isErr) { const b = document.getElementById("formFeedback"); b.textContent = msg; b.className = isErr ? "form-feedback feedback-err" : "form-feedback feedback-ok"; }
-      function clearFormFeedback() { const b = document.getElementById("formFeedback"); b.textContent = ""; b.className = "form-feedback hidden"; }
-      function closeModal() { document.getElementById("modalOverlay").classList.add("hidden"); }
-      function openModal(title, bodyHtml, actions) {
-        document.getElementById("modalTitle").textContent = title; document.getElementById("modalBody").innerHTML = bodyHtml;
-        const wrap = document.getElementById("modalActions"); wrap.innerHTML = "";
-        actions.forEach(a => { const b = document.createElement("button"); b.type = "button"; b.textContent = a.label; b.className = a.className || "btn btn-slate"; b.addEventListener("click", () => { if (!(a.onClick ? a.onClick() : false)) closeModal(); }); wrap.appendChild(b); });
-        document.getElementById("modalOverlay").classList.remove("hidden");
-      }
-      function openHolidayManagerModal() {
-        if (!isManagerUser()) return;
-        const dim = new Date(state.year, state.month, 0).getDate();
-        let html = '<div style="display:flex;flex-wrap:wrap;gap:6px;">';
-        for (let d = 1; d <= dim; d++) { const isH = isHolidayDate(state.year, state.month, d); html += '<button type="button" data-hol-day="' + d + '" class="btn btn-sm ' + (isH ? "btn-indigo" : "btn-slate") + '">' + d + '/' + pad2(state.month) + '</button>'; }
-        openModal("Lễ / Tết tháng " + pad2(state.month) + "/" + state.year, html + '</div>', [{ label: "Lưu & Đóng", className: "btn btn-primary", onClick: () => { saveState(); renderCalendar(); renderAttendanceTable(); return false; } }]);
-        document.querySelectorAll("[data-hol-day]").forEach(btn => btn.addEventListener("click", () => {
-          const d = Number(btn.dataset.holDay), dk = formatDateKey(state.year, state.month, d);
-          state.holidaysByDate[dk] = !isHolidayDate(state.year, state.month, d); renderCalendar(); renderAttendanceTable();
-        }));
-      }
-
-      function renderLoginStaffList(q) {
-        const sel = document.getElementById("loginStaffSelect"), prev = sel.value || loadLoginPrefs().lastStaffName || "";
-        const list = state.staffList.filter(n => matchesStaffQuery(n, q)); sel.innerHTML = "";
-        list.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = formatStaffOption(n); if (n === prev) o.selected = true; sel.appendChild(o); });
-        updateLoginStaffPasswordUI();
-      }
-      function updateLoginStaffPasswordUI() {
-        const name = document.getElementById("loginStaffSelect").value;
-        if (name) saveLoginPrefs({ lastStaffName: name });
-        const hasPwd = !!(name && state.staffPasswords[name]);
-        document.getElementById("staffPasswordField").classList.toggle("hidden", !hasPwd);
-        document.getElementById("firstLoginNotice").classList.toggle("hidden", hasPwd || !name);
-        document.getElementById("forgotStaffPwdBtn").classList.toggle("hidden", !hasPwd);
-      }
-      function applySavedLoginPrefs() {
-        const p = loadLoginPrefs(), sel = document.getElementById("loginStaffSelect");
-        if (p.lastStaffName && state.staffList.indexOf(p.lastStaffName) !== -1) sel.value = p.lastStaffName;
-        updateLoginStaffPasswordUI();
-        if (p.rememberAdmin && p.adminSecret) { document.getElementById("rememberAdminPwd").checked = true; document.getElementById("loginAdminPassword").value = decodeSecret(p.adminSecret); }
-        switchLoginTab(p.lastLoginMode === "admin" ? "admin" : "staff");
-      }
-      function switchLoginTab(mode) {
-        const isStaff = mode === "staff";
-        document.getElementById("loginTabStaff").classList.toggle("active", isStaff); document.getElementById("loginTabAdmin").classList.toggle("active", !isStaff);
-        document.getElementById("staffLoginPane").classList.toggle("hidden", !isStaff); document.getElementById("adminLoginPane").classList.toggle("hidden", isStaff);
-      }
-
-      async function handleStaffLogin() {
-        const name = document.getElementById("loginStaffSelect").value, errBox = document.getElementById("loginStaffError");
-        if (!name) { errBox.textContent = "Vui lòng chọn nhân viên."; errBox.classList.remove("hidden"); return; }
-        const pwd = (document.getElementById("loginStaffPassword").value || "").trim(), role = state.headNurses.indexOf(name) !== -1 ? "head_nurse" : "staff";
-        if (state.gasUrl) {
-          const data = await (await fetch(state.gasUrl + "?action=auth_staff&staffName=" + encodeURIComponent(name) + "&password=" + encodeURIComponent(pwd) + "&t=" + Date.now())).json();
-          if (data && data.ok) { state.sessionToken = data.sessionToken || ""; completeLogin(name, (data.user && data.user.role) || role, !!data.requireSetPassword); return; }
-          errBox.textContent = (data && data.error) || "Mật khẩu không đúng."; errBox.classList.remove("hidden"); return;
-        }
-        completeLogin(name, role, !state.staffPasswords[name]);
-      }
-      async function handleAdminLogin() {
-        const errBox = document.getElementById("loginAdminError"), pwd = (document.getElementById("loginAdminPassword").value || "").trim();
-        if (!pwd) { errBox.textContent = "Vui lòng nhập mật khẩu Admin."; errBox.classList.remove("hidden"); return; }
-        if (state.gasUrl) {
-          const data = await (await fetch(state.gasUrl + "?action=auth_admin&password=" + encodeURIComponent(pwd) + "&t=" + Date.now())).json();
-          if (data && data.ok) { state.sessionToken = data.sessionToken || ""; completeLogin("Admin", "admin", false); return; }
-          errBox.textContent = (data && data.error) || "Mật khẩu Admin không đúng."; errBox.classList.remove("hidden"); return;
-        }
-        if (pwd !== state.adminPassword) { errBox.textContent = "Mật khẩu Admin không đúng."; errBox.classList.remove("hidden"); return; }
-        completeLogin("Admin", "admin", false);
-      }
-      function requestStaffPwdReset() {
-        const name = document.getElementById("loginStaffSelect").value;
-        if (!name) return;
-        fetch(state.gasUrl + "?action=request_staff_pwd_reset&staffName=" + encodeURIComponent(name) + "&t=" + Date.now()).then(r => r.json()).then(d => showToast(d.message || "Đã gửi.", !d.ok));
-      }
-
-      function completeLogin(name, role, promptCreatePassword) {
+      function completeLogin(name, role) {
         state.currentUser = { name, role };
-        document.getElementById("loginScreen").classList.add("hidden"); document.getElementById("appShell").classList.remove("hidden");
-        clearFormFeedback(); populateSelectors();
-        const todayInMonth = formatDateKey(state.year, state.month, Math.min(now.getDate(), new Date(state.year, state.month, 0).getDate()));
-        selectDate(state.selectedDate || todayInMonth, false);
-        switchTab(state.activeTab || "register"); renderAll(); startCommsPolling(); syncOneSignalPushButton();
-
-        runOneSignal(async function (OneSignal) {
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        document.getElementById("roleBadge").textContent = role === "admin" ? "Admin • Toàn quyền" : (role === "head_nurse" ? "ĐDT • " + name : "NV • " + name);
+        document.getElementById("adminManageTabBtn").classList.toggle("hidden", role !== "admin");
+        document.getElementById("managerPanel").classList.toggle("hidden", role === "staff");
+        document.getElementById("openOnlineBtn").classList.toggle("hidden", role !== "admin");
+        document.getElementById("gasUrlInput").value = state.gasUrl;
+        window.runOneSignal(async function (OneSignal) {
           await OneSignal.login(String(name || "").trim());
           await OneSignal.User.addTag("role", String(role || "staff"));
-          syncOneSignalPushButton();
+          window.syncOneSignalPushButton();
         });
-
-        if (promptCreatePassword) openCreatePasswordModal(name); else showToast("Xin chào " + name + "!");
+        showToast("Xin chào " + name + "!");
       }
 
       function logout() {
-        runOneSignal(async function (OneSignal) { await OneSignal.logout(); });
-        state.onlineUsers = []; updateOnlineBadge(); clearInterval(commsPollTimer);
-        if (state.gasUrl && state.sessionToken) fetch(state.gasUrl + "?action=logout_session&token=" + encodeURIComponent(state.sessionToken)).catch(() => {});
-        state.sessionToken = ""; state.currentUser = null; state.selectedDate = null; state.selectedDates = []; state.notifications = []; state.messages = [];
-        document.getElementById("appShell").classList.add("hidden"); document.getElementById("loginScreen").classList.remove("hidden");
-        renderLoginStaffList(""); applySavedLoginPrefs(); syncOneSignalPushButton();
+        window.runOneSignal(async function (OneSignal) { await OneSignal.logout(); });
+        state.currentUser = null; state.sessionToken = "";
+        document.getElementById("appShell").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+        window.syncOneSignalPushButton();
       }
 
-      function openCreatePasswordModal(staffName) {
-        openModal("Tạo mật khẩu", '<input id="firstPwdInput" type="password" placeholder="Mật khẩu mới (>= 4 ký tự)" />', [
-          { label: "Để sau", className: "btn btn-slate" },
-          { label: "Lưu", className: "btn btn-primary", onClick: () => { const p = document.getElementById("firstPwdInput").value.trim(); if (p.length < 4) return true; state.staffPasswords[staffName] = p; saveState(); return false; } }
-        ]);
-      }
-
-      function populateSelectors() {
-        const mSel = document.getElementById("monthSelect"), ySel = document.getElementById("yearSelect");
-        mSel.innerHTML = ""; ySel.innerHTML = "";
-        for (let m = 1; m <= 12; m++) { const o = document.createElement("option"); o.value = String(m); o.textContent = "Tháng " + m; if (m === state.month) o.selected = true; mSel.appendChild(o); }
-        for (let y = now.getFullYear() - 2; y <= now.getFullYear() + 10; y++) { const o = document.createElement("option"); o.value = String(y); o.textContent = "Năm " + y; if (y === state.year) o.selected = true; ySel.appendChild(o); }
-        document.getElementById("defaultQuotaSelect").value = String(state.defaultQuota);
-        document.getElementById("gasUrlInput").value = state.gasUrl;
-        document.getElementById("assignWorkDateInput").value = state.workDate;
-        document.getElementById("listScopeSelect").value = state.listScope || "year";
-        renderStaffDropdown("");
-      }
-      function renderStaffDropdown(q) {
-        const sel = document.getElementById("staffSelect"); if (!state.currentUser) return;
-        if (!isManagerUser()) { sel.innerHTML = '<option value="' + esc(state.currentUser.name) + '">' + esc(state.currentUser.name) + '</option>'; sel.disabled = true; document.getElementById("staffSearchWrap").classList.add("hidden"); return; }
-        sel.disabled = false; document.getElementById("staffSearchWrap").classList.remove("hidden");
-        const prev = sel.value || state.currentUser.name; sel.innerHTML = "";
-        state.staffList.filter(n => matchesStaffQuery(n, q)).forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = formatStaffOption(n); if (n === prev) o.selected = true; sel.appendChild(o); });
-      }
-      function getMonthRegs() { return state.registrations.filter(r => r && r.date && r.date.startsWith(state.year + "-" + pad2(state.month) + "-")); }
-      function getYearRegs() { return state.registrations.filter(r => r && r.date && r.date.startsWith(state.year + "-")); }
-      function renderPersonalYearBanner() {
-        const b = document.getElementById("myYearBanner");
-        if (!state.currentUser || isAdminUser()) { b.classList.add("hidden"); return; }
-        const s = getYearStatsForStaff(state.currentUser.name, state.year);
-        document.getElementById("myYearTitle").textContent = "Nghỉ năm " + state.year + " (" + state.currentUser.name + ")";
-        document.getElementById("myYearP").textContent = String(s.p); document.getElementById("myYearMaxP").textContent = String(getMaxAnnualLeaveP());
-        document.getElementById("myYearB").textContent = String(s.b); document.getElementById("myYearTotal").textContent = String(s.total);
-        b.classList.remove("hidden");
-      }
-      function renderRoleUI() {
-        if (!state.currentUser) return;
-        const badge = document.getElementById("roleBadge");
-        document.getElementById("exportAttPdfA4Btn").classList.toggle("hidden", !isManagerUser());
-        document.getElementById("assignTopGrid").classList.toggle("staff-view", !isManagerUser());
-        document.getElementById("adminMaxLeaveWrap").classList.toggle("hidden", !isAdminUser());
-        updateOnlineBadge(); syncOneSignalPushButton();
-        if (isAdminUser()) { badge.textContent = "Admin • Toàn quyền"; badge.className = "badge badge-admin"; document.getElementById("adminManageTabBtn").classList.remove("hidden"); document.getElementById("clearMonthBtn").classList.remove("hidden"); document.getElementById("adminOverrideWrap").classList.remove("hidden"); document.getElementById("managerStaffTools").classList.remove("hidden"); document.getElementById("summaryActionTh").classList.remove("hidden"); document.getElementById("gasUrlInput").disabled = false; document.getElementById("assignFormCard").classList.remove("hidden"); document.getElementById("clearDayAssignBtn").classList.remove("hidden"); }
-        else if (isHeadNurseUser()) { badge.textContent = "ĐDT • " + state.currentUser.name; badge.className = "badge badge-head"; document.getElementById("adminManageTabBtn").classList.add("hidden"); document.getElementById("clearMonthBtn").classList.add("hidden"); document.getElementById("adminOverrideWrap").classList.remove("hidden"); document.getElementById("managerStaffTools").classList.remove("hidden"); document.getElementById("summaryActionTh").classList.remove("hidden"); document.getElementById("gasUrlInput").disabled = true; document.getElementById("assignFormCard").classList.remove("hidden"); document.getElementById("clearDayAssignBtn").classList.remove("hidden"); }
-        else { badge.textContent = "NV • " + state.currentUser.name; badge.className = "badge badge-staff"; document.getElementById("adminManageTabBtn").classList.add("hidden"); document.getElementById("clearMonthBtn").classList.add("hidden"); document.getElementById("adminOverrideWrap").classList.add("hidden"); document.getElementById("managerStaffTools").classList.add("hidden"); document.getElementById("summaryActionTh").classList.add("hidden"); document.getElementById("assignFormCard").classList.add("hidden"); document.getElementById("clearDayAssignBtn").classList.add("hidden"); }
-        document.getElementById("managerPanel").classList.toggle("hidden", !isManagerUser());
-        document.getElementById("attRuleBar").classList.toggle("hidden", !isManagerUser());
-        document.getElementById("saveAttBtn").disabled = !isManagerUser();
-        renderPersonalYearBanner();
-      }
-      function renderKpis() {
-        const mRegs = getMonthRegs().filter(r => r.status !== "Từ chối"), yRegs = getYearRegs().filter(r => r.status !== "Từ chối");
-        const dim = new Date(state.year, state.month, 0).getDate(); let full = 0;
-        for (let d = 1; d <= dim; d++) if (getRegularCountForDate(formatDateKey(state.year, state.month, d)) >= getQuotaForDate(formatDateKey(state.year, state.month, d))) full++;
-        document.getElementById("kpiQuota").textContent = state.defaultQuota + " người";
-        document.getElementById("kpiTotalRegs").textContent = String(mRegs.length);
-        document.getElementById("kpiFullDays").textContent = full + " ngày";
-        document.getElementById("kpiPendingOverride").textContent = mRegs.filter(r => r.status === "Chờ ĐĐT duyệt").length + " đơn";
-        document.getElementById("tabCountBadge").textContent = String(state.listScope === "year" ? yRegs.length : mRegs.length);
-      }
-      function setLeavePickMode(mode) {
-        state.leavePickMode = mode;
-        document.getElementById("modeSingleDateBtn").classList.toggle("active", mode === "single");
-        document.getElementById("modeRangeDateBtn").classList.toggle("active", mode === "range");
-        document.getElementById("modeMultiCalBtn").classList.toggle("active", mode === "multi");
-        document.getElementById("singleDateWrap").classList.toggle("hidden", mode !== "single");
-        document.getElementById("rangeDateWrap").classList.toggle("hidden", mode !== "range");
-        renderSelectedDatesPreview(); renderCalendar();
-      }
-      function expandDateRange(sKey, eKey) {
-        if (!sKey || !eKey) return [];
-        const s = new Date(sKey + "T00:00:00"), e = new Date(eKey + "T00:00:00"), out = [];
-        for (let cur = new Date(s); cur <= e; cur.setDate(cur.getDate() + 1)) { out.push(formatDateKey(cur.getFullYear(), cur.getMonth() + 1, cur.getDate())); if (out.length >= 62) break; }
-        return out;
-      }
-      function renderSelectedDatesPreview() {
-        const wrap = document.getElementById("multiDateChips"), cnt = document.getElementById("multiDateCount"), st = document.getElementById("selectedDateStatus");
-        state.selectedDates = Array.from(new Set(state.selectedDates)).sort(); cnt.textContent = String(state.selectedDates.length); wrap.innerHTML = "";
-        if (!state.selectedDates.length) { st.textContent = "Chưa chọn ngày."; return; }
-        state.selectedDates.forEach(dk => {
-          const chip = document.createElement("span"); chip.className = "tag tag-pos"; chip.innerHTML = formatDisplayDate(dk) + ' <button type="button" data-rm-dk="' + dk + '" class="pos-remove-x">×</button>';
-          chip.querySelector("[data-rm-dk]").addEventListener("click", () => { state.selectedDates = state.selectedDates.filter(x => x !== dk); renderSelectedDatesPreview(); renderCalendar(); });
-          wrap.appendChild(chip);
-        });
-        st.textContent = "Sẵn sàng đăng ký " + state.selectedDates.length + " ngày.";
-      }
-      function renderCalendar() {
-        document.getElementById("calendarTitle").textContent = "Lịch nghỉ phép Tháng " + state.month + " / " + state.year;
-        const grid = document.getElementById("calendarGrid"); grid.innerHTML = "";
-        const offset = (new Date(state.year, state.month - 1, 1).getDay() + 6) % 7, dim = new Date(state.year, state.month, 0).getDate(), picked = new Set(state.selectedDates);
-        for (let i = 0; i < offset; i++) { const b = document.createElement("div"); b.className = "cal-blank"; grid.appendChild(b); }
-        for (let d = 1; d <= dim; d++) {
-          const dk = formatDateKey(state.year, state.month, d), q = getQuotaForDate(dk), rc = getRegularCountForDate(dk), full = rc >= q, almost = !full && (q - rc === 1);
-          const lunar = solarToLunarVN(state.year, state.month, d), hol = getVnHolidayInfo(state.year, state.month, d);
-          let cls = "day-cell"; if (hol) cls += (hol.type === "tet" ? " day-tet" : " day-holiday"); else if (full) cls += " day-full"; else if (almost) cls += " day-almost";
-          if (state.selectedDate === dk || picked.has(dk)) cls += " day-selected";
-          const btn = document.createElement("button"); btn.type = "button"; btn.className = cls;
-          btn.innerHTML = '<div class="day-top"><span class="day-num-wrap"><span class="day-num">' + d + '</span><span class="day-lunar">' + lunar.day + '/' + lunar.month + '</span></span><span class="day-pill ' + (full ? "pill-full" : almost ? "pill-almost" : "pill-ok") + '">' + rc + '/' + q + '</span></div>' + (hol ? '<div class="day-hol-badge">' + esc(hol.label) + '</div>' : '') + '<div class="day-status">' + (full ? "Hết chỉ tiêu" : "Còn " + Math.max(0, q - rc)) + '</div>';
-          btn.addEventListener("click", () => selectDate(dk, true)); grid.appendChild(btn);
-        }
-      }
-      function selectDate(dk, fromClick) {
-        if (!dk) return;
-        const p = dk.split("-"), y = Number(p[0]), m = Number(p[1]);
-        if (y !== state.year || m !== state.month) { state.year = y; state.month = m; ensureYearOption(y); document.getElementById("monthSelect").value = String(m); document.getElementById("yearSelect").value = String(y); }
-        state.selectedDate = dk; document.getElementById("selectedDateInput").value = dk; clearFormFeedback();
-        if (state.leavePickMode === "multi" && fromClick) { if (state.selectedDates.indexOf(dk) !== -1) state.selectedDates = state.selectedDates.filter(x => x !== dk); else state.selectedDates.push(dk); }
-        else if (state.leavePickMode !== "range") state.selectedDates = [dk];
-        renderSelectedDatesPreview(); renderCalendar(); renderDayDetail(dk);
-      }
-      function canEditRegistration(r) { return !!(state.currentUser && r && (isManagerUser() || (isOwnRecord(r) && r.status !== "Đã duyệt" && r.status !== "Từ chối"))); }
-      function canDeleteRegistration(r) { return !!(state.currentUser && r && (isManagerUser() || (isOwnRecord(r) && r.status !== "Đã duyệt"))); }
-      function renderDayDetail(dk) {
-        if (!dk) return;
-        const regs = getActiveRegsForDate(dk), listEl = document.getElementById("dayDetailList");
-        document.getElementById("dayDetailTitle").textContent = "Chi tiết ngày " + formatDisplayDate(dk);
-        document.getElementById("dayDetailSub").textContent = "Định mức: " + getQuotaForDate(dk) + " | Hiệu lực: " + regs.length;
-        document.getElementById("dayQuotaEditor").classList.toggle("hidden", !isManagerUser());
-        document.getElementById("daySpecificQuota").value = String(getQuotaForDate(dk));
-        listEl.innerHTML = regs.length ? "" : '<p style="color:var(--slate-500);">Chưa có đăng ký.</p>';
-        regs.forEach((r, i) => {
-          const row = document.createElement("div"); row.className = "reg-item";
-          row.innerHTML = '<div><strong>' + (i + 1) + '. ' + esc(r.staff) + '</strong> <span class="tag tag-pos">' + leaveTypeLabel(r.type) + '</span></div><div><span class="tag tag-green">' + esc(r.status) + '</span>' + (isManagerUser() && r.status !== "Đã duyệt" ? ' <button type="button" data-app="' + r.id + '" class="btn btn-primary btn-sm">Duyệt</button>' : '') + (canDeleteRegistration(r) ? ' <button type="button" data-del="' + r.id + '" class="btn btn-rose btn-sm">Hủy</button>' : '') + '</div>';
-          const app = row.querySelector("[data-app]"); if (app) app.addEventListener("click", () => { r.status = "Đã duyệt"; saveState(); renderAll(); });
-          const del = row.querySelector("[data-del]"); if (del) del.addEventListener("click", () => { state.registrations = state.registrations.filter(x => x.id !== r.id); saveState(); renderAll(); });
-          listEl.appendChild(row);
-        });
-      }
-      function renderRegTable() {
-        const tbody = document.getElementById("regTableBody"), q = document.getElementById("listFilterInput").value || "";
-        const rows = (state.listScope === "year" ? getYearRegs() : getMonthRegs()).filter(r => !q.trim() || matchesStaffQuery(r.staff, q)).sort((a, b) => a.date.localeCompare(b.date));
-        tbody.innerHTML = rows.length ? "" : '<tr><td colspan="7" class="text-center">Chưa có dữ liệu.</td></tr>';
-        rows.forEach((r, i) => {
-          const tr = document.createElement("tr");
-          tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + formatDisplayDate(r.date) + '</td><td>' + esc(r.staff) + '</td><td>' + leaveTypeLabel(r.type) + '</td><td>' + esc(r.reason || "—") + '</td><td>' + esc(r.status) + '</td><td class="text-right">' + (isManagerUser() && r.status !== "Đã duyệt" ? '<button type="button" data-app="' + r.id + '" class="btn btn-primary btn-sm">Duyệt</button>' : '') + '</td>';
-          const app = tr.querySelector("[data-app]"); if (app) app.addEventListener("click", () => { r.status = "Đã duyệt"; saveState(); renderAll(); });
-          tbody.appendChild(tr);
-        });
-      }
-
-      function switchWorkingPosition(pos) { if (state.positions.indexOf(pos) === -1) return; state.selectedPosition = pos; renderAssignPositionControls(); syncNoteInputForSelectedPosition(); renderAssignStaffChecklist(); renderPositionsBoard(); renderAssignMatrixTable(); renderDraftBanner(); }
-      function syncNoteInputForSelectedPosition() { document.getElementById("assignNoteInput").value = getEffectivePositionNote(state.workDate, state.selectedPosition); }
-      function renderDraftBanner() { const b = document.getElementById("draftSummaryBanner"); if (!isManagerUser()) { b.classList.add("hidden"); return; } const c = getDraftModifiedPositions(state.workDate); b.classList.toggle("hidden", !c.length); document.getElementById("draftSummaryText").textContent = "Nháp: " + c.join(", "); }
-      function renderAssignPositionControls() {
-        const sel = document.getElementById("assignPosSelect"), chips = document.getElementById("assignPosChips");
-        sel.innerHTML = ""; chips.innerHTML = "";
-        state.positions.forEach(pos => {
-          const cnt = getEffectivePositionStaffNames(state.workDate, pos).length;
-          const o = document.createElement("option"); o.value = pos; o.textContent = pos + (cnt ? " (" + cnt + ")" : ""); if (pos === state.selectedPosition) o.selected = true; sel.appendChild(o);
-          const b = document.createElement("button"); b.type = "button"; b.className = "pos-chip" + (pos === state.selectedPosition ? " active" : ""); b.textContent = pos + (cnt ? " • " + cnt : ""); b.addEventListener("click", () => switchWorkingPosition(pos)); chips.appendChild(b);
-        });
-      }
-      function renderAssignStaffChecklist() {
-        const q = document.getElementById("assignStaffSearchInput").value || "", wrap = document.getElementById("assignStaffChecklist"), active = new Set(getEffectivePositionStaffNames(state.workDate, state.selectedPosition));
-        wrap.innerHTML = "";
-        state.staffList.filter(n => matchesStaffQuery(n, q)).forEach(name => {
-          const row = document.createElement("div"); row.className = "staff-check-item";
-          row.innerHTML = '<label class="staff-check-left"><input type="checkbox" class="assign-pos-cb" value="' + esc(name) + '"' + (active.has(name) ? " checked" : "") + (!isManagerUser() ? " disabled" : "") + ' /><span>' + esc(name) + '</span></label>';
-          const cb = row.querySelector("input"); if (cb) cb.addEventListener("change", () => { const d = ensurePositionDraft(state.workDate, state.selectedPosition); if (cb.checked) d.staffNames.push(name); else d.staffNames = d.staffNames.filter(x => x !== name); renderPositionsBoard(); renderAssignMatrixTable(); renderDraftBanner(); });
-          wrap.appendChild(row);
-        });
-        document.getElementById("assignCheckedCount").textContent = String(active.size);
-      }
-      function handleSavePositionAssignment() {
-        if (!isManagerUser()) return;
-        const map = getDayAssignmentsMap(state.workDate), nowIso = new Date().toISOString(), changed = [];
-        const trucKey = getDutyPosKey(POS_TRUC_16H), prevTruc = (map[trucKey] || []).map(x => x.staff);
-        ensurePositionDraft(state.workDate, state.selectedPosition).note = document.getElementById("assignNoteInput").value.trim();
-        state.positions.forEach(pos => {
-          const names = getEffectivePositionStaffNames(state.workDate, pos), note = getEffectivePositionNote(state.workDate, pos);
-          map[pos] = names.map(name => ({ id: "pc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), staff: name, note, updatedAt: nowIso }));
-          changed.push(pos);
-        });
-        syncDuty16FromAssignToAttAndNextDay(state.workDate, prevTruc, (map[trucKey] || []).map(x => x.staff));
-        state.lastChangedPositions = changed; state.lastChangedDate = state.workDate; delete state.draftByDate[state.workDate];
-        saveState(); renderAll(); showToast("Đã lưu phân công & đồng bộ.");
-      }
-      function renderPositionsBoard() {
-        const board = document.getElementById("positionsBoard"); board.innerHTML = "";
-        state.positions.forEach(pos => {
-          const names = getEffectivePositionStaffNames(state.workDate, pos), card = document.createElement("div"); card.className = "pos-card" + (pos === state.selectedPosition ? " selected-card" : "");
-          card.innerHTML = '<div class="pos-card-head"><strong>' + esc(pos) + '</strong><span>' + names.length + ' NV</span></div><div>' + (names.length ? names.map(n => '<span class="pos-assign-pill">' + esc(n) + '</span>').join("") : '<em>Chưa phân</em>') + '</div>';
-          card.addEventListener("click", () => switchWorkingPosition(pos)); board.appendChild(card);
-        });
-      }
-      function renderAssignLeavePanel() {
-        const list = state.registrations.filter(r => r.date === state.workDate && r.status !== "Từ chối");
-        document.getElementById("assignLeaveBadge").textContent = list.length + " người nghỉ";
-        document.getElementById("assignLeaveList").innerHTML = list.length ? list.map(r => '<div class="leave-card-item">' + esc(r.staff) + ' (' + leaveCodeLabel(r.type) + ')</div>').join("") : '<div>Không có nghỉ.</div>';
-      }
-      function renderAssignMatrixTable() {
-        const q = document.getElementById("assignMatrixSearch").value || "", tbody = document.getElementById("assignMatrixBody"); tbody.innerHTML = "";
-        state.staffList.filter(n => matchesStaffQuery(n, q)).forEach((name, i) => {
-          const pos = getPositionsForStaffOnDate(state.workDate, name), tr = document.createElement("tr");
-          tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td>' + esc(name) + '</td><td>' + (getLeaveOnDate(state.workDate, name).length ? "Nghỉ" : "Làm") + '</td><td class="text-center">' + pos.length + '</td><td>' + esc(pos.join(", ") || "—") + '</td>';
-          tbody.appendChild(tr);
-        });
-      }
-      function shiftWorkDate(delta) { const p = state.workDate.split("-"), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta); state.workDate = formatDateKey(d.getFullYear(), d.getMonth() + 1, d.getDate()); document.getElementById("assignWorkDateInput").value = state.workDate; renderAll(); }
-
-      function getAttCodeForYM(y, m, name, d) { const b = state.attendance[getMonthBucketKey(y, m)]; return (b && b[name] && b[name][String(d)]) || ""; }
-      function getAttCode(name, d) { return getAttCodeForYM(state.year, state.month, name, d); }
-      function setAttCodeRawForYM(y, m, name, d, code) {
-        const k = getMonthBucketKey(y, m); if (!state.attendance[k]) state.attendance[k] = {}; if (!state.attendance[k][name]) state.attendance[k][name] = {};
-        const norm = code ? normalizeStampByCalendar(y, m, d, code) : "";
-        if (norm) state.attendance[k][name][String(d)] = norm; else delete state.attendance[k][name][String(d)];
-        return norm;
-      }
-      function setAttCodeForYM(y, m, name, d, code) { const prev = getAttCodeForYM(y, m, name, d), next = setAttCodeRawForYM(y, m, name, d, code); syncDuty16FromAttToAssign(y, m, d, name, prev, next); }
-      function setAttCode(name, d, code) { setAttCodeForYM(state.year, state.month, name, d, code); }
-      function resolveStampForYM(mode, y, m, d) { return mode === "AUTO_BY_DAY" ? resolveAutoStamp(y, m, d) : normalizeStampByCalendar(y, m, d, mode); }
-      function classifyCode(c) { return !c ? "none" : (c[0] === "T" ? "regular" : (c[0] === "C" ? "weekly" : (c[0] === "L" ? "holiday" : "other"))); }
-      function getAttCodeClass(c) { const k = classifyCode(c); return "att-cell-btn" + (k === "regular" ? " att-code-t" : k === "weekly" ? " att-code-c" : k === "holiday" ? " att-code-l" : ""); }
-      function getDayHeaderClass(y, m, d) { const c = getDayCategory(y, m, d); return "text-center" + (c === "holiday" ? " col-hol-head" : c === "weekend" ? " col-sun-head" : ""); }
-      function getDayCellClass(y, m, d) { const c = getDayCategory(y, m, d); return "text-center" + (c === "holiday" ? " col-hol-cell" : c === "weekend" ? " col-sun-cell" : ""); }
-      function dayClass(d) { const c = getDayCategory(state.year, state.month, d); return c === "holiday" ? "ho" : c === "weekend" ? "we" : ""; }
-      function monthDays() { return Array.from({ length: new Date(state.year, state.month, 0).getDate() }, (_, i) => i + 1); }
-      function renderAttendanceTable() {
-        const dim = new Date(state.year, state.month, 0).getDate(), q = document.getElementById("attSearchInput").value || "";
-        let h = '<tr><th>Chọn</th><th>STT</th><th>Họ tên</th><th>Chức danh</th>'; for (let d = 1; d <= dim; d++) h += '<th class="' + getDayHeaderClass(state.year, state.month, d) + '">' + d + '</th>';
-        document.getElementById("attTableHead").innerHTML = h + '<th>Tổng</th></tr>';
-        const tbody = document.getElementById("attTableBody"); tbody.innerHTML = "";
-        state.attStaffList.filter(n => matchesStaffQuery(n, q, state.attStaffTitles)).forEach((name, idx) => {
-          let tot = 0, r = '<td><input type="checkbox" class="att-row-cb" value="' + esc(name) + '"' + (state.checkedAttStaff.indexOf(name) !== -1 ? " checked" : "") + ' /></td><td>' + (idx + 1) + '</td><td>' + esc(name) + '</td><td>' + esc(state.attStaffTitles[name] || "") + '</td>';
-          for (let d = 1; d <= dim; d++) { const v = getAttCode(name, d); if (v) tot++; r += '<td class="' + getDayCellClass(state.year, state.month, d) + '"><button type="button" data-s="' + esc(name) + '" data-d="' + d + '" class="' + getAttCodeClass(v) + '">' + (v || "·") + '</button></td>'; }
-          const tr = document.createElement("tr"); tr.innerHTML = r + '<td class="text-center">' + (tot || "") + '</td>';
-          tr.querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", () => { if (!isManagerUser()) return; const s = b.dataset.s, d = Number(b.dataset.d), cur = getAttCode(s, d), auto = resolveAutoStamp(state.year, state.month, d); setAttCode(s, d, cur === auto ? "" : auto); renderAll(); }));
-          tbody.appendChild(tr);
-        });
-      }
-      function csvCell(v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
-      function exportCSV() { triggerDownloadBlob(new Blob(["\uFEFFSTT,Ngay,HoTen,TrangThai"], { type: "text/csv" }), "Phep.csv"); }
-      function exportAssignmentCSV() { triggerDownloadBlob(new Blob(["\uFEFFNgay,ViTri,HoTen"], { type: "text/csv" }), "PhanCong.csv"); }
-      function exportAttendanceExcel() { triggerDownloadBlob(new Blob(["\uFEFF" + buildAttendancePrintInnerHtml()], { type: "application/vnd.ms-excel" }), "ChamCong.xls"); }
-      function renderSummaryTable() {
-        const tbody = document.getElementById("summaryTableBody"), q = document.getElementById("summarySearchInput").value || "";
-        tbody.innerHTML = "";
-        state.staffList.filter(n => matchesStaffQuery(n, q)).forEach((name, i) => {
-          const ys = getYearStatsForStaff(name, state.year), tr = document.createElement("tr");
-          tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td>' + esc(name) + '</td><td class="text-center">—</td><td class="text-center">—</td><td class="text-center">—</td><td class="text-center">' + ys.total + '</td><td>—</td>' + (isManagerUser() ? '<td></td>' : '');
-          tbody.appendChild(tr);
-        });
-      }
-      function renderAdminStaffTable() {
-        if (!isAdminUser()) return;
-        const tbody = document.getElementById("adminStaffTableBody"), q = document.getElementById("adminStaffSearch").value || ""; tbody.innerHTML = "";
-        state.staffList.filter(n => matchesStaffQuery(n, q)).forEach((name, i) => {
-          const isH = state.headNurses.indexOf(name) !== -1, tr = document.createElement("tr");
-          tr.innerHTML = '<td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td>' + esc(name) + '</td><td>' + (isH ? "ĐDT" : "NV") + '</td><td>' + (state.staffPasswords[name] ? "Có" : "Chưa") + '</td><td class="text-right"><button type="button" data-h="' + i + '" class="btn btn-amber btn-sm">' + (isH ? "Thu hồi" : "Cấp ĐDT") + '</button></td>';
-          tr.querySelector("[data-h]").addEventListener("click", () => { state.headNurses = isH ? state.headNurses.filter(x => x !== name) : state.headNurses.concat(name); saveState(); renderAll(); });
-          tbody.appendChild(tr);
-        });
-      }
-      function renderAll() { renderAppLogos(); updateStaffCountLabels(); renderRoleUI(); renderKpis(); renderCalendar(); if (state.selectedDate) renderDayDetail(state.selectedDate); renderRegTable(); renderAssignPositionControls(); renderAssignStaffChecklist(); renderPositionsBoard(); renderAssignLeavePanel(); renderAssignMatrixTable(); renderDraftBanner(); populateMultiPosStaffControls(); renderAttendanceTable(); renderSummaryTable(); renderAdminStaffTable(); }
-      function switchTab(tab) { if (tab === "admin" && !isAdminUser()) tab = "register"; state.activeTab = tab; ["register", "list", "assign", "attendance", "summary", "admin"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab)); document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === tab)); }
-      function handleSubmitRegistration() {
-        if (!state.currentUser) return;
-        const staff = isManagerUser() ? document.getElementById("staffSelect").value : state.currentUser.name, type = document.getElementById("leaveTypeSelect").value, reason = document.getElementById("reasonInput").value.trim();
-        const dates = state.selectedDates.length ? state.selectedDates : (document.getElementById("selectedDateInput").value ? [document.getElementById("selectedDateInput").value] : []);
-        if (!staff || !dates.length) { showFormFeedback("Chọn nhân viên và ngày.", true); return; }
-        const force = isManagerUser() && document.getElementById("adminOverrideCheck").checked;
-        dates.forEach((dk, i) => {
-          if (state.registrations.some(r => r.date === dk && r.staff === staff && r.status !== "Từ chối")) return;
-          const full = getRegularCountForDate(dk) >= getQuotaForDate(dk);
-          state.registrations.push({ id: "reg_" + Date.now() + "_" + i, date: dk, staff, type, reason, isOverride: full && !force, status: force ? "Đã duyệt" : (full ? "Chờ ĐĐT duyệt" : "Chờ duyệt"), createdAt: new Date().toISOString() });
-        });
-        saveState(); state.selectedDates = []; renderSelectedDatesPreview(); renderAll(); showToast("Đã gửi đăng ký.");
-      }
-
-      let initialized = false;
       function initApp() {
-        if (initialized) return; initialized = true;
-        loadLocalState(); renderAppLogos(); updateStaffCountLabels(); renderLoginStaffList(""); applySavedLoginPrefs(); loadFromSheet(false); syncOneSignalPushButton();
+        try {
+          let raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) for (let i = 0; i < LEGACY_KEYS.length; i++) { raw = localStorage.getItem(LEGACY_KEYS[i]); if (raw) break; }
+          if (raw) applyParsedState(JSON.parse(raw));
+        } catch (e) {}
 
-        document.getElementById("loginTabStaff").addEventListener("click", () => switchLoginTab("staff"));
-        document.getElementById("loginTabAdmin").addEventListener("click", () => switchLoginTab("admin"));
-        document.getElementById("loginStaffSearch").addEventListener("input", e => renderLoginStaffList(e.target.value));
-        document.getElementById("loginStaffSelect").addEventListener("change", updateLoginStaffPasswordUI);
-        document.getElementById("loginStaffBtn").addEventListener("click", handleStaffLogin);
-        document.getElementById("forgotStaffPwdBtn").addEventListener("click", requestStaffPwdReset);
-        document.getElementById("loginAdminBtn").addEventListener("click", handleAdminLogin);
-        document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); inp.type = inp.type === "password" ? "text" : "password"; }));
-        document.getElementById("forgotAdminPwdBtn").addEventListener("click", () => fetch(state.gasUrl + "?action=reset_admin_pwd&t=" + Date.now()).then(r => r.json()).then(d => showToast(d.message || "Đã gửi.", !d.ok)));
-
+        const sel = document.getElementById("loginStaffSelect");
+        const renderLoginSel = (q) => {
+          sel.innerHTML = "";
+          state.staffList.filter(n => matchesStaffQuery(n, q)).forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = formatStaffOption(n); sel.appendChild(o); });
+        };
+        renderLoginSel("");
+        document.getElementById("loginStaffSearch").addEventListener("input", e => renderLoginSel(e.target.value));
+        document.getElementById("loginTabStaff").addEventListener("click", () => { document.getElementById("loginTabStaff").classList.add("active"); document.getElementById("loginTabAdmin").classList.remove("active"); document.getElementById("staffLoginPane").classList.remove("hidden"); document.getElementById("adminLoginPane").classList.add("hidden"); });
+        document.getElementById("loginTabAdmin").addEventListener("click", () => { document.getElementById("loginTabAdmin").classList.add("active"); document.getElementById("loginTabStaff").classList.remove("active"); document.getElementById("adminLoginPane").classList.remove("hidden"); document.getElementById("staffLoginPane").classList.add("hidden"); });
+        document.getElementById("loginStaffBtn").addEventListener("click", () => { const n = sel.value; if (n) completeLogin(n, state.headNurses.indexOf(n) !== -1 ? "head_nurse" : "staff"); });
+        document.getElementById("loginAdminBtn").addEventListener("click", () => { const pwd = (document.getElementById("loginAdminPassword").value || "").trim(); if (pwd !== state.adminPassword) { document.getElementById("loginAdminError").textContent = "Mật khẩu Admin không đúng."; document.getElementById("loginAdminError").classList.remove("hidden"); return; } completeLogin("Admin", "admin"); });
         document.getElementById("enablePushBtn").addEventListener("click", requestPushPermission);
-        document.getElementById("onlineUsersBtn").addEventListener("click", openOnlineUsersModal);
-        document.getElementById("openNotifBtn").addEventListener("click", openNotifModal);
-        document.getElementById("openMailBtn").addEventListener("click", openMailModal);
-        document.getElementById("headerToolsMenuBtn").addEventListener("click", openHeaderToolsModal);
-        document.getElementById("exportAttPdfA4Btn").addEventListener("click", exportAttendancePdfA4Landscape);
         document.getElementById("logoutBtn").addEventListener("click", logout);
-        document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => btn.addEventListener("click", () => {
+          const t = btn.dataset.tab;
+          ["register", "list", "assign", "attendance", "summary", "admin"].forEach(id => { const el = document.getElementById("tab-" + id); if (el) el.classList.toggle("hidden", id !== t); });
+          document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+        }));
+        document.getElementById("saveGasBtn").addEventListener("click", () => { state.gasUrl = document.getElementById("gasUrlInput").value.trim() || DEFAULT_GAS_URL; saveState(); showToast("Đã lưu URL Sheet."); });
+        document.getElementById("headerStaffCount").textContent = "Khoa Ngoại Tiết Niệu — BV Chợ Rẫy (" + state.staffList.length + " NV khoa • " + state.attStaffList.length + " NV chấm công • " + state.positions.length + " vị trí)";
+        document.getElementById("verFoot").textContent = state.positions.length + " vị trí • Phân Công - Chấm Công - Đăng Ký Phép";
+        document.getElementById("syncStatusBadge").textContent = "Đã đồng bộ Sheet";
+        window.syncOneSignalPushButton();
 
-        document.getElementById("prevMonthBtn").addEventListener("click", () => shiftSelectedMonth(-1));
-        document.getElementById("currMonthBtn").addEventListener("click", jumpToCurrentMonth);
-        document.getElementById("nextMonthBtn").addEventListener("click", () => shiftSelectedMonth(1));
-        document.getElementById("openMyLeaveBtn").addEventListener("click", openMyLeaveModal);
-        document.getElementById("exportAssignPosterBtn").addEventListener("click", openAssignPosterModal);
-
-        document.getElementById("uploadLogoBtn").addEventListener("click", () => { if (!isAdminUser()) return; const i = document.getElementById("customLogoFileInput"); i.value = ""; i.click(); });
-        document.getElementById("customLogoFileInput").addEventListener("change", handleLogoFileSelected);
-        document.getElementById("toggleLogoShapeBtn").addEventListener("click", () => { if (!isAdminUser()) return; state.customLogoShape = state.customLogoShape === "circle" ? "rounded" : "circle"; renderAppLogos(); saveState(); });
-        document.getElementById("resetLogoBtn").addEventListener("click", () => { if (!isAdminUser()) return; state.customLogo = ""; renderAppLogos(); saveState(); });
-        document.getElementById("saveMaxAnnualLeaveBtn").addEventListener("click", () => { if (!isAdminUser()) return; state.maxAnnualLeaveP = Math.max(1, Math.min(60, Number(document.getElementById("maxAnnualLeaveInput").value) || 20)); saveState(); renderAll(); });
-
-        document.getElementById("modeSingleDateBtn").addEventListener("click", () => setLeavePickMode("single"));
-        document.getElementById("modeRangeDateBtn").addEventListener("click", () => setLeavePickMode("range"));
-        document.getElementById("modeMultiCalBtn").addEventListener("click", () => setLeavePickMode("multi"));
-        document.getElementById("applyRangeDatesBtn").addEventListener("click", () => { state.selectedDates = expandDateRange(document.getElementById("rangeStartDateInput").value, document.getElementById("rangeEndDateInput").value); renderSelectedDatesPreview(); renderCalendar(); });
-
-        document.getElementById("monthSelect").addEventListener("change", e => { state.month = Number(e.target.value); selectDate(formatDateKey(state.year, state.month, 1), false); renderAll(); });
-        document.getElementById("yearSelect").addEventListener("change", e => { state.year = Number(e.target.value); selectDate(formatDateKey(state.year, state.month, 1), false); renderAll(); });
-        document.getElementById("selectedDateInput").addEventListener("change", e => { if (e.target.value) selectDate(e.target.value, false); });
-        document.getElementById("staffSearch").addEventListener("input", e => renderStaffDropdown(e.target.value));
-        document.getElementById("defaultQuotaSelect").addEventListener("change", e => { state.defaultQuota = Number(e.target.value); saveState(); renderAll(); });
-        document.getElementById("saveGasBtn").addEventListener("click", () => { if (isAdminUser()) { state.gasUrl = document.getElementById("gasUrlInput").value.trim() || DEFAULT_GAS_URL; saveState(); } loadFromSheet(true); });
-        document.getElementById("saveDayQuotaBtn").addEventListener("click", () => { if (!state.selectedDate) return; state.dayQuotas[state.selectedDate] = Number(document.getElementById("daySpecificQuota").value); saveState(); renderAll(); });
-        document.getElementById("addStaffBtn").addEventListener("click", () => { const n = document.getElementById("newStaffNameInput").value.trim(); if (!n) return; state.staffList.push(n); saveState(); renderAll(); });
-        document.getElementById("submitRegBtn").addEventListener("click", handleSubmitRegistration);
-        document.getElementById("listScopeSelect").addEventListener("change", e => { state.listScope = e.target.value; renderKpis(); renderRegTable(); });
-        document.getElementById("listFilterInput").addEventListener("input", renderRegTable);
-        document.getElementById("summarySearchInput").addEventListener("input", renderSummaryTable);
-        document.getElementById("adminStaffSearch").addEventListener("input", renderAdminStaffTable);
-        document.getElementById("clearMonthBtn").addEventListener("click", () => { const p = state.year + "-" + pad2(state.month) + "-"; state.registrations = state.registrations.filter(r => !r.date.startsWith(p)); saveState(); renderAll(); });
-        document.getElementById("backupRestoreMenuBtn").addEventListener("click", openBackupRestoreModal);
-        document.getElementById("restorePcFileInput").addEventListener("change", handleRestoreFileSelected);
-        document.getElementById("selectiveCleanupBtn").addEventListener("click", openSelectiveCleanupModal);
-
-        document.getElementById("assignWorkDateInput").addEventListener("change", e => { if (e.target.value) { state.workDate = e.target.value; renderAll(); } });
-        document.getElementById("prevWorkDateBtn").addEventListener("click", () => shiftWorkDate(-1));
-        document.getElementById("nextWorkDateBtn").addEventListener("click", () => shiftWorkDate(1));
-        document.getElementById("todayWorkDateBtn").addEventListener("click", () => { state.workDate = todayKey; document.getElementById("assignWorkDateInput").value = state.workDate; renderAll(); });
-        document.getElementById("assignPosSelect").addEventListener("change", e => switchWorkingPosition(e.target.value));
-        document.getElementById("addPositionBtn").addEventListener("click", () => { const p = document.getElementById("newPositionNameInput").value.trim(); if (!p) return; state.positions.push(p); state.selectedPosition = p; saveState(); renderAll(); });
-        document.getElementById("removePositionBtn").addEventListener("click", () => { if (state.positions.length <= 1) return; state.positions = state.positions.filter(p => p !== state.selectedPosition); state.selectedPosition = state.positions[0]; saveState(); renderAll(); });
-        document.getElementById("assignStaffSearchInput").addEventListener("input", renderAssignStaffChecklist);
-        document.getElementById("assignNoteInput").addEventListener("input", e => { if (isManagerUser()) ensurePositionDraft(state.workDate, state.selectedPosition).note = e.target.value; });
-        document.getElementById("discardDraftBtn").addEventListener("click", () => { delete state.draftByDate[state.workDate]; renderAll(); });
-        document.getElementById("assignCheckAllBtn").addEventListener("click", () => { ensurePositionDraft(state.workDate, state.selectedPosition).staffNames = state.staffList.slice(); renderAll(); });
-        document.getElementById("assignUncheckAllBtn").addEventListener("click", () => { ensurePositionDraft(state.workDate, state.selectedPosition).staffNames = []; renderAll(); });
-        document.getElementById("multiPosStaffSelect").addEventListener("change", populateMultiPosStaffControls);
-        document.getElementById("applyMultiPosToStaffBtn").addEventListener("click", () => applyMultiPosToStaff(false));
-        document.getElementById("clearMultiPosStaffBtn").addEventListener("click", () => applyMultiPosToStaff(true));
-        document.getElementById("savePositionAssignBtn").addEventListener("click", handleSavePositionAssignment);
-        document.getElementById("assignMatrixSearch").addEventListener("input", renderAssignMatrixTable);
-        document.getElementById("clearDayAssignBtn").addEventListener("click", () => { state.assignments[state.workDate] = {}; delete state.draftByDate[state.workDate]; saveState(); renderAll(); });
-
-        document.getElementById("attSearchInput").addEventListener("input", renderAttendanceTable);
-        document.getElementById("addAttStaffBtn").addEventListener("click", () => { const n = document.getElementById("addAttStaffName").value.trim(); if (!n) return; state.attStaffList.push(n); state.attStaffTitles[n] = document.getElementById("addAttStaffTitle").value.trim() || "Điều dưỡng hạng III"; renderAttendanceTable(); });
-        document.getElementById("removeCheckedStaffBtn").addEventListener("click", () => { const s = new Set(state.checkedAttStaff); state.attStaffList = state.attStaffList.filter(n => !s.has(n)); renderAttendanceTable(); });
-        document.getElementById("manageHolidaysBtn").addEventListener("click", openHolidayManagerModal);
-        document.getElementById("selectAllVisibleAttBtn").addEventListener("click", () => { state.checkedAttStaff = state.attStaffList.slice(); renderAttendanceTable(); });
-        document.getElementById("clearSelectedAttBtn").addEventListener("click", () => { state.checkedAttStaff = []; renderAttendanceTable(); });
-        document.getElementById("applyPatternToSelectedBtn").addEventListener("click", () => { const m = document.getElementById("attStampSelect").value, s = Number(document.getElementById("attStartDay").value) || 1, step = Number(document.getElementById("attRepeatStep").value) || 0, dim = new Date(state.year, state.month, 0).getDate(); state.checkedAttStaff.forEach(n => { for (let d = s; d <= dim; d += (step || dim)) setAttCode(n, d, m === "AUTO_BY_DAY" ? resolveAutoStamp(state.year, state.month, d) : m); }); renderAll(); });
-        document.getElementById("applyMultiMonthAttBtn").addEventListener("click", () => { const cnt = Number(document.getElementById("attMultiMonthCount").value) || 1; for (let k = 0; k < cnt; k++) { const dt = new Date(state.year, state.month - 1 + k, 1), y = dt.getFullYear(), m = dt.getMonth() + 1, dim = new Date(y, m, 0).getDate(); state.checkedAttStaff.forEach(n => { for (let d = 1; d <= dim; d += 5) setAttCodeForYM(y, m, n, d, resolveAutoStamp(y, m, d)); }); } renderAll(); });
-        document.getElementById("autoSyncLeaveToAttBtn").addEventListener("click", () => { const p = getMonthBucketKey(state.year, state.month) + "-"; state.registrations.forEach(r => { if (r.status !== "Từ chối" && r.date.startsWith(p)) setAttCode(r.staff, Number(r.date.split("-")[2]), r.type === "P" ? "P" : "B"); }); renderAll(); });
-        document.getElementById("saveAttBtn").addEventListener("click", () => { if (!isManagerUser()) return; saveState(); showToast("Đã lưu chấm công."); });
+        if (state.gasUrl) {
+          fetch(state.gasUrl + "?action=get&t=" + Date.now()).then(r => r.json()).then(d => {
+            if (d && !d.empty && !d.error) { applyParsedState(d); renderLoginSel(document.getElementById("loginStaffSearch").value); }
+          }).catch(() => {});
+        }
       }
 
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp); else initApp();
@@ -2350,19 +953,15 @@
         navigator.serviceWorker.register("./sw.js").then(function (reg) {
           setInterval(function () { reg.update().catch(function () {}); }, 300000);
           reg.addEventListener("updatefound", function () {
-            const newWorker = reg.installing;
-            if (!newWorker) return;
-            newWorker.addEventListener("statechange", function () {
-              if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                newWorker.postMessage({ type: "SKIP_WAITING" });
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", function () {
+              if (nw.state === "installed" && navigator.serviceWorker.controller) {
+                nw.postMessage({ type: "SKIP_WAITING" });
               }
             });
           });
         }).catch(function () {});
-        let refreshing = false;
-        navigator.serviceWorker.addEventListener("controllerchange", function () {
-          if (refreshing) return; refreshing = true; window.location.reload();
-        });
       });
     }
   </script>
