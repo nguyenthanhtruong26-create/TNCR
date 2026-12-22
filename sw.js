@@ -1,4 +1,4 @@
-const CACHE_NAME = "tncr-pwa-v6.0.2";
+const CACHE_NAME = "tncr-pwa-v6.0.3";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
