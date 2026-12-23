@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
   <title>Phân Công - Chấm Công - Đăng Ký Phép — Khoa Ngoại Tiết Niệu BV Chợ Rẫy</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta name="theme-color" content="#134e4a" />
   <!-- OneSignal Web Push SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
@@ -589,6 +592,8 @@
           try {
             await OneSignal.init({
               appId: ONESIGNAL_APP_ID,
+              serviceWorkerParam: { scope: "/TNCR/" },
+              serviceWorkerPath: "TNCR/OneSignalSDKWorker.js",
               allowLocalhostAsSecureOrigin: true
             });
             const syncUi = () => {
