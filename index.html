@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
-  <title>Phân Công - Chấm Công - Đăng Ký Phép — Khoa Ngoại Tiết Niệu BV Chợ Rẫy</title>
+  <title>Bệnh Viện Chợ Rẫy — Khoa Ngoại Tiết Niệu</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230f766e'/%3E%3Ctext x='32' y='41' font-family='Arial' font-size='25' font-weight='bold' fill='white' text-anchor='middle'%3ETN%3C/text%3E%3C/svg%3E" />
   <!-- OneSignal Web Push SDK v16 -->
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
@@ -23,7 +24,7 @@
       --emerald-500: #10b981; --emerald-700: #047857; --emerald-800: #065f46;
       --rose-50: #fff1f2; --rose-100: #ffe4e6; --rose-200: #fecdd3;
       --rose-600: #e11d48; --rose-700: #be123c; --rose-800: #9f1239; --rose-900: #881337;
-      --login-bg-start: #0f172a; --login-bg-mid: #0f766e; --login-bg-end: #0284c7;
+      --login-bg-start: #fbfaf5; --login-bg-mid: #f5e0db; --login-bg-end: #e8b8b3; --login-btn-color: #1d63dc; --login-text-color: #3f4650; --app-header-h: 64px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; max-width: 100%; overflow-x: clip; touch-action: pan-y pinch-zoom; -webkit-text-size-adjust: 100%; }
@@ -60,27 +61,68 @@
     .remember-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; color: var(--slate-700); cursor: pointer; }
     .remember-row input[type="checkbox"] { width: auto; accent-color: var(--teal-700); }
     .helper-text { font-size: 12px; margin-top: 5px; color: var(--slate-500); }
-    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px 12px; background: linear-gradient(135deg, var(--login-bg-start) 0%, var(--login-bg-mid) 55%, var(--login-bg-end) 100%); background-size: cover; background-position: center; position: relative; }
-    .login-screen.has-bg-img::before { content: ""; position: absolute; inset: 0; background: rgba(4,47,46,0.52); }
-    .login-card { position: relative; z-index: 1; background: rgba(255,255,255,0.97); border-radius: 22px; width: 100%; max-width: 480px; padding: 22px 18px; box-shadow: 0 26px 56px rgba(2,6,23,0.45); }
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 14px; background: radial-gradient(ellipse at 50% 42%, var(--login-bg-start) 0%, var(--login-bg-mid) 46%, var(--login-bg-end) 100%); background-size: cover; background-position: center; position: relative; overflow: hidden; }
+    .login-screen.has-bg-img::before { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,0.68); backdrop-filter: blur(2px); }
+    .login-floral { position: absolute; pointer-events: none; z-index: 0; opacity: 0.42; }
+    .login-floral-tl { top: -24px; left: -12px; width: 210px; height: 210px; }
+    .login-floral-tr { top: -18px; right: -16px; width: 175px; height: 175px; }
+    .login-floral-bl { bottom: -36px; left: -24px; width: 240px; height: 240px; opacity: 0.56; }
+    .login-floral-br { bottom: -28px; right: -18px; width: 185px; height: 185px; opacity: 0.48; }
+    .login-screen.no-floral .login-floral, .login-screen.has-bg-img .login-floral { display: none; }
+    .login-card { position: relative; z-index: 2; background: transparent; border-radius: 22px; width: 100%; max-width: 450px; padding: 14px 12px; }
+    .login-screen.has-bg-img .login-card { background: rgba(255,255,255,0.86); padding: 24px 20px; box-shadow: 0 20px 44px rgba(15,23,42,0.22); backdrop-filter: blur(8px); }
     .login-head { text-align: center; margin-bottom: 18px; }
-    .login-logo { width: 68px; height: 68px; border-radius: 18px; overflow: hidden; background: var(--teal-900); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; margin-bottom: 10px; }
-    .login-logo img, .brand-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .login-logo { width: 88px; height: 88px; border-radius: 50%; overflow: hidden; background: #ffffff; color: #0f766e; border: 3px solid rgba(255,255,255,0.92); box-shadow: 0 8px 22px rgba(15,23,42,0.12); display: inline-flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+    .login-logo.logo-rounded-box { border-radius: 20px !important; }
+    .login-hosp-title { font-size: 22px; font-weight: 800; color: var(--login-text-color); letter-spacing: 0.6px; line-height: 1.25; }
+    .login-dept-title { font-size: 17px; font-weight: 700; color: var(--login-text-color); margin-top: 3px; line-height: 1.3; }
+    .login-welcome-title { text-align: center; font-size: 19px; font-weight: 700; color: var(--login-text-color); margin: 18px 0 12px; }
+    .login-logo img, .brand-logo img, .user-avatar-btn img, .profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .logo-circle { border-radius: 50% !important; }
-    .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--slate-100); padding: 4px; border-radius: 12px; margin-bottom: 18px; }
-    .login-tab-btn { padding: 9px 12px; border-radius: 9px; font-size: 13px; font-weight: 700; background: transparent; color: var(--slate-600); }
-    .login-tab-btn.active { background: var(--teal-700); color: #fff; }
-    .info-banner { padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 14px; background: var(--emerald-50); border: 1px solid var(--emerald-200); color: var(--emerald-800); }
-    .info-banner-warn { background: var(--amber-50); border-color: var(--amber-200); color: var(--amber-900); }
-    .info-banner-err { background: var(--rose-50); border-color: var(--rose-200); color: var(--rose-800); }
-    .ver-foot { text-align: center; font-size: 11px; color: var(--slate-500); margin-top: 14px; }
-    header { background: var(--teal-900); color: #fff; position: sticky; top: 0; z-index: 30; }
-    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 240px; }
-    .brand h1 { font-size: 16px; line-height: 1.25; }
-    .brand-logo { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; background: var(--teal-700); display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
-    .brand p { font-size: 12px; color: #99f6e4; }
-    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+    .login-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; background: rgba(255,255,255,0.62); border: 1px solid rgba(148,163,184,0.38); padding: 3px; border-radius: 10px; margin-bottom: 14px; }
+    .login-tab-btn { padding: 8px 10px; border-radius: 7px; font-size: 13px; font-weight: 700; background: transparent; color: #475569; }
+    .login-tab-btn.active { background: var(--login-btn-color); color: #fff; box-shadow: 0 2px 6px rgba(15,23,42,0.16); }
+    .login-inp-wrap { position: relative; display: flex; align-items: center; }
+    .login-inp-ico { position: absolute; left: 12px; color: #64748b; font-size: 14px; pointer-events: none; z-index: 2; }
+    .login-inp-wrap input, .login-inp-wrap select { padding-left: 36px; background: rgba(255,255,255,0.74); border: 1px solid #cbd5e1; border-radius: 8px; min-height: 42px; }
+    .login-inp-wrap input:focus, .login-inp-wrap select:focus { background: rgba(255,255,255,0.95); border-color: var(--login-btn-color); }
+    .login-action-row { display: flex; gap: 9px; align-items: stretch; margin-top: 6px; }
+    .btn-login-submit { flex: 1; background: var(--login-btn-color); color: #fff; border-radius: 8px; font-size: 14.5px; font-weight: 700; min-height: 44px; padding: 10px 16px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 5px 14px rgba(29,99,220,0.28); }
+    .btn-login-submit:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-login-bio-sq { width: 52px; flex-shrink: 0; background: var(--login-btn-color); color: #fff; border-radius: 8px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 5px 14px rgba(29,99,220,0.28); }
+    .btn-login-bio-sq:hover:not(:disabled) { filter: brightness(1.06); }
+    .login-link-btn { width: 100%; background: transparent; color: #475569; font-size: 12.5px; font-weight: 600; padding: 8px 6px; margin-top: 6px; border-radius: 8px; }
+    .login-link-btn:hover { color: #0f172a; background: rgba(255,255,255,0.45); }
+    .info-banner { padding: 9px 11px; border-radius: 10px; font-size: 12px; margin-bottom: 12px; background: rgba(236,253,245,0.9); border: 1px solid var(--emerald-200); color: var(--emerald-800); }
+    .info-banner-warn { background: rgba(255,251,235,0.92); border-color: var(--amber-200); color: var(--amber-900); }
+    .info-banner-err { background: rgba(255,241,242,0.92); border-color: var(--rose-200); color: var(--rose-800); }
+    .ver-foot { text-align: center; font-size: 11.5px; color: #64748b; margin-top: 14px; font-weight: 600; }
+    header { background: var(--teal-900); color: #fff; position: sticky; top: 0; z-index: 35; box-shadow: 0 2px 10px rgba(4,47,46,0.2); }
+    .header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; }
+    .brand h1 { font-size: 15.5px; font-weight: 800; line-height: 1.2; letter-spacing: 0.2px; color: #ffffff; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 12px; overflow: hidden; background: var(--teal-700); border: 1.5px solid rgba(255,255,255,0.28); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+    .brand p { font-size: 12.5px; font-weight: 600; color: #99f6e4; line-height: 1.25; margin-top: 1px; }
+    .header-right-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; flex: 1 1 auto; }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; max-width: 100%; }
+    .header-user-box { display: inline-flex; align-items: center; gap: 9px; padding: 3px 4px 3px 10px; border-radius: 999px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); cursor: pointer; margin-left: 4px; }
+    .header-user-box:hover { background: rgba(255,255,255,0.18); }
+    .header-user-meta { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; min-width: 0; }
+    .header-user-name { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .header-user-sub { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 10.5px; color: #ccfbf1; }
+    .user-avatar-btn { width: 38px; height: 38px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #14b8a6, #0284c7); color: #fff; border: 2px solid rgba(255,255,255,0.72); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; padding: 0; }
+    .user-avatar-btn.avatar-rounded { border-radius: 10px; }
+    .profile-avatar-preview { width: 74px; height: 74px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #14b8a6, #0284c7); color: #fff; border: 3px solid var(--teal-100); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; flex-shrink: 0; }
+    .profile-avatar-preview.avatar-rounded { border-radius: 16px; }
+    .welcome-banner { position: fixed; top: calc(var(--app-header-h, 64px) + 10px); left: 50%; transform: translateX(-50%); z-index: 65; background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%); color: #fff; padding: 11px 18px; border-radius: 999px; box-shadow: 0 14px 32px rgba(15,23,42,0.28); font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); cursor: pointer; animation: welcomeDrop 0.28s ease-out; }
+    @keyframes welcomeDrop { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .list-stats-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 12px; background: var(--teal-50); border: 1px solid var(--pos-bd); border-radius: 11px; font-size: 12.5px; color: var(--teal-900); font-weight: 600; }
+    .pop-selected-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: var(--emerald-50); border: 1px solid var(--emerald-200); border-radius: 10px; margin-bottom: 8px; min-height: 38px; }
+    .pop-sel-chip { display: inline-flex; align-items: center; gap: 5px; background: #0f766e; color: #fff; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .pop-sel-chip button { background: rgba(255,255,255,0.25); color: #fff; width: 17px; height: 17px; border-radius: 50%; font-size: 11px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .pop-filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .pop-two-pos-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px; background: var(--amber-50); border: 1px solid var(--amber-200); font-size: 13px; font-weight: 700; color: var(--amber-900); cursor: pointer; white-space: nowrap; }
+    .pop-two-pos-toggle input { width: 16px; height: 16px; accent-color: #d97706; }
     .badge { display: inline-flex; align-items: center; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; }
     .badge-staff { background: var(--teal-800); color: #ccfbf1; }
     .badge-head { background: var(--amber-400); color: var(--slate-900); }
@@ -110,7 +152,12 @@
 
     /* Dòng thông báo chạy (Marquee) trên màn hình Đăng ký phép */
     .marquee-slot { width: 100%; }
+    .marquee-slot.marquee-pinned-top { position: sticky; top: var(--app-header-h, 64px); z-index: 25; }
+    .marquee-slot.marquee-pinned-bottom { position: fixed; left: 0; right: 0; bottom: 0; z-index: 28; padding: 6px 12px calc(6px + env(safe-area-inset-bottom, 0px)); max-width: 1460px; margin: 0 auto; }
+    body.has-pinned-bottom-marquee main { padding-bottom: 72px; }
     .marquee-bar { width: 100%; overflow: hidden; border-radius: 12px; border: 1px solid rgba(15,23,42,0.12); padding: 8px 0; position: relative; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
+    .marquee-bar.marquee-frosted { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    .marquee-bar.marquee-transparent { border-color: transparent; box-shadow: none; }
     .marquee-viewport { width: 100%; overflow: hidden; white-space: nowrap; }
     .marquee-track { display: inline-block; white-space: nowrap; padding-left: 100%; font-weight: 600; will-change: transform; animation: marqueeScroll 18s linear infinite; }
     .marquee-bar:hover .marquee-track, .marquee-bar:active .marquee-track { animation-play-state: paused; }
@@ -265,8 +312,15 @@
     #printStagingArea { display: none; }
     @media (max-width: 639px) {
       .tab-group { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; width: 100%; }
-      .header-actions { width: 100%; justify-content: flex-start; }
-      .brand h1 { font-size: 14.5px; }
+      .header-inner { gap: 6px; padding: 7px 0; }
+      .header-right-wrap { width: 100%; justify-content: space-between; }
+      .header-actions { width: 100%; order: 2; justify-content: flex-start; }
+      .header-user-box { order: 1; margin-left: auto; }
+      .header-user-name { max-width: 145px; font-size: 12.5px; }
+      .brand h1 { font-size: 14px; }
+      .brand p { font-size: 11.5px; }
+      .login-hosp-title { font-size: 19px; }
+      .login-dept-title { font-size: 15.5px; }
       .card { padding: 12px; border-radius: 14px; }
       .positions-board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .pos-card { padding: 8px; gap: 5px; }
@@ -276,7 +330,7 @@
     @media print {
       @page { size: A4 landscape; margin: 5mm; }
       html, body { width: 287mm; height: auto; margin: 0 !important; padding: 0 !important; overflow: visible !important; background: #fff !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      #loginScreen, #appShell, #modalOverlay, #dupPopupOverlay, #toast, .marquee-slot { display: none !important; }
+      #loginScreen, #appShell, #modalOverlay, #dupPopupOverlay, #toast, #welcomeBanner, .marquee-slot { display: none !important; }
       #printStagingArea { display: block !important; width: 287mm; height: auto; overflow: visible; }
       .print-sheet { width: 100%; display: flex; flex-direction: column; gap: 4px; font-family: "Times New Roman", serif; color: #000; }
       .print-main-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -295,70 +349,104 @@
 </head>
 <body>
   <section id="loginScreen" class="login-screen">
+    <div class="login-floral login-floral-tl"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none"><g fill="#ffffff"><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(72 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(144 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(216 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(288 100 100)"/><circle cx="100" cy="100" r="12" fill="#e59893"/></g></svg></div>
+    <div class="login-floral login-floral-tr"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none"><g fill="#ffffff"><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(72 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(144 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(216 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(288 100 100)"/><circle cx="100" cy="100" r="12" fill="#e59893"/></g></svg></div>
+    <div class="login-floral login-floral-bl"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none"><g fill="#ffffff"><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(72 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(144 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(216 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(288 100 100)"/><circle cx="100" cy="100" r="12" fill="#e59893"/></g></svg></div>
+    <div class="login-floral login-floral-br"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" fill="none"><g fill="#ffffff"><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(72 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(144 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(216 100 100)"/><path d="M100 32 C112 10 138 14 134 40 C131 58 112 72 100 84 C88 72 69 58 66 40 C62 14 88 10 100 32Z" transform="rotate(288 100 100)"/><circle cx="100" cy="100" r="12" fill="#e59893"/></g></svg></div>
     <div class="login-card">
       <div class="login-head">
         <div id="loginLogoBox" class="login-logo">TN</div>
-        <h1>Phân Công - Chấm Công - Đăng Ký Phép</h1>
-        <p>Đơn vị: Bệnh viện Chợ Rẫy • Khoa Ngoại tiết niệu</p>
+        <h1 class="login-hosp-title">BỆNH VIỆN CHỢ RẪY</h1>
+        <p class="login-dept-title">Khoa Ngoại Tiết Niệu</p>
       </div>
+      <div class="login-welcome-title">Vui lòng Đăng nhập</div>
       <div class="login-tabs">
         <button id="loginTabStaff" type="button" class="login-tab-btn active">Nhân viên / ĐDT</button>
-        <button id="loginTabAdmin" type="button" class="login-tab-btn">Quản trị (Admin)</button>
+        <button id="loginTabAdmin" type="button" class="login-tab-btn">Admin</button>
       </div>
       <div id="staffLoginPane">
-        <div class="field"><label for="loginStaffSearch">Tìm nhanh họ tên (không dấu) hoặc MSNV</label><input id="loginStaffSearch" type="text" placeholder="Gõ tên không dấu hoặc MSNV..." /></div>
-        <div class="field"><label for="loginStaffSelect">Chọn tên Nhân viên / ĐDT <span class="req">*</span></label><select id="loginStaffSelect"></select></div>
+        <div class="field">
+          <div class="login-inp-wrap">
+            <span class="login-inp-ico" aria-hidden="true">🔍</span>
+            <input id="loginStaffSearch" type="text" placeholder="Tìm nhanh họ tên (không dấu) hoặc MSNV..." />
+          </div>
+        </div>
+        <div class="field">
+          <div class="login-inp-wrap">
+            <span class="login-inp-ico" aria-hidden="true">👤</span>
+            <select id="loginStaffSelect" aria-label="Chọn nhân viên"></select>
+          </div>
+        </div>
         <div id="staffPasswordField" class="field">
-          <label for="loginStaffPassword">Mật khẩu của bạn <span class="req">*</span></label>
-          <div class="pwd-wrap">
-            <input id="loginStaffPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu..." />
+          <div class="pwd-wrap login-inp-wrap">
+            <span class="login-inp-ico" aria-hidden="true">🔒</span>
+            <input id="loginStaffPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn..." />
             <button type="button" class="pwd-toggle-btn" data-toggle-pwd="loginStaffPassword">👁</button>
           </div>
-          <p class="helper-text">Mật khẩu không lưu vào bộ nhớ cục bộ để đảm bảo an toàn trên máy dùng chung.</p>
         </div>
-        <div id="firstLoginNotice" class="info-banner">Tài khoản chưa tạo mật khẩu. Nhấn <strong>Đăng nhập Nhân viên / ĐDT</strong> để vào và tự tạo mật khẩu.</div>
+        <div id="firstLoginNotice" class="info-banner">Tài khoản chưa tạo mật khẩu. Nhấn <strong>Đăng nhập</strong> để vào và tự tạo mật khẩu.</div>
         <div id="loginStaffError" class="info-banner info-banner-err hidden"></div>
-        <button id="loginStaffBtn" type="button" class="btn btn-primary btn-full">Đăng nhập Nhân viên / ĐDT</button>
-        <button id="loginStaffBioBtn" type="button" class="btn btn-amber btn-full hidden" style="margin-top:8px;">👆 Mở khóa bằng Vân tay / Khuôn mặt</button>
+        <div class="login-action-row">
+          <button id="loginStaffBtn" type="button" class="btn-login-submit"><span>Đăng nhập</span><span aria-hidden="true">→</span></button>
+          <button id="loginStaffBioBtn" type="button" class="btn-login-bio-sq hidden" title="Mở khóa bằng Vân tay / Khuôn mặt" aria-label="Mở khóa bằng Vân tay / Khuôn mặt"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg></button>
+        </div>
         <div id="bioInAppWarnStaff" class="info-banner info-banner-warn hidden" style="margin-top:8px;margin-bottom:0;">Đang mở trong trình duyệt Zalo/Facebook. Hãy mở bằng <strong>Safari / Chrome</strong> hoặc biểu tượng ứng dụng ngoài Màn hình chính để dùng Vân tay / Khuôn mặt.</div>
-        <button id="forgotStaffPwdBtn" type="button" class="btn btn-slate btn-full" style="margin-top:8px;">Quên mật khẩu? Gửi yêu cầu cấp lại</button>
+        <button id="forgotStaffPwdBtn" type="button" class="login-link-btn">Quên mật khẩu? Gửi yêu cầu cấp lại</button>
       </div>
       <div id="adminLoginPane" class="hidden">
-        <div class="info-banner info-banner-warn"><strong>Quyền Admin:</strong> Toàn quyền cấu hình, phân quyền ĐDT, định mức phép năm, dòng thông báo chạy, chấm công, giao diện và đồng bộ Google Sheets.</div>
+        <div class="info-banner info-banner-warn"><strong>Quyền Admin:</strong> Toàn quyền quản trị, phân quyền ĐDT, định mức phép, dòng thông báo chạy, MSNV &amp; giao diện.</div>
         <div class="field">
-          <label for="loginAdminPassword">Mật khẩu Admin <span class="req">*</span></label>
-          <div class="pwd-wrap">
-            <input id="loginAdminPassword" type="password" autocomplete="current-password" />
+          <div class="pwd-wrap login-inp-wrap">
+            <span class="login-inp-ico" aria-hidden="true">🔒</span>
+            <input id="loginAdminPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu Admin..." />
             <button type="button" class="pwd-toggle-btn" data-toggle-pwd="loginAdminPassword">👁</button>
           </div>
-          <p class="helper-text">Không lưu mật khẩu Admin dạng thô/Base64 trên trình duyệt.</p>
         </div>
         <div id="loginAdminError" class="info-banner info-banner-err hidden"></div>
-        <button id="loginAdminBtn" type="button" class="btn btn-indigo btn-full">Đăng nhập Admin</button>
-        <button id="loginAdminBioBtn" type="button" class="btn btn-amber btn-full hidden" style="margin-top:8px;">👆 Mở khóa Admin bằng Vân tay / Khuôn mặt</button>
+        <div class="login-action-row">
+          <button id="loginAdminBtn" type="button" class="btn-login-submit"><span>Đăng nhập Admin</span><span aria-hidden="true">→</span></button>
+          <button id="loginAdminBioBtn" type="button" class="btn-login-bio-sq hidden" title="Mở khóa Admin bằng Vân tay / Khuôn mặt" aria-label="Mở khóa Admin bằng Vân tay / Khuôn mặt"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg></button>
+        </div>
         <div id="bioInAppWarnAdmin" class="info-banner info-banner-warn hidden" style="margin-top:8px;margin-bottom:0;">Đang mở trong trình duyệt Zalo/Facebook. Hãy mở bằng <strong>Safari / Chrome</strong> hoặc biểu tượng ứng dụng ngoài Màn hình chính để dùng Vân tay / Khuôn mặt.</div>
-        <button id="forgotAdminPwdBtn" type="button" class="btn btn-slate btn-full" style="margin-top:8px;">Quên mật khẩu? Xác thực OTP qua Email</button>
+        <button id="forgotAdminPwdBtn" type="button" class="login-link-btn">Quên mật khẩu? Xác thực OTP qua Email</button>
       </div>
-      <div id="verFoot" class="ver-foot">Phân Công - Chấm Công - Đăng Ký Phép (GitHub) • Đang khởi tạo...</div>
+      <div id="verFoot" class="ver-foot">Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy</div>
     </div>
   </section>
 
   <div id="appShell" class="hidden">
-    <header>
+    <header id="appHeader">
       <div class="container header-inner">
-        <div class="brand"><div id="brandLogoBox" class="brand-logo">TN</div><div><h1>Phân Công - Chấm Công - Đăng Ký Phép</h1><p id="headerStaffCount">Khoa Ngoại Tiết Niệu — BV Chợ Rẫy</p></div></div>
-        <div class="header-actions">
-          <span id="syncStatusBadge" class="badge badge-sync">Đang kết nối Sheet...</span>
-          <span id="roleBadge" class="badge badge-staff">Nhân viên</span>
-          <button id="enablePushBtn" type="button" class="btn btn-ghost btn-sm">🔔 Bật Push</button>
-          <button id="openOnlineBtn" type="button" class="btn btn-ghost btn-sm hidden">🟢 Online <span id="onlineCountBadge" class="comm-badge" style="background:#10b981;">0</span></button>
-          <button id="openNotifBtn" type="button" class="btn btn-ghost btn-sm"><span class="bell-icon" aria-hidden="true">🔔</span> Thông báo <span id="notifBadge" class="comm-badge hidden">0</span></button>
-          <button id="openMailBtn" type="button" class="btn btn-ghost btn-sm">💬 Hộp thư <span id="mailBadge" class="comm-badge hidden">0</span></button>
-          <button id="headerToolsMenuBtn" type="button" class="btn btn-ghost btn-sm">⚙ Tiện ích</button>
-          <button id="openAiBtn" type="button" class="btn btn-ghost btn-sm">✨ AI Gemini</button>
-          <button id="logoutBtn" type="button" class="btn btn-ghost btn-sm">Đăng xuất</button>
+        <div class="brand">
+          <div id="brandLogoBox" class="brand-logo">TN</div>
+          <div>
+            <h1>Bệnh Viện Chợ Rẫy</h1>
+            <p id="headerStaffCount">Khoa Ngoại Tiết Niệu</p>
+          </div>
+        </div>
+        <div class="header-right-wrap">
+          <div class="header-actions">
+            <span id="syncStatusBadge" class="badge badge-sync">Đang kết nối Sheet...</span>
+            <button id="enablePushBtn" type="button" class="btn btn-ghost btn-sm">🔔 Bật Push</button>
+            <button id="openOnlineBtn" type="button" class="btn btn-ghost btn-sm hidden">🟢 Online <span id="onlineCountBadge" class="comm-badge" style="background:#10b981;">0</span></button>
+            <button id="openNotifBtn" type="button" class="btn btn-ghost btn-sm"><span class="bell-icon" aria-hidden="true">🔔</span> Thông báo <span id="notifBadge" class="comm-badge hidden">0</span></button>
+            <button id="openMailBtn" type="button" class="btn btn-ghost btn-sm">💬 Hộp thư <span id="mailBadge" class="comm-badge hidden">0</span></button>
+            <button id="headerToolsMenuBtn" type="button" class="btn btn-ghost btn-sm">⚙ Tiện ích</button>
+            <button id="openAiBtn" type="button" class="btn btn-ghost btn-sm">✨ AI Gemini</button>
+          </div>
+          <div id="headerUserBox" class="header-user-box" role="button" tabindex="0" title="Nhấn để đổi logo cá nhân, cập nhật MSNV hoặc Đăng xuất">
+            <div class="header-user-meta">
+              <div id="headerUserName" class="header-user-name">Tài khoản</div>
+              <div class="header-user-sub">
+                <span id="roleBadge" class="badge badge-staff" style="padding:1px 7px;font-size:10px;">NV</span>
+                <span id="headerUserCode"></span>
+              </div>
+            </div>
+            <button id="userAvatarBtn" type="button" class="user-avatar-btn" aria-label="Tài khoản cá nhân">NV</button>
+          </div>
         </div>
       </div>
+      <input id="myAvatarFileInput" type="file" accept="image/*" class="hidden" />
     </header>
 
     <main class="container stack">
@@ -410,7 +498,7 @@
             <div id="registerDateSlot" class="register-date-slot"></div>
             <div class="cal-header">
               <h2 id="calendarTitle">Lịch Đăng Ký Nghỉ Phép</h2>
-              <button id="exportRegisterPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Poster Lịch nghỉ</button>
+              <button id="exportRegisterPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Lịch Nghỉ</button>
             </div>
             <div class="weekdays"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="wd-sat">T7</div><div class="wd-sun">CN</div></div>
             <div id="calendarGrid" class="cal-grid"></div>
@@ -435,12 +523,13 @@
           <div><h2 style="font-size:16px;font-weight:700;">Danh sách đăng ký nghỉ phép</h2><p class="helper-text">Mỗi ngày có màu nền pastel dịu mắt riêng • Đơn <strong>Đã duyệt</strong> chỉ ĐDT/Admin mới sửa/xóa được.</p></div>
           <div class="date-controls">
             <select id="listScopeSelect" class="inline-select"><option value="year" selected>Cả năm</option><option value="month">Tháng đang chọn</option></select>
-            <select id="listPosterStaffSelect" class="inline-select"><option value="">Poster: Tất cả NV</option></select>
+            <select id="listPosterStaffSelect" class="inline-select"><option value="">Xuất ảnh: Tất cả NV</option></select>
             <input id="listFilterInput" type="text" placeholder="Tìm tên, MSNV hoặc ngày..." style="max-width:210px;" />
-            <button id="exportListPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Poster Danh sách</button>
+            <button id="exportListPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Danh Sách</button>
             <button id="exportListExcelBtn" type="button" class="btn btn-primary btn-sm hidden">📊 Xuất Excel Danh sách</button>
           </div>
         </div>
+        <div id="listStatsBar" class="list-stats-bar">Tổng hợp: 0 đơn hợp lệ • 0 nhân viên đã đăng ký</div>
         <div class="table-wrap"><table><thead><tr><th>STT</th><th>Ngày nghỉ</th><th>Thứ tự ngày</th><th>Họ và tên</th><th>Loại &amp; 0.5</th><th>Lý do</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead><tbody id="regTableBody"></tbody></table></div>
       </section>
 
@@ -463,7 +552,7 @@
               <button id="removePositionBtn" type="button" class="btn btn-rose btn-sm">− Bớt vị trí</button>
             </div>
             <div class="date-controls">
-              <button id="exportAssignPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Ảnh Poster Zalo</button>
+              <button id="exportAssignPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Phân Công</button>
               <button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm">Xóa phân công ngày</button>
             </div>
           </div>
@@ -567,15 +656,21 @@
         <div class="staff-mgr-bar" style="background:var(--blue-50);border-color:var(--blue-200);">
           <input id="customLogoFileInput" type="file" accept="image/*" class="hidden" />
           <input id="loginBgFileInput" type="file" accept="image/*" class="hidden" />
-          <button id="uploadLogoBtn" type="button" class="btn btn-blue btn-sm">📷 Logo</button>
-          <button id="toggleLogoShapeBtn" type="button" class="btn btn-amber btn-sm">Khung: Vuông bo góc</button>
+          <button id="uploadLogoBtn" type="button" class="btn btn-blue btn-sm">📷 Logo Khoa</button>
+          <button id="toggleLogoShapeBtn" type="button" class="btn btn-amber btn-sm">Khung: Hình tròn</button>
           <button id="uploadLoginBgBtn" type="button" class="btn btn-indigo btn-sm">🖼 Ảnh nền đăng nhập</button>
           <select id="loginThemeSelect" class="inline-select">
-            <option value="ocean">Tông Xanh Ngọc - Biển</option>
-            <option value="sunset">Tông Hổ Phách - Hoàng Hôn</option>
-            <option value="royal">Tông Tím Than - Hoàng Gia</option>
+            <option value="sakura">Hồng Đào Sakura (Mặc định)</option>
+            <option value="emerald">Tông Xanh Ngọc Khoa</option>
+            <option value="ocean">Tông Xanh Biển Chợ Rẫy</option>
+            <option value="sunset">Tông Hổ Phách Ấm</option>
+            <option value="royal">Tông Tím Nhạt Hoàng Gia</option>
+            <option value="custom">Tự phối màu riêng</option>
           </select>
-          <button id="resetLoginThemeBtn" type="button" class="btn btn-slate btn-sm">Khôi phục mặc định</button>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">Nền ĐN: <input id="loginBgColorPicker" type="color" value="#e8b8b3" /></label>
+          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">Nút ĐN: <input id="loginBtnColorPicker" type="color" value="#1d63dc" /></label>
+          <label class="remember-row" style="margin-top:0;font-weight:600;"><input id="loginShowFloralCb" type="checkbox" checked /><span>🌸 Hoa đào</span></label>
+          <button id="resetLoginThemeBtn" type="button" class="btn btn-slate btn-sm">↺ Mặc định (Sakura)</button>
         </div>
 
         <!-- Cấu hình dòng thông báo chạy (Marquee) — không giới hạn số ký tự -->
@@ -610,6 +705,15 @@
               </div>
             </div>
             <div>
+              <label for="marqueeBgOpacity" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Độ đậm nền (<span id="marqueeBgOpacityVal">100</span>%)</label>
+              <input id="marqueeBgOpacity" type="range" min="0" max="100" step="5" value="100" style="width:100%;accent-color:var(--teal-700);" />
+              <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-slate btn-xs" data-mq-op="0">Trong suốt 0%</button>
+                <button type="button" class="btn btn-slate btn-xs" data-mq-op="65">Kính mờ 65%</button>
+                <button type="button" class="btn btn-slate btn-xs" data-mq-op="100">Đậm 100%</button>
+              </div>
+            </div>
+            <div>
               <label for="marqueeTextColor" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Màu chữ</label>
               <div class="marquee-color-field">
                 <input id="marqueeTextColor" type="color" value="#92400e" />
@@ -634,6 +738,12 @@
                 <option value="top" selected>Đầu trang (khuyên dùng)</option>
                 <option value="bottom">Chân trang</option>
               </select>
+            </div>
+            <div>
+              <label class="remember-row" style="margin-top:0;font-weight:700;padding:8px 10px;background:#fff;border:1px solid var(--slate-300);border-radius:10px;">
+                <input id="marqueeStickyCb" type="checkbox" checked />
+                <span>📌 Luôn treo cố định khi cuộn trang</span>
+              </label>
             </div>
           </div>
           <div class="marquee-preview-wrap">
@@ -701,6 +811,7 @@
       <div class="dup-progress-track"><div id="dupPopupBar" class="dup-progress-bar"></div></div>
     </div>
   </div>
+  <div id="welcomeBanner" class="welcome-banner hidden" role="status"></div>
   <div id="toast" class="toast hidden"></div>
 <script>
     (function () {
@@ -746,6 +857,8 @@
         text: "",
         bgColor: "#fef3c7",
         textColor: "#92400e",
+        bgOpacity: 100,
+        sticky: true,
         fontSize: 14,
         position: "top",
         speed: "medium"
@@ -812,7 +925,7 @@
         staffLeaveQuotas: {}, staffLeaveQuotasByYear: {}, quotaAuditLog: [],
         marqueeConfig: Object.assign({}, DEFAULT_MARQUEE_CONFIG),
         dataVersion: 0, showSummaryToStaff: false,
-        customLogo: "", customLogoShape: "rounded", loginBgImage: "", loginTheme: "ocean",
+        customLogo: "", customLogoShape: "circle", loginBgImage: "", loginTheme: "sakura", loginBgColor: "#e8b8b3", loginBtnColor: "#1d63dc", loginShowFloral: true, loginThemeVersion: 6, myAvatar: "", myAvatarShape: "circle",
         staffList: initialWardStaffList.slice(), staffCodes: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.code])),
         staffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
         attStaffList: TEMPLATE_DEC_SEED.map(x => x.name), attStaffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
@@ -847,10 +960,17 @@
         oneSignalInitialized_ = true;
         window.OneSignalDeferred.push(async function (OneSignal) {
           try {
-            await OneSignal.init({
+            const pathParts = (window.location.pathname || "").split("/").filter(Boolean);
+            const repoPrefix = (pathParts.length && !/\.html?$/i.test(pathParts[0])) ? ("/" + pathParts[0] + "/") : "/";
+            const osInitCfg = {
               appId: ONESIGNAL_APP_ID,
               allowLocalhostAsSecureOrigin: true
-            });
+            };
+            if (repoPrefix !== "/") {
+              osInitCfg.serviceWorkerParam = { scope: repoPrefix };
+              osInitCfg.serviceWorkerPath = repoPrefix.replace(/^\//, "") + "OneSignalSDKWorker.js";
+            }
+            await OneSignal.init(osInitCfg);
             const syncUi = () => {
               const optedIn = !!(OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn);
               updatePushButtonUI_(optedIn);
@@ -981,9 +1101,23 @@
 
       function getStaffMaxAnnualLeaveP(staffName, yearVal) {
         const yr = String(yearVal != null ? yearVal : state.year).trim();
-        if (staffName && state.staffLeaveQuotasByYear && state.staffLeaveQuotasByYear[yr] && Object.prototype.hasOwnProperty.call(state.staffLeaveQuotasByYear[yr], staffName)) {
-          const vy = Number(state.staffLeaveQuotasByYear[yr][staffName]);
+        const yrNum = Number(yr);
+        const byYear = (state.staffLeaveQuotasByYear && typeof state.staffLeaveQuotasByYear === "object") ? state.staffLeaveQuotasByYear : {};
+        if (staffName && byYear[yr] && Object.prototype.hasOwnProperty.call(byYear[yr], staffName)) {
+          const vy = Number(byYear[yr][staffName]);
           if (isFinite(vy)) return Math.max(0, Math.min(60, vy));
+        }
+        if (staffName && isFinite(yrNum) && yrNum > 0) {
+          const priorYears = Object.keys(byYear)
+            .filter(y => /^\d{4}$/.test(y) && Number(y) < yrNum)
+            .sort((a, b) => Number(b) - Number(a));
+          for (let i = 0; i < priorYears.length; i++) {
+            const py = priorYears[i];
+            if (byYear[py] && Object.prototype.hasOwnProperty.call(byYear[py], staffName)) {
+              const vp = Number(byYear[py][staffName]);
+              if (isFinite(vp)) return Math.max(0, Math.min(60, vp));
+            }
+          }
         }
         if (staffName && state.staffLeaveQuotas && Object.prototype.hasOwnProperty.call(state.staffLeaveQuotas, staffName)) {
           const v = Number(state.staffLeaveQuotas[staffName]);
@@ -1018,17 +1152,42 @@
       const getNextDateKey = dk => { const p = String(dk || "").split("-"); if (p.length !== 3) return ""; const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + 1); return formatDateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); };
       const is16hStamp_ = val => /^[TCL]16$/i.test(String(val || "").trim());
 
+      function hexToRgbParts_(hex) {
+        let h = String(hex || "").trim().replace(/^#/, "");
+        if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+        if (!/^[0-9a-f]{6}$/i.test(h)) return [254, 243, 199];
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+      }
+      function hexToRgba_(hex, opacityPct) {
+        const op = Math.max(0, Math.min(100, Number(opacityPct)));
+        if (op <= 0) return "transparent";
+        const rgb = hexToRgbParts_(hex);
+        const alpha = Math.round((op / 100) * 100) / 100;
+        return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + alpha + ")";
+      }
+      function syncHeaderHeightVar_() {
+        const hdr = document.getElementById("appHeader");
+        if (hdr && hdr.offsetHeight > 0) {
+          document.documentElement.style.setProperty("--app-header-h", hdr.offsetHeight + "px");
+        }
+      }
       function normalizeMarqueeConfig_(rawCfg) {
         const src = (rawCfg && typeof rawCfg === "object") ? rawCfg : {};
         const fs = Math.max(12, Math.min(24, Number(src.fontSize) || DEFAULT_MARQUEE_CONFIG.fontSize));
         const pos = (src.position === "bottom") ? "bottom" : "top";
         const speed = (src.speed === "slow" || src.speed === "fast") ? src.speed : "medium";
+        const opNum = (src.bgOpacity != null && String(src.bgOpacity).trim() !== "" && !isNaN(Number(src.bgOpacity)))
+          ? Math.max(0, Math.min(100, Math.round(Number(src.bgOpacity))))
+          : DEFAULT_MARQUEE_CONFIG.bgOpacity;
+        const stickyFlag = (typeof src.sticky === "boolean") ? src.sticky : DEFAULT_MARQUEE_CONFIG.sticky;
         const hexOk = v => /^#[0-9a-f]{3,8}$/i.test(String(v || "").trim());
         return {
           enabled: !!src.enabled,
           text: String(src.text == null ? "" : src.text),
           bgColor: hexOk(src.bgColor) ? String(src.bgColor).trim() : DEFAULT_MARQUEE_CONFIG.bgColor,
           textColor: hexOk(src.textColor) ? String(src.textColor).trim() : DEFAULT_MARQUEE_CONFIG.textColor,
+          bgOpacity: opNum,
+          sticky: stickyFlag,
           fontSize: fs,
           position: pos,
           speed: speed
@@ -1046,11 +1205,14 @@
         const flat = String(c.text || "").replace(/\s+/g, " ").trim();
         const safeText = esc(flat);
         const dur = computeMarqueeDurationSec_(flat, c.speed);
+        const bgCss = hexToRgba_(c.bgColor, c.bgOpacity);
+        const extraCls = c.bgOpacity === 0 ? " marquee-transparent" : (c.bgOpacity < 100 ? " marquee-frosted" : "");
+        const shadowText = c.bgOpacity < 40 ? "text-shadow:0 1px 2px rgba(255,255,255,0.85);" : "";
         if (flat.length > 1800) {
-          return '<div class="marquee-bar" style="background:' + esc(c.bgColor) + ';color:' + esc(c.textColor) + ';font-size:' + c.fontSize + 'px;padding:8px 12px;">' +
+          return '<div class="marquee-bar' + extraCls + '" style="background:' + bgCss + ';color:' + esc(c.textColor) + ';font-size:' + c.fontSize + 'px;padding:8px 12px;' + shadowText + '">' +
             '<div style="overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;font-weight:600;">' + safeText + '</div></div>';
         }
-        return '<div class="marquee-bar" style="background:' + esc(c.bgColor) + ';color:' + esc(c.textColor) + ';font-size:' + c.fontSize + 'px;">' +
+        return '<div class="marquee-bar' + extraCls + '" style="background:' + bgCss + ';color:' + esc(c.textColor) + ';font-size:' + c.fontSize + 'px;' + shadowText + '">' +
           '<div class="marquee-viewport"><div class="marquee-track" style="animation-duration:' + dur + 's;">' + safeText + '</div></div></div>';
       }
 
@@ -1058,8 +1220,12 @@
         const topSlot = document.getElementById("marqueeSlotTop");
         const botSlot = document.getElementById("marqueeSlotBottom");
         if (!topSlot || !botSlot) return;
+        syncHeaderHeightVar_();
         const cfg = normalizeMarqueeConfig_(state.marqueeConfig);
         const show = !!(cfg.enabled && cfg.text.trim() && state.activeTab === "register" && state.currentUser);
+        topSlot.classList.remove("marquee-pinned-top");
+        botSlot.classList.remove("marquee-pinned-bottom");
+        document.body.classList.remove("has-pinned-bottom-marquee");
         if (!show) {
           topSlot.innerHTML = ""; topSlot.classList.add("hidden");
           botSlot.innerHTML = ""; botSlot.classList.add("hidden");
@@ -1069,9 +1235,14 @@
         if (cfg.position === "bottom") {
           topSlot.innerHTML = ""; topSlot.classList.add("hidden");
           botSlot.innerHTML = html; botSlot.classList.remove("hidden");
+          if (cfg.sticky) {
+            botSlot.classList.add("marquee-pinned-bottom");
+            document.body.classList.add("has-pinned-bottom-marquee");
+          }
         } else {
           botSlot.innerHTML = ""; botSlot.classList.add("hidden");
           topSlot.innerHTML = html; topSlot.classList.remove("hidden");
+          if (cfg.sticky) topSlot.classList.add("marquee-pinned-top");
         }
       }
 
@@ -1080,6 +1251,8 @@
         const tx = document.getElementById("marqueeTextInput");
         const bg = document.getElementById("marqueeBgColor");
         const fg = document.getElementById("marqueeTextColor");
+        const op = document.getElementById("marqueeBgOpacity");
+        const st = document.getElementById("marqueeStickyCb");
         const fs = document.getElementById("marqueeFontSize");
         const sp = document.getElementById("marqueeSpeed");
         const ps = document.getElementById("marqueePosition");
@@ -1088,6 +1261,8 @@
           text: tx ? tx.value : "",
           bgColor: bg ? bg.value : DEFAULT_MARQUEE_CONFIG.bgColor,
           textColor: fg ? fg.value : DEFAULT_MARQUEE_CONFIG.textColor,
+          bgOpacity: op ? Number(op.value) : DEFAULT_MARQUEE_CONFIG.bgOpacity,
+          sticky: st ? !!st.checked : DEFAULT_MARQUEE_CONFIG.sticky,
           fontSize: fs ? Number(fs.value) : DEFAULT_MARQUEE_CONFIG.fontSize,
           speed: sp ? sp.value : DEFAULT_MARQUEE_CONFIG.speed,
           position: ps ? ps.value : DEFAULT_MARQUEE_CONFIG.position
@@ -1102,6 +1277,8 @@
         if (bgHex) bgHex.textContent = cfg.bgColor;
         const fgHex = document.getElementById("marqueeTextHex");
         if (fgHex) fgHex.textContent = cfg.textColor;
+        const opVal = document.getElementById("marqueeBgOpacityVal");
+        if (opVal) opVal.textContent = String(cfg.bgOpacity);
         const mount = document.getElementById("marqueePreviewMount");
         if (!mount) return;
         if (!cfg.text.trim()) {
@@ -1115,9 +1292,11 @@
         const cfg = normalizeMarqueeConfig_(state.marqueeConfig);
         const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
         const en = document.getElementById("marqueeEnabledCb"); if (en) en.checked = !!cfg.enabled;
+        const st = document.getElementById("marqueeStickyCb"); if (st) st.checked = !!cfg.sticky;
         setVal("marqueeTextInput", cfg.text || "");
         setVal("marqueeBgColor", cfg.bgColor);
         setVal("marqueeTextColor", cfg.textColor);
+        setVal("marqueeBgOpacity", String(cfg.bgOpacity));
         setVal("marqueeFontSize", String(cfg.fontSize));
         setVal("marqueeSpeed", cfg.speed);
         setVal("marqueePosition", cfg.position);
@@ -1158,24 +1337,214 @@
       function toggleGeminiVoiceInput_() { if (!ensureGeminiVoiceReady_()) return; const SR = window.SpeechRecognition || window.webkitSpeechRecognition, st = document.getElementById("aiVoiceStatus"), inp = document.getElementById("aiPromptInput"), btn = document.getElementById("aiVoiceBtn"); if (aiSpeechListening_) { stopGeminiVoiceInput_(); return; } const base = inp ? inp.value.trim() : "", rec = new SR(); rec.lang = "vi-VN"; rec.interimResults = true; rec.continuous = false; aiSpeechRec_ = rec; aiSpeechListening_ = true; if (btn) btn.textContent = "⏹ Dừng nghe"; if (st) st.textContent = "Đang nghe tiếng Việt..."; rec.onresult = ev => { let f = "", iT = ""; for (let i = ev.resultIndex; i < ev.results.length; i++) { const t = ev.results[i][0].transcript; if (ev.results[i].isFinal) f += t; else iT += t; } if (inp) inp.value = ((base ? base + " " : "") + (f || iT)).trim(); }; rec.onerror = ev => { stopGeminiVoiceInput_(); if (st) st.textContent = "Lỗi micro: " + (ev.error || "unknown") + " — Hãy dùng micro bàn phím."; }; rec.onend = () => stopGeminiVoiceInput_(); try { rec.start(); } catch (e) { stopGeminiVoiceInput_(); showToast("Không bật được micro.", true); } }
       function toggleGeminiSpeech_() { const out = document.getElementById("aiResultOutput"), raw = out ? out.value.trim() : ""; if (aiSpeaking_) { stopGeminiSpeech_(); return; } if (!raw || !window.speechSynthesis) { showToast("Chưa có nội dung đọc.", true); return; } stopGeminiSpeech_(); const u = new SpeechSynthesisUtterance(raw.replace(/[*#`_~-]+/g, " ").slice(0, 2500)); u.lang = "vi-VN"; const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : []; const vi = voices.find(v => /^vi(-|_|$)/i.test(v.lang || "")); if (vi) u.voice = vi; u.onstart = () => { aiSpeaking_ = true; const b = document.getElementById("aiSpeakBtn"); if (b) b.textContent = "🔇 Tắt đọc"; }; u.onend = u.onerror = () => stopGeminiSpeech_(); window.speechSynthesis.speak(u); }
 
+      const LOGIN_THEME_PRESETS = {
+        sakura: { bg: "#e8b8b3", btn: "#1d63dc" },
+        emerald: { bg: "#a7dfd5", btn: "#0f766e" },
+        ocean: { bg: "#bfdbfe", btn: "#1d4ed8" },
+        sunset: { bg: "#fed7aa", btn: "#d97706" },
+        royal: { bg: "#ddd6fe", btn: "#4338ca" }
+      };
+      function blendHexWithWhite_(hex, whiteRatio) {
+        const rgb = hexToRgbParts_(hex);
+        const r = Math.round(rgb[0] * (1 - whiteRatio) + 255 * whiteRatio);
+        const g = Math.round(rgb[1] * (1 - whiteRatio) + 255 * whiteRatio);
+        const b = Math.round(rgb[2] * (1 - whiteRatio) + 255 * whiteRatio);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+      function getUserInitials_(name) {
+        const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return "NV";
+        if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+        return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+      }
+      let welcomeTimer_ = null;
+      function showLoginGreeting_(name) {
+        const el = document.getElementById("welcomeBanner");
+        if (!el || !name) return;
+        const h = new Date().getHours();
+        const period = (h >= 5 && h < 11) ? "Chào buổi sáng" : (h >= 11 && h < 14 ? "Chào buổi trưa" : (h >= 14 && h < 18 ? "Chào buổi chiều" : "Chào buổi tối"));
+        el.innerHTML = '<span>👋</span><span>' + esc(period) + ', <strong>' + esc(name) + '</strong>! Chúc bạn một ngày làm việc hiệu quả.</span>';
+        el.classList.remove("hidden");
+        clearTimeout(welcomeTimer_);
+        welcomeTimer_ = setTimeout(() => el.classList.add("hidden"), 3600);
+      }
+      function renderUserProfileHeader_() {
+        const nameEl = document.getElementById("headerUserName");
+        const codeEl = document.getElementById("headerUserCode");
+        const avBtn = document.getElementById("userAvatarBtn");
+        if (!state.currentUser) return;
+        const uName = state.currentUser.name || "Tài khoản";
+        if (nameEl) nameEl.textContent = uName;
+        const msnv = (state.staffCodes && state.staffCodes[uName]) ? String(state.staffCodes[uName]).trim() : "";
+        if (codeEl) codeEl.textContent = msnv ? ("MSNV: " + msnv) : "";
+        if (avBtn) {
+          const safeAv = isSafeImageSrc_(state.myAvatar);
+          avBtn.classList.toggle("avatar-rounded", state.myAvatarShape === "rounded");
+          avBtn.innerHTML = safeAv ? '<img src="' + esc(safeAv) + '" alt="' + esc(uName) + '" />' : esc(getUserInitials_(uName));
+        }
+      }
+      function saveMyAvatarToServer_(dataUrl, shape, onDone) {
+        if (!state.sessionToken) return;
+        (gasPost_({ authAction: "save_my_avatar", sessionToken: state.sessionToken, avatarData: dataUrl, avatarShape: shape })).then(r => {
+          if (r && r.authRequired) { showToast(r.error || "Hết phiên đăng nhập.", true); logout(); return; }
+          if (r && r.ok) {
+            state.myAvatar = r.avatar != null ? r.avatar : dataUrl;
+            state.myAvatarShape = r.shape || shape || "circle";
+            renderUserProfileHeader_();
+            showToast(state.myAvatar ? "Đã cập nhật logo cá nhân!" : "Đã khôi phục biểu tượng mặc định!");
+            if (typeof onDone === "function") onDone(true);
+          } else {
+            showToast((r && r.error) || "Không lưu được logo cá nhân.", true);
+            if (typeof onDone === "function") onDone(false);
+          }
+        });
+      }
+      function saveMyStaffCode_(rawCode, triggerBtn, onDone) {
+        const code = String(rawCode == null ? "" : rawCode).trim();
+        if (code && !/^[A-Za-z0-9._-]+$/.test(code)) {
+          showToast("MSNV chỉ nên gồm chữ, số hoặc dấu gạch ngang (ví dụ: 001710).", true);
+          return;
+        }
+        if (!state.sessionToken) return;
+        if (triggerBtn) triggerBtn.disabled = true;
+        (gasPost_({ authAction: "update_my_staff_code", sessionToken: state.sessionToken, staffCode: code })).then(r => {
+          if (triggerBtn) triggerBtn.disabled = false;
+          if (r && r.authRequired) { showToast(r.error || "Hết phiên đăng nhập.", true); logout(); return; }
+          if (r && r.ok) {
+            if (r.staffCodes && typeof r.staffCodes === "object") state.staffCodes = Object.assign({}, r.staffCodes);
+            else if (state.currentUser) {
+              if (code) state.staffCodes[state.currentUser.name] = code;
+              else delete state.staffCodes[state.currentUser.name];
+            }
+            if (r.dataVersion != null && !isNaN(Number(r.dataVersion))) state.dataVersion = Number(r.dataVersion);
+            renderAll();
+            showToast(code ? ("Đã cập nhật MSNV: " + code) : "Đã xóa MSNV cá nhân.");
+            if (typeof onDone === "function") onDone(true);
+          } else {
+            showToast((r && r.error) || "Không cập nhật được MSNV.", true);
+            if (typeof onDone === "function") onDone(false);
+          }
+        });
+      }
+      function handleAdminSaveStaffCode_(staffName, rawCode, triggerBtn) {
+        if (!isAdminUser() || !staffName) return;
+        const code = String(rawCode == null ? "" : rawCode).trim();
+        if (code && !/^[A-Za-z0-9._-]+$/.test(code)) {
+          showToast("MSNV chỉ nên gồm chữ, số hoặc dấu gạch ngang (ví dụ: 001710).", true);
+          return;
+        }
+        if (triggerBtn) triggerBtn.disabled = true;
+        (gasPost_({ authAction: "admin_update_staff_code", sessionToken: state.sessionToken, staffName: staffName, staffCode: code })).then(r => {
+          if (triggerBtn) triggerBtn.disabled = false;
+          if (r && r.authRequired) { showToast(r.error || "Hết phiên đăng nhập.", true); logout(); return; }
+          if (r && r.ok) {
+            if (r.staffCodes && typeof r.staffCodes === "object") state.staffCodes = Object.assign({}, r.staffCodes);
+            else {
+              if (code) state.staffCodes[staffName] = code;
+              else delete state.staffCodes[staffName];
+            }
+            if (r.dataVersion != null && !isNaN(Number(r.dataVersion))) state.dataVersion = Number(r.dataVersion);
+            renderAll();
+            showToast("Đã lưu MSNV cho " + staffName + ": " + (code || "(trống)"));
+          } else {
+            showToast((r && r.error) || "Không lưu được MSNV.", true);
+          }
+        });
+      }
+      function openUserProfilePopup_() {
+        if (!state.currentUser) return;
+        const uName = state.currentUser.name || "";
+        const roleLabel = isAdminUser() ? "Quản trị viên (Admin)" : (isHeadNurseUser() ? "Điều dưỡng trưởng (ĐDT)" : "Nhân viên khoa");
+        const curCode = (state.staffCodes && state.staffCodes[uName]) ? String(state.staffCodes[uName]) : "";
+        const safeAv = isSafeImageSrc_(state.myAvatar);
+        const avHtml = safeAv ? '<img src="' + esc(safeAv) + '" alt="' + esc(uName) + '" />' : esc(getUserInitials_(uName));
+        const bodyHtml =
+          '<div style="display:flex;align-items:center;gap:14px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--slate-200);">' +
+            '<div id="profileAvPreview" class="profile-avatar-preview' + (state.myAvatarShape === "rounded" ? " avatar-rounded" : "") + '">' + avHtml + '</div>' +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:16px;font-weight:800;color:var(--slate-900);">' + esc(uName) + '</div>' +
+              '<div class="helper-text" style="margin-top:2px;">' + esc(roleLabel) + '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' +
+                '<button type="button" id="profUploadAvBtn" class="btn btn-primary btn-xs">🖼 Đổi logo cá nhân</button>' +
+                '<button type="button" id="profToggleShapeBtn" class="btn btn-slate btn-xs">' + (state.myAvatarShape === "rounded" ? "Khung: Vuông" : "Khung: Tròn") + '</button>' +
+                (safeAv ? '<button type="button" id="profResetAvBtn" class="btn btn-rose btn-xs">↺ Mặc định</button>' : '') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="field" style="margin-bottom:12px;">' +
+            '<label for="profMsnvInput">🪪 Mã số nhân viên (MSNV) của bạn</label>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<input id="profMsnvInput" type="text" maxlength="24" value="' + esc(curCode) + '" placeholder="Ví dụ: 001710..." />' +
+              '<button type="button" id="profSaveMsnvBtn" class="btn btn-primary btn-sm" style="flex-shrink:0;">Lưu MSNV</button>' +
+            '</div>' +
+            '<p class="helper-text">Giữ nguyên số 0 ở đầu • Hệ thống tự kiểm tra tránh trùng mã với nhân viên khác.</p>' +
+          '</div>' +
+          '<div class="menu-grid">' +
+            '<button type="button" id="profChgPwdBtn" class="btn btn-amber btn-full">🔑 Đổi mật khẩu tài khoản</button>' +
+            '<button type="button" id="profLogoutBtn" class="btn btn-rose-solid btn-full">🚪 Đăng xuất tài khoản</button>' +
+          '</div>';
+        openModal("👤 Tài khoản cá nhân", bodyHtml, [{ label: "Đóng", className: "btn btn-slate" }]);
+        const upBtn = document.getElementById("profUploadAvBtn");
+        if (upBtn) upBtn.addEventListener("click", () => {
+          const inp = document.getElementById("myAvatarFileInput");
+          if (inp) { inp.value = ""; inp.click(); }
+        });
+        const shBtn = document.getElementById("profToggleShapeBtn");
+        if (shBtn) shBtn.addEventListener("click", () => {
+          const nextShape = state.myAvatarShape === "rounded" ? "circle" : "rounded";
+          saveMyAvatarToServer_(state.myAvatar || "", nextShape, ok => { if (ok) openUserProfilePopup_(); });
+        });
+        const rstBtn = document.getElementById("profResetAvBtn");
+        if (rstBtn) rstBtn.addEventListener("click", () => {
+          saveMyAvatarToServer_("", state.myAvatarShape || "circle", ok => { if (ok) openUserProfilePopup_(); });
+        });
+        const saveMsnvBtn = document.getElementById("profSaveMsnvBtn");
+        if (saveMsnvBtn) saveMsnvBtn.addEventListener("click", () => {
+          const v = (document.getElementById("profMsnvInput") && document.getElementById("profMsnvInput").value) || "";
+          saveMyStaffCode_(v, saveMsnvBtn);
+        });
+        const pwdBtn = document.getElementById("profChgPwdBtn");
+        if (pwdBtn) pwdBtn.addEventListener("click", () => { closeModal(); openChangePasswordModal_(false); });
+        const outBtn = document.getElementById("profLogoutBtn");
+        if (outBtn) outBtn.addEventListener("click", () => { closeModal(); logout(); });
+      }
       function applyLoginTheme() {
         const el = document.getElementById("loginScreen"); if (!el) return;
-        const themes = { ocean: ["#0f172a", "#0f766e", "#0284c7"], sunset: ["#451a03", "#b45309", "#e11d48"], royal: ["#1e1b4b", "#4338ca", "#0f766e"] };
-        const pal = themes[state.loginTheme] || themes.ocean;
-        el.style.setProperty("--login-bg-start", pal[0]); el.style.setProperty("--login-bg-mid", pal[1]); el.style.setProperty("--login-bg-end", pal[2]);
+        const preset = LOGIN_THEME_PRESETS[state.loginTheme];
+        const edgeColor = (state.loginTheme === "custom" || !preset) ? (state.loginBgColor || "#e8b8b3") : preset.bg;
+        const btnColor = (state.loginTheme === "custom" || !preset) ? (state.loginBtnColor || "#1d63dc") : preset.btn;
+        const rgb = hexToRgbParts_(edgeColor);
+        const luma = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]);
+        el.style.setProperty("--login-bg-start", luma < 90 ? blendHexWithWhite_(edgeColor, 0.72) : "#fbfaf5");
+        el.style.setProperty("--login-bg-mid", blendHexWithWhite_(edgeColor, 0.52));
+        el.style.setProperty("--login-bg-end", edgeColor);
+        el.style.setProperty("--login-btn-color", btnColor);
+        el.style.setProperty("--login-text-color", "#3f4650");
+        el.classList.toggle("no-floral", state.loginShowFloral === false);
         const safeBg = isSafeImageSrc_(state.loginBgImage);
         if (safeBg) { el.style.backgroundImage = 'url("' + safeBg + '")'; el.classList.add("has-bg-img"); }
         else { el.style.backgroundImage = ""; el.classList.remove("has-bg-img"); }
+        const sel = document.getElementById("loginThemeSelect"); if (sel) sel.value = state.loginTheme || "sakura";
+        const bgP = document.getElementById("loginBgColorPicker"); if (bgP && /^#[0-9a-f]{6}$/i.test(edgeColor)) bgP.value = edgeColor;
+        const btnP = document.getElementById("loginBtnColorPicker"); if (btnP && /^#[0-9a-f]{6}$/i.test(btnColor)) btnP.value = btnColor;
+        const flCb = document.getElementById("loginShowFloralCb"); if (flCb) flCb.checked = state.loginShowFloral !== false;
       }
       function renderAppLogos() {
         const isCircle = state.customLogoShape === "circle", safeLogo = isSafeImageSrc_(state.customLogo);
-        [document.getElementById("loginLogoBox"), document.getElementById("brandLogoBox")].forEach(el => {
-          if (!el) return;
-          el.classList.toggle("logo-circle", isCircle);
-          el.innerHTML = safeLogo ? '<img src="' + esc(safeLogo) + '" alt="Logo" />' : "TN";
-        });
+        const lBox = document.getElementById("loginLogoBox");
+        if (lBox) {
+          lBox.classList.toggle("logo-circle", isCircle);
+          lBox.classList.toggle("logo-rounded-box", !isCircle);
+          lBox.innerHTML = safeLogo ? '<img src="' + esc(safeLogo) + '" alt="Logo Khoa" />' : "TN";
+        }
+        const bBox = document.getElementById("brandLogoBox");
+        if (bBox) {
+          bBox.classList.toggle("logo-circle", isCircle);
+          bBox.innerHTML = safeLogo ? '<img src="' + esc(safeLogo) + '" alt="Logo Khoa" />' : "TN";
+        }
         const sb = document.getElementById("toggleLogoShapeBtn"); if (sb) sb.textContent = isCircle ? "Khung: Hình tròn" : "Khung: Vuông bo góc";
         applyLoginTheme();
+        renderUserProfileHeader_();
       }
       function getSerializableState() {
         const base = {
@@ -1193,6 +1562,10 @@
           base.customLogoShape = state.customLogoShape;
           base.loginBgImage = state.loginBgImage;
           base.loginTheme = state.loginTheme;
+          base.loginBgColor = state.loginBgColor;
+          base.loginBtnColor = state.loginBtnColor;
+          base.loginShowFloral = state.loginShowFloral !== false;
+          base.loginThemeVersion = 6;
           base.headNurses = state.headNurses;
           base.gasUrl = state.gasUrl;
         }
@@ -1204,6 +1577,10 @@
         if (p.customLogoShape === "circle" || p.customLogoShape === "rounded") state.customLogoShape = p.customLogoShape;
         if (typeof p.loginBgImage === "string") state.loginBgImage = p.loginBgImage;
         if (p.loginTheme) state.loginTheme = p.loginTheme;
+        if (p.loginBgColor) state.loginBgColor = p.loginBgColor;
+        if (p.loginBtnColor) state.loginBtnColor = p.loginBtnColor;
+        if (typeof p.loginShowFloral === "boolean") state.loginShowFloral = p.loginShowFloral;
+        if (p.loginThemeVersion != null) state.loginThemeVersion = Number(p.loginThemeVersion) || 6;
         if (Array.isArray(p.staffList) && p.staffList.length) state.staffList = p.staffList.slice();
         if (p.staffCodes && typeof p.staffCodes === "object") state.staffCodes = Object.assign({}, state.staffCodes, p.staffCodes);
         if (p.staffPasswords && typeof p.staffPasswords === "object") state.staffPasswords = Object.assign({}, p.staffPasswords);
@@ -1223,6 +1600,12 @@
         if (p.customLogoShape === "circle" || p.customLogoShape === "rounded") state.customLogoShape = p.customLogoShape;
         if (typeof p.loginBgImage === "string") state.loginBgImage = p.loginBgImage;
         if (p.loginTheme) state.loginTheme = p.loginTheme;
+        if (p.loginBgColor) state.loginBgColor = p.loginBgColor;
+        if (p.loginBtnColor) state.loginBtnColor = p.loginBtnColor;
+        if (typeof p.loginShowFloral === "boolean") state.loginShowFloral = p.loginShowFloral;
+        if (p.loginThemeVersion != null) state.loginThemeVersion = Number(p.loginThemeVersion) || 6;
+        if (typeof p.myAvatar === "string") state.myAvatar = p.myAvatar;
+        if (p.myAvatarShape === "circle" || p.myAvatarShape === "rounded") state.myAvatarShape = p.myAvatarShape;
         if (Array.isArray(p.positions) && p.positions.length) state.positions = p.positions.slice();
         if (Array.isArray(p.staffList) && p.staffList.length) state.staffList = p.staffList.slice();
         if (p.staffCodes && typeof p.staffCodes === "object") state.staffCodes = Object.assign({}, p.staffCodes);
@@ -1299,18 +1682,27 @@
             return;
           }
           if (d && !d.empty && !d.error && d.ok !== false) {
-            applyParsedState(d);
-            populateSelectors();
-            restoreLastLoginName_();
-            updateLoginStaffPasswordUI();
-            syncMarqueeAdminForm_();
-            renderAll();
-            if (b) b.textContent = "Đã đồng bộ Sheet";
-            if (showMsg) showToast("Đã làm mới dữ liệu từ Sheet!");
+            try {
+              applyParsedState(d);
+              populateSelectors();
+              restoreLastLoginName_();
+              updateLoginStaffPasswordUI();
+              syncMarqueeAdminForm_();
+              renderAll();
+              if (b) b.textContent = "Đã đồng bộ Sheet";
+              if (showMsg) showToast("Đã làm mới dữ liệu từ Sheet!");
+            } catch (renderErr) {
+              console.error("loadFromSheet render error:", renderErr);
+              if (b) b.textContent = "Lỗi hiển thị dữ liệu";
+            }
           } else {
             if (b) b.textContent = "Chưa tải được Sheet";
             if (showMsg && d && d.error) showToast(d.error, true);
           }
+        }).catch(err => {
+          console.error("loadFromSheet network error:", err);
+          if (b) b.textContent = "Lỗi tải Sheet";
+          if (showMsg) showToast("Lỗi tải Sheet: " + String(err), true);
         });
       }
 
@@ -1609,7 +2001,7 @@
             document.getElementById("appShell").classList.remove("hidden");
             if (isAdm) syncMarqueeAdminForm_();
             switchTab("register"); renderAll(); loadFromSheet(false); startCommsPolling();
-            showToast("👆 Mở khóa sinh trắc học thành công!");
+            showLoginGreeting_(isAdm ? "Admin" : staffName);
           } else {
             if (d && d.bioRevoked) { clearLocalBioCred_(accountKey); updateBioLoginButtons_(); }
             showToast((d && d.error) || "Xác thực sinh trắc học thất bại.", true);
@@ -2057,9 +2449,26 @@
 
       function renderRegTable() {
         const tb = document.getElementById("regTableBody"), q = document.getElementById("listFilterInput").value || "", who = state.listPosterStaff || "";
-        const rows = (state.listScope === "year" ? state.registrations.filter(r => r.date && r.date.startsWith(state.year + "-")) : state.registrations.filter(r => r.date && r.date.startsWith(getMonthBucketKey(state.year, state.month) + "-")))
+        const scopePrefix = state.listScope === "year" ? (state.year + "-") : (getMonthBucketKey(state.year, state.month) + "-");
+        const scopeRows = state.registrations.filter(r => r && r.date && r.date.startsWith(scopePrefix));
+        const rows = scopeRows
           .filter(r => (!who || r.staff === who) && (matchesStaffQuery(r.staff, q) || formatDisplayDate(r.date).includes(q)))
           .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || "").localeCompare(b.createdAt || ""));
+        const validRows = rows.filter(r => r.status !== "Từ chối");
+        const uniqueStaff = new Set(validRows.map(r => r.staff).filter(Boolean));
+        const sumP = round1(validRows.filter(r => r.type === "P").reduce((s, r) => s + getRegWeight(r), 0));
+        const sumB = round1(validRows.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0));
+        const statsEl = document.getElementById("listStatsBar");
+        if (statsEl) {
+          const scopeLbl = state.listScope === "year" ? ("Năm " + state.year) : ("Tháng " + pad2(state.month) + "/" + state.year);
+          statsEl.innerHTML = '<span>📊 <strong>' + esc(scopeLbl) + ':</strong></span>' +
+            '<span class="tag tag-green">' + validRows.length + ' đơn hợp lệ</span>' +
+            '<span class="tag tag-blue">' + uniqueStaff.size + ' nhân viên đã đăng ký</span>' +
+            '<span class="tag tag-pos">Phép P: ' + sumP + ' ngày</span>' +
+            '<span class="tag tag-amber">Bù B: ' + sumB + ' ngày</span>';
+        }
+        const badgeEl = document.getElementById("tabCountBadge");
+        if (badgeEl) badgeEl.textContent = String(scopeRows.filter(r => r.status !== "Từ chối").length);
         const daySeq = {}, dayColorMap = {};
         let colorCursor = 0;
         tb.innerHTML = rows.map((r, i) => {
@@ -2086,10 +2495,14 @@
         try {
           const p = String(dateKey || "").split("-"); if (p.length !== 3) return;
           const y = Number(p[0]), m = Number(p[1]), d = Number(p[2]), bKey = getMonthBucketKey(y, m), nextDk = getNextDateKey(dateKey), stamp = resolveAutoStamp(y, m, d);
-          const prevDuty = ((state.assignments[dateKey] || {})[POS_TRUC_16H] || []).map(x => x.staff), nextSet = new Set(dutyNames || []);
+          const prevItems = ((state.assignments[dateKey] || {})[POS_TRUC_16H] || []);
+          const prevTsMap = {};
+          prevItems.forEach(x => { if (x && x.staff && x.updatedAt) prevTsMap[x.staff] = x.updatedAt; });
+          const prevDuty = prevItems.map(x => x.staff), nextSet = new Set(dutyNames || []);
           if (!state.assignments[dateKey]) state.assignments[dateKey] = {};
           const cleanNote = String(customNote || "").trim() || "Trực 16H";
-          state.assignments[dateKey][POS_TRUC_16H] = Array.from(nextSet).map(n => ({ staff: n, note: cleanNote, updatedAt: new Date().toISOString() }));
+          const nowIso = new Date().toISOString();
+          state.assignments[dateKey][POS_TRUC_16H] = Array.from(nextSet).map(n => ({ staff: n, note: cleanNote, updatedAt: prevTsMap[n] || nowIso }));
           if (!state.attendance[bKey]) state.attendance[bKey] = {};
           if (nextDk) {
             if (!state.assignments[nextDk]) state.assignments[nextDk] = {};
@@ -2144,26 +2557,84 @@
       }
 
       function openPositionPopup(posName) {
-        const curMap = state.assignments[state.workDate] || {}, curNames = new Set((curMap[posName] || []).map(x => x.staff));
+        const curMap = state.assignments[state.workDate] || {};
+        const curItems = Array.isArray(curMap[posName]) ? curMap[posName].filter(x => x && x.staff) : [];
+        const selectedSet = new Set(curItems.map(x => x.staff));
+        const prevTsMap = {};
+        curItems.forEach(x => { if (x.staff && x.updatedAt) prevTsMap[x.staff] = x.updatedAt; });
+
+        // 1) Tìm NV gợi ý: ưu tiên ngày hôm trước (D - 1), nếu trống thì lùi về ngày gần nhất có dữ liệu
         const recent = new Set();
         let recentDateKey = "";
-        const sortedDates = Object.keys(state.assignments).sort().reverse();
-        for (let i = 0; i < sortedDates.length; i++) {
-          const dk = sortedDates[i];
-          if (dk >= state.workDate) continue;
-          const items = (state.assignments[dk] && state.assignments[dk][posName]) || [];
-          const valid = items.filter(it => it && it.staff);
-          if (valid.length) { recentDateKey = dk; valid.forEach(it => recent.add(it.staff)); break; }
+        const dp = String(state.workDate || "").split("-");
+        let prevDayKey = "";
+        if (dp.length === 3) {
+          const dtPrev = new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]) - 1);
+          prevDayKey = formatDateKey(dtPrev.getFullYear(), dtPrev.getMonth() + 1, dtPrev.getDate());
         }
-        const noteInit = (curMap[posName] && curMap[posName][0] && curMap[posName][0].note) || "";
-        const recentLabel = recent.size ? (formatDisplayDate(recentDateKey) + ": " + Array.from(recent).join(", ")) : "Chưa có";
+        if (prevDayKey && state.assignments[prevDayKey] && Array.isArray(state.assignments[prevDayKey][posName])) {
+          const prevValid = state.assignments[prevDayKey][posName].filter(it => it && it.staff);
+          if (prevValid.length) {
+            recentDateKey = prevDayKey;
+            prevValid.forEach(it => recent.add(it.staff));
+          }
+        }
+        if (!recent.size) {
+          const sortedDates = Object.keys(state.assignments).sort().reverse();
+          for (let i = 0; i < sortedDates.length; i++) {
+            const dk = sortedDates[i];
+            if (dk >= state.workDate) continue;
+            const items = (state.assignments[dk] && state.assignments[dk][posName]) || [];
+            const valid = items.filter(it => it && it.staff);
+            if (valid.length) { recentDateKey = dk; valid.forEach(it => recent.add(it.staff)); break; }
+          }
+        }
+
+        // 2) Bản đồ NV nghỉ phép/bù trong ngày (ẩn CẢ nghỉ cả ngày 1.0 lẫn nghỉ nửa ngày 0.5)
+        const leaveInfoMap = {};
+        state.registrations.forEach(r => {
+          if (!r || !r.staff || r.date !== state.workDate || r.status === "Từ chối") return;
+          const lbl = (r.type === "P" ? "Nghỉ P" : "Nghỉ B") + (r.session === "AM" ? " S0.5" : (r.session === "PM" ? " C0.5" : ""));
+          leaveInfoMap[r.staff] = lbl;
+        });
+
+        // 3) Bản đồ Ra Trực & các vị trí khác trong ngày của từng NV (kèm mốc updatedAt gần nhất)
+        const raTrucSet = new Set((curMap[POS_RA_TRUC] || []).filter(x => x && x.staff).map(x => x.staff));
+        const otherPosMap = {};
+        const latestOtherTsMap = {};
+        Object.keys(curMap).forEach(p => {
+          if (p === posName) return;
+          (Array.isArray(curMap[p]) ? curMap[p] : []).forEach(it => {
+            if (!it || !it.staff) return;
+            if (!otherPosMap[it.staff]) otherPosMap[it.staff] = [];
+            otherPosMap[it.staff].push(p);
+            const ts = it.updatedAt ? Date.parse(it.updatedAt) : 0;
+            const safeTs = isFinite(ts) ? ts : 0;
+            if (safeTs >= (latestOtherTsMap[it.staff] || 0)) latestOtherTsMap[it.staff] = safeTs;
+          });
+        });
+
+        const noteInit = (curItems[0] && curItems[0].note) || "";
+        const recentParts = Array.from(recent).map(n => {
+          const reasons = [];
+          if (leaveInfoMap[n]) reasons.push(leaveInfoMap[n]);
+          if (posName !== POS_RA_TRUC && raTrucSet.has(n)) reasons.push("Ra Trực");
+          else if (otherPosMap[n] && otherPosMap[n].length) reasons.push(otherPosMap[n].join(", "));
+          return reasons.length ? (n + " (" + reasons.join(" • ") + ")") : n;
+        });
+        const recentLabel = recentParts.length ? (formatDisplayDate(recentDateKey) + ": " + recentParts.join(", ")) : "Chưa có";
+
         const bodyHtml =
-          '<div class="helper-text" style="margin-bottom:8px;font-size:13px;">Gợi ý ngày gần nhất: <strong>' + esc(recentLabel) + '</strong></div>' +
-          '<div class="field" style="margin-bottom:8px;"><input id="popStaffSearch" type="text" placeholder="🔍 Tìm nhanh họ tên (không dấu) hoặc MSNV..." /></div>' +
-          '<div id="popStaffGrid" style="max-height:260px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;">' +
-          state.staffList.map(n => '<label class="staff-check-item" data-pop-staff="' + esc(n) + '"><input type="checkbox" class="pop-cb" value="' + esc(n) + '"' + (curNames.has(n) ? " checked" : "") + ' /><span>' + esc(n) + (recent.has(n) ? " ★" : "") + '</span></label>').join("") +
+          '<div class="helper-text" style="margin-bottom:8px;font-size:13px;">★ Gợi ý gần nhất: <strong>' + esc(recentLabel) + '</strong></div>' +
+          '<div id="popSelectedChips" class="pop-selected-bar"></div>' +
+          '<div class="pop-filter-row">' +
+            '<input id="popStaffSearch" type="text" placeholder="🔍 Tìm nhanh họ tên (không dấu) hoặc MSNV..." style="flex:1;min-width:190px;" />' +
+            '<label class="pop-two-pos-toggle"><input id="popTwoPosToggle" type="checkbox" /><span>2 vị trí</span></label>' +
           '</div>' +
+          '<div id="popModeHint" class="helper-text" style="margin:-2px 0 8px;"></div>' +
+          '<div id="popStaffGrid" style="max-height:260px;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;"></div>' +
           '<div class="field" style="margin-top:10px;"><label>Ghi chú</label><input id="popNote" type="text" value="' + esc(noteInit) + '" /></div>';
+
         openModal("Vị trí: " + posName + " (" + formatDisplayDate(state.workDate) + ")", bodyHtml, [
           { label: "Hủy", className: "btn btn-slate" },
           {
@@ -2171,14 +2642,15 @@
             className: "btn btn-primary",
             onClick: () => {
               if (!isManagerUser()) return true;
-              const picked = Array.from(document.querySelectorAll(".pop-cb:checked")).map(c => c.value);
+              const picked = Array.from(selectedSet);
               const note = (document.getElementById("popNote").value || "").trim();
               const prevAssignJson = JSON.stringify(state.assignments), prevAttJson = JSON.stringify(state.attendance);
               const targetWorkDate = state.workDate;
+              const nowIso = new Date().toISOString();
               if (posName === POS_TRUC_16H) syncDutyTwoWayFull(targetWorkDate, picked, note);
               else {
                 if (!state.assignments[targetWorkDate]) state.assignments[targetWorkDate] = {};
-                state.assignments[targetWorkDate][posName] = picked.map(n => ({ staff: n, note, updatedAt: new Date().toISOString() }));
+                state.assignments[targetWorkDate][posName] = picked.map(n => ({ staff: n, note, updatedAt: prevTsMap[n] || nowIso }));
               }
               renderAll();
               saveState({
@@ -2202,16 +2674,88 @@
             }
           }
         ]);
-        const sInp = document.getElementById("popStaffSearch");
-        if (sInp) {
-          sInp.addEventListener("input", e => {
-            const q = e.target.value || "";
-            document.querySelectorAll("#popStaffGrid .staff-check-item").forEach(el => {
-              const name = el.dataset.popStaff || "";
-              el.style.display = matchesStaffQuery(name, q) ? "" : "none";
-            });
+
+        const renderPopChips_ = () => {
+          const wrap = document.getElementById("popSelectedChips");
+          if (!wrap) return;
+          const arr = Array.from(selectedSet);
+          if (!arr.length) {
+            wrap.innerHTML = '<span class="helper-text" style="margin:0;">Chưa chọn nhân viên cho vị trí này.</span>';
+            return;
+          }
+          wrap.innerHTML = '<span style="font-size:12px;font-weight:700;color:var(--emerald-800);">Đã chọn (' + arr.length + '):</span>' +
+            arr.map(n => '<span class="pop-sel-chip">' + esc(n) + '<button type="button" data-unpick-staff="' + esc(n) + '" aria-label="Gỡ ' + esc(n) + '">×</button></span>').join("");
+          wrap.querySelectorAll("[data-unpick-staff]").forEach(btn => btn.addEventListener("click", () => {
+            selectedSet.delete(btn.dataset.unpickStaff);
+            renderPopChips_();
+            renderPopGrid_();
+          }));
+        };
+
+        const renderPopGrid_ = () => {
+          const grid = document.getElementById("popStaffGrid");
+          const hint = document.getElementById("popModeHint");
+          const q = (document.getElementById("popStaffSearch") && document.getElementById("popStaffSearch").value) || "";
+          const twoPosMode = !!(document.getElementById("popTwoPosToggle") && document.getElementById("popTwoPosToggle").checked);
+          if (!grid) return;
+
+          const baseIndexMap = {};
+          state.staffList.forEach((n, idx) => { baseIndexMap[n] = idx; });
+
+          let candidates = state.staffList.filter(n => {
+            if (!matchesStaffQuery(n, q)) return false;
+            if (leaveInfoMap[n]) return false;
+            if (posName !== POS_RA_TRUC && raTrucSet.has(n)) return false;
+            const others = otherPosMap[n] || [];
+            if (!twoPosMode) {
+              return others.length === 0;
+            } else {
+              return others.length === 1;
+            }
           });
-        }
+
+          if (!twoPosMode) {
+            candidates.sort((a, b) => {
+              const ra = recent.has(a) ? 0 : 1, rb = recent.has(b) ? 0 : 1;
+              if (ra !== rb) return ra - rb;
+              return (baseIndexMap[a] || 0) - (baseIndexMap[b] || 0);
+            });
+            if (hint) hint.textContent = "Đang hiện NV chưa phân công (" + candidates.length + " người) • NV gợi ý ★ luôn ghim trên đầu • Tự ẩn người đã PC, Trực 16H, Ra Trực & nghỉ phép/bù (kể cả 0.5 ngày).";
+          } else {
+            candidates.sort((a, b) => {
+              const ra = recent.has(a) ? 0 : 1, rb = recent.has(b) ? 0 : 1;
+              if (ra !== rb) return ra - rb;
+              const ta = latestOtherTsMap[a] || 0, tb = latestOtherTsMap[b] || 0;
+              if (ta !== tb) return tb - ta;
+              return (baseIndexMap[a] || 0) - (baseIndexMap[b] || 0);
+            });
+            if (hint) hint.textContent = "Chế độ 2 vị trí: chỉ hiện NV đang có đúng 1 vị trí (" + candidates.length + " người), ghim gợi ý ★ lên đầu và xếp lượt vừa chọn gần nhất lên trên.";
+          }
+
+          if (!candidates.length) {
+            grid.innerHTML = '<div class="helper-text" style="grid-column:1/-1;padding:10px;text-align:center;">' + (twoPosMode ? "Không có nhân viên nào đang giữ đúng 1 vị trí phù hợp." : "Không còn nhân viên chưa phân công phù hợp (thử bật ô 2 vị trí nếu cần kiêm nhiệm).") + '</div>';
+            return;
+          }
+          grid.innerHTML = candidates.map(n => {
+            const isRecent = recent.has(n);
+            const curOther = (otherPosMap[n] || []).join(", ");
+            const subTag = twoPosMode && curOther ? (' <span class="tag tag-amber" style="font-size:10px;margin-left:2px;">' + esc(curOther) + '</span>') : "";
+            return '<label class="staff-check-item" data-pop-staff="' + esc(n) + '"' + (isRecent ? ' style="background:#f0fdf4;border-color:#86efac;"' : '') + '><input type="checkbox" class="pop-cb" value="' + esc(n) + '"' + (selectedSet.has(n) ? " checked" : "") + ' /><span>' + (isRecent ? "★ " : "") + esc(n) + subTag + '</span></label>';
+          }).join("");
+
+          grid.querySelectorAll(".pop-cb").forEach(cb => cb.addEventListener("change", () => {
+            if (cb.checked) selectedSet.add(cb.value);
+            else selectedSet.delete(cb.value);
+            renderPopChips_();
+          }));
+        };
+
+        renderPopChips_();
+        renderPopGrid_();
+        const sInp = document.getElementById("popStaffSearch");
+        if (sInp) sInp.addEventListener("input", renderPopGrid_);
+        const tCb = document.getElementById("popTwoPosToggle");
+        if (tCb) tCb.addEventListener("change", renderPopGrid_);
       }
       function renderPositionsBoard() { const board = document.getElementById("positionsBoard"), dayMap = state.assignments[state.workDate] || {}; board.innerHTML = state.positions.map(pos => { const items = dayMap[pos] || [], note = items[0] ? items[0].note : ""; return '<div class="pos-card" data-open-pos="' + esc(pos) + '"><div class="pos-card-head"><span>' + esc(pos) + '</span><span class="tag tag-pos">' + items.length + ' NV</span></div><div>' + (items.length ? items.map(it => '<span class="pos-assign-pill">' + esc(it.staff) + '</span>').join("") : '<span class="helper-text">Nhấn để chọn NV</span>') + '</div>' + (note ? '<div class="pos-note-sub">Ghi chú: ' + esc(note) + '</div>' : '') + '</div>'; }).join(""); if (isManagerUser()) board.querySelectorAll("[data-open-pos]").forEach(c => c.addEventListener("click", () => openPositionPopup(c.dataset.openPos))); const rmSel = document.getElementById("removePositionSelect"); if (rmSel) rmSel.innerHTML = state.positions.map(p => '<option value="' + esc(p) + '">' + esc(p) + '</option>').join(""); const l = state.registrations.filter(r => r.date === state.workDate && r.status !== "Từ chối"); document.getElementById("assignLeaveBadge").textContent = l.length + " người"; document.getElementById("assignLeaveList").innerHTML = l.map(r => '<div class="leave-card-item">' + esc(r.staff) + ' (' + esc(r.type) + ')</div>').join(""); const q = (document.getElementById("assignMatrixSearch") && document.getElementById("assignMatrixSearch").value) || ""; document.getElementById("assignMatrixBody").innerHTML = state.staffList.filter(n => matchesStaffQuery(n, q)).map((n, i) => { const ps = state.positions.filter(p => (dayMap[p] || []).some(x => x.staff === n)); return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[n] || "") + '</td><td>' + esc(n) + '</td><td>' + (l.some(r => r.staff === n) ? "Nghỉ" : "Làm") + '</td><td class="text-center">' + ps.length + '</td><td>' + esc(ps.join(", ")) + '</td></tr>'; }).join(""); }
 
@@ -2484,8 +3028,16 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
           const quotaCell = canMgr
             ? '<td class="text-center"><div style="display:inline-flex;align-items:center;gap:4px;"><input type="number" min="0" max="60" step="0.5" class="inline-num" style="width:56px;padding:3px 5px;" data-sum-quota-inp="' + esc(name) + '" value="' + maxP + '" /><button type="button" class="btn btn-primary btn-xs" data-sum-save-quota="' + esc(name) + '">Lưu</button></div></td>'
             : '';
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td><strong>' + esc(name) + '</strong>' + (isHead ? ' <span class="tag tag-amber">ĐDT</span>' : '') + '</td><td>' + esc(getStaffTitle_(name)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type === "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center"><b>' + round1(mRegs.reduce((s, r) => s + getRegWeight(r), 0)) + '</b></td><td class="text-center"><b>' + yStats.p + '/' + maxP + '</b></td>' + quotaCell + '<td>' + (mRegs.map(r => formatDisplayDate(r.date)).join(", ") || "—") + '</td>' + (canMgr ? '<td class="text-right">' + (hasPwd ? '<button type="button" class="btn btn-amber btn-xs" data-rst-n="' + esc(name) + '">Đặt lại MK</button> ' : '') + '<button type="button" class="btn btn-rose btn-xs" data-del-n="' + esc(name) + '">Xóa</button></td>' : '') + '</tr>';
+          const codeCell = isAdminUser()
+            ? '<td><div style="display:inline-flex;align-items:center;gap:4px;"><input type="text" maxlength="24" class="inline-num" style="width:76px;padding:3px 5px;text-align:left;" data-sum-code-inp="' + esc(name) + '" value="' + esc(state.staffCodes[name] || "") + '" placeholder="MSNV" /><button type="button" class="btn btn-slate btn-xs" data-sum-save-code="' + esc(name) + '">Lưu</button></div></td>'
+            : '<td>' + esc(state.staffCodes[name] || "—") + '</td>';
+          return '<tr><td>' + (i + 1) + '</td>' + codeCell + '<td><strong>' + esc(name) + '</strong>' + (isHead ? ' <span class="tag tag-amber">ĐDT</span>' : '') + '</td><td>' + esc(getStaffTitle_(name)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type === "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center"><b>' + round1(mRegs.reduce((s, r) => s + getRegWeight(r), 0)) + '</b></td><td class="text-center"><b>' + yStats.p + '/' + maxP + '</b></td>' + quotaCell + '<td>' + (mRegs.map(r => formatDisplayDate(r.date)).join(", ") || "—") + '</td>' + (canMgr ? '<td class="text-right">' + (hasPwd ? '<button type="button" class="btn btn-amber btn-xs" data-rst-n="' + esc(name) + '">Đặt lại MK</button> ' : '') + '<button type="button" class="btn btn-rose btn-xs" data-del-n="' + esc(name) + '">Xóa</button></td>' : '') + '</tr>';
         }).join("");
+        tb.querySelectorAll("[data-sum-save-code]").forEach(b => b.addEventListener("click", () => {
+          const n = b.dataset.sumSaveCode;
+          const inp = Array.from(tb.querySelectorAll("[data-sum-code-inp]")).find(el => el.dataset.sumCodeInp === n);
+          handleAdminSaveStaffCode_(n, inp ? inp.value : "", b);
+        }));
         tb.querySelectorAll("[data-sum-save-quota]").forEach(b => b.addEventListener("click", () => {
           const n = b.dataset.sumSaveQuota;
           const inp = Array.from(tb.querySelectorAll("[data-sum-quota-inp]")).find(el => el.dataset.sumQuotaInp === n);
@@ -2511,8 +3063,13 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         tb.innerHTML = state.staffList.filter(n => matchesStaffQuery(n, q)).map((name, i) => {
           const isHead = state.headNurses.indexOf(name) !== -1, hasPwd = !!state.staffPasswords[name], quotaP = getStaffMaxAnnualLeaveP(name, state.year), yP = getYearStatsForStaff(name, state.year).p;
           const bioCnt = (state.bioStatus && state.bioStatus[name] && state.bioStatus[name].count) || 0;
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td><strong>' + esc(name) + '</strong></td><td><span class="tag ' + (isHead ? "tag-amber" : "tag-slate") + '">' + (isHead ? "Điều dưỡng trưởng" : "Nhân viên") + '</span></td><td class="text-center"><div style="display:inline-flex;align-items:center;gap:4px;"><span class="helper-text" style="margin:0;">' + yP + '/</span><input type="number" min="0" max="60" step="0.5" class="inline-num" style="width:56px;padding:3px 5px;" data-quota-inp="' + esc(name) + '" value="' + quotaP + '" /><button type="button" class="btn btn-primary btn-xs" data-save-quota="' + esc(name) + '">Lưu</button></div></td><td><span class="tag ' + (hasPwd ? "tag-green" : "tag-slate") + '">' + (hasPwd ? "Đã tạo MK" : "Chưa tạo") + '</span>' + (bioCnt ? ' <span class="tag tag-blue">👆 ' + bioCnt + ' TB</span>' : '') + '</td><td class="text-right"><button type="button" class="btn ' + (isHead ? "btn-slate" : "btn-amber") + ' btn-xs" data-adm-head="' + esc(name) + '">' + (isHead ? "Thu hồi ĐDT" : "Cấp ĐDT") + '</button>' + (hasPwd ? ' <button type="button" class="btn btn-rose btn-xs" data-adm-rst="' + esc(name) + '">Đặt lại MK</button>' : '') + (bioCnt ? ' <button type="button" class="btn btn-slate btn-xs" data-adm-bio-rev="' + esc(name) + '">Hủy vân tay</button>' : '') + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td><div style="display:inline-flex;align-items:center;gap:4px;"><input type="text" maxlength="24" class="inline-num" style="width:78px;padding:3px 5px;text-align:left;" data-adm-code-inp="' + esc(name) + '" value="' + esc(state.staffCodes[name] || "") + '" placeholder="MSNV" /><button type="button" class="btn btn-slate btn-xs" data-adm-save-code="' + esc(name) + '">Lưu</button></div></td><td><strong>' + esc(name) + '</strong></td><td><span class="tag ' + (isHead ? "tag-amber" : "tag-slate") + '">' + (isHead ? "Điều dưỡng trưởng" : "Nhân viên") + '</span></td><td class="text-center"><div style="display:inline-flex;align-items:center;gap:4px;"><span class="helper-text" style="margin:0;">' + yP + '/</span><input type="number" min="0" max="60" step="0.5" class="inline-num" style="width:56px;padding:3px 5px;" data-quota-inp="' + esc(name) + '" value="' + quotaP + '" /><button type="button" class="btn btn-primary btn-xs" data-save-quota="' + esc(name) + '">Lưu</button></div></td><td><span class="tag ' + (hasPwd ? "tag-green" : "tag-slate") + '">' + (hasPwd ? "Đã tạo MK" : "Chưa tạo") + '</span>' + (bioCnt ? ' <span class="tag tag-blue">👆 ' + bioCnt + ' TB</span>' : '') + '</td><td class="text-right"><button type="button" class="btn ' + (isHead ? "btn-slate" : "btn-amber") + ' btn-xs" data-adm-head="' + esc(name) + '">' + (isHead ? "Thu hồi ĐDT" : "Cấp ĐDT") + '</button>' + (hasPwd ? ' <button type="button" class="btn btn-rose btn-xs" data-adm-rst="' + esc(name) + '">Đặt lại MK</button>' : '') + (bioCnt ? ' <button type="button" class="btn btn-slate btn-xs" data-adm-bio-rev="' + esc(name) + '">Hủy vân tay</button>' : '') + '</td></tr>';
         }).join("");
+        tb.querySelectorAll("[data-adm-save-code]").forEach(b => b.addEventListener("click", () => {
+          const n = b.dataset.admSaveCode;
+          const inp = Array.from(tb.querySelectorAll("[data-adm-code-inp]")).find(el => el.dataset.admCodeInp === n);
+          handleAdminSaveStaffCode_(n, inp ? inp.value : "", b);
+        }));
         tb.querySelectorAll("[data-save-quota]").forEach(b => b.addEventListener("click", () => {
           const n = b.dataset.saveQuota;
           const inp = Array.from(tb.querySelectorAll("[data-quota-inp]")).find(el => el.dataset.quotaInp === n);
@@ -2596,7 +3153,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         ctx.fillStyle = "#99f6e4"; ctx.font = "bold 15px Arial";
         ctx.fillText("BỆNH VIỆN CHỢ RẪY  •  KHOA NGOẠI TIẾT NIỆU", pad + 26, pad + 34);
         ctx.fillStyle = "#ffffff"; ctx.font = "bold 28px Arial";
-        ctx.fillText("SƠ ĐỒ PHÂN CÔNG VỊ TRÍ LÀM VIỆC — NGÀY " + formatDisplayDate(state.workDate), pad + 26, pad + 76);
+        ctx.fillText("DANH SÁCH PHÂN CÔNG VỊ TRÍ LÀM VIỆC — NGÀY " + formatDisplayDate(state.workDate), pad + 26, pad + 76);
         ctx.fillStyle = "#fde68a"; ctx.font = "bold 15px Arial";
         ctx.fillText("Vị trí hoạt động: " + activePosCount + "/" + state.positions.length + "   •   Điều dưỡng phân công: " + assignedSet.size + " NV   •   Nghỉ phép/bù: " + leaves.length + " NV   •   Xuất lúc: " + nowVnDisplay_(), pad + 26, pad + 108);
 
@@ -2654,54 +3211,172 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         leaveLines.forEach(line => { ctx.fillText(line, pad + 14, ly); ly += 20; });
 
         ctx.fillStyle = "#475569"; ctx.font = "13px Arial";
-        ctx.fillText("Khoa Ngoại Tiết Niệu — BV Chợ Rẫy • Dán trực tiếp vào Zalo (Ctrl+V) hoặc tải ảnh .png.", pad, H - 16);
+        ctx.fillText("Khoa Ngoại Tiết Niệu — Bệnh viện Chợ Rẫy  •  Xuất lúc: " + nowVnDisplay_(), pad, H - 16);
         return canvas;
       }
 
       function buildPosterCanvas_(mode, staffFilter) {
         if (mode === "assign") return buildAssignPoster4Col_();
-        const W = 1280, pad = 28, headerH = 120, gap = 14, colW = (W - pad * 2 - gap) / 2, cards = [];
+        const W = 1360, pad = 28, headerH = 128, gap = 14, cols = 2, colW = (W - pad * 2 - gap) / cols;
         const pickedStaff = staffFilter || state.listPosterStaff || "";
+        const mCanvas = document.createElement("canvas");
+        const mCtx = mCanvas.getContext("2d");
+        const rawCards = [];
+        let validList = [];
+        let heading = "";
+
         if (mode === "register") {
-          const prefix = getMonthBucketKey(state.year, state.month) + "-", byDay = {};
-          state.registrations.filter(r => r && r.date && r.date.startsWith(prefix) && r.status !== "Từ chối").forEach(r => { (byDay[r.date] = byDay[r.date] || []).push(r); });
-          Object.keys(byDay).sort().forEach(dk => { const arr = byDay[dk]; cards.push({ badge: arr.length + " lượt", title: "Ngày " + formatDisplayDate(dk), body: arr.map((r, i) => "#" + (i + 1) + " " + r.staff + " (" + r.type + ")").join(", "), note: "Ghi chú: " + (arr.map(r => r.reason).filter(Boolean).join(" | ") || "—"), empty: false }); });
-        } else {
-          const list = (state.listScope === "year" ? state.registrations.filter(r => r.date && r.date.startsWith(state.year + "-")) : state.registrations.filter(r => r.date && r.date.startsWith(getMonthBucketKey(state.year, state.month) + "-")))
-            .filter(r => r.status !== "Từ chối" && (!pickedStaff || r.staff === pickedStaff));
+          const prefix = getMonthBucketKey(state.year, state.month) + "-";
+          validList = state.registrations.filter(r => r && r.date && r.date.startsWith(prefix) && r.status !== "Từ chối");
+          heading = "LỊCH ĐĂNG KÝ NGHỈ PHÉP THÁNG " + pad2(state.month) + "/" + state.year;
           const byDay = {};
-          list.forEach(r => { (byDay[r.date] = byDay[r.date] || []).push(r); });
-          const allDays = Object.keys(byDay).sort();
-          allDays.slice(0, 60).forEach(dk => { const arr = byDay[dk]; cards.push({ badge: arr.length + " đơn", title: formatDisplayDate(dk), body: arr.map((r, i) => "#" + (i + 1) + " " + r.staff + " [" + r.type + " • " + r.status + "]").join("; "), note: "Ghi chú: " + (arr.map(r => r.reason).filter(Boolean).join(" / ") || "—"), empty: false }); });
-          if (allDays.length > 60) cards.push({ badge: "+" + (allDays.length - 60) + " ngày", title: "Còn thêm dữ liệu", body: "Poster hiển thị tối đa 60 ngày đầu. Vui lòng lọc theo tháng/nhân viên hoặc xuất Excel.", note: "Tổng cộng: " + allDays.length + " ngày có đơn.", empty: true });
-        }
-        const rowsCount = Math.max(1, Math.ceil(cards.length / 2)), cardH = 104, H = pad + headerH + 18 + rowsCount * (cardH + gap) + 46;
-        const canvas = document.createElement("canvas"); canvas.width = W * 2; canvas.height = H * 2;
-        const ctx = canvas.getContext("2d"); ctx.scale(2, 2);
-        ctx.fillStyle = "#eef4f7"; ctx.fillRect(0, 0, W, H);
-        drawRoundRectPoster_(ctx, pad, pad, W - pad * 2, headerH, 16); ctx.fillStyle = "#0f4c45"; ctx.fill();
-        ctx.fillStyle = "#99f6e4"; ctx.font = "bold 14px Arial"; ctx.fillText("BỆNH VIỆN CHỢ RẪY • KHOA NGOẠI TIẾT NIỆU", pad + 24, pad + 34);
-        ctx.fillStyle = "#ffffff"; ctx.font = "bold 25px Arial";
-        const heading = (mode === "list" && pickedStaff) ? ("POSTER NGHỈ PHÉP: " + pickedStaff.toUpperCase()) : ("SƠ ĐỒ POSTER ZALO (" + mode.toUpperCase() + ")");
-        ctx.fillText(heading, pad + 24, pad + 72);
-        ctx.fillStyle = "#fde68a"; ctx.font = "14px Arial"; ctx.fillText("Tổng nhóm: " + cards.length + " • #STT theo thời gian trong ngày", pad + 24, pad + 102);
-        let y = pad + headerH + 18;
-        for (let r = 0; r < rowsCount; r++) {
-          [cards[r * 2], cards[r * 2 + 1]].forEach((c, idx) => {
-            if (!c) return;
-            const x = pad + idx * (colW + gap);
-            drawRoundRectPoster_(ctx, x, y, colW, cardH, 12); ctx.fillStyle = c.empty ? "#f8fafc" : "#ffffff"; ctx.fill(); ctx.strokeStyle = c.empty ? "#cbd5e1" : "#99f6e4"; ctx.lineWidth = 1.5; ctx.stroke();
-            ctx.fillStyle = "#0f4c45"; ctx.font = "bold 16px Arial"; ctx.fillText(c.title, x + 14, y + 26);
-            ctx.fillStyle = "#0f766e"; ctx.font = "bold 13px Arial"; ctx.fillText(c.badge, x + colW - 14 - ctx.measureText(c.badge).width, y + 26);
-            ctx.fillStyle = "#1e293b"; ctx.font = "14px Arial"; ctx.fillText(truncateWithEllipsis_(c.body, 92), x + 14, y + 54, colW - 28);
-            ctx.fillStyle = "#b45309"; ctx.font = "italic 13px Arial"; ctx.fillText(truncateWithEllipsis_(c.note, 96), x + 14, y + 82, colW - 28);
+          validList.forEach(r => { (byDay[r.date] = byDay[r.date] || []).push(r); });
+          Object.keys(byDay).sort().forEach(dk => {
+            const arr = byDay[dk].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+            rawCards.push({
+              badge: arr.length + " lượt",
+              title: "Ngày " + formatDisplayDate(dk),
+              bodyLines: arr.map((r, i) => "#" + (i + 1) + " " + r.staff + " (" + (r.type === "P" ? "Phép P" : "Bù B") + (r.session === "AM" ? " • Sáng 0.5" : (r.session === "PM" ? " • Chiều 0.5" : "")) + ")"),
+              note: arr.map(r => r.reason).filter(Boolean).join(" | "),
+              empty: false
+            });
           });
-          y += cardH + gap;
+        } else {
+          const isYear = state.listScope === "year";
+          const prefix = isYear ? (state.year + "-") : (getMonthBucketKey(state.year, state.month) + "-");
+          validList = state.registrations.filter(r => r && r.date && r.date.startsWith(prefix) && r.status !== "Từ chối" && (!pickedStaff || r.staff === pickedStaff));
+          heading = "DANH SÁCH ĐĂNG KÝ NGHỈ PHÉP " + (isYear ? ("NĂM " + state.year) : ("THÁNG " + pad2(state.month) + "/" + state.year)) + (pickedStaff ? (" — " + pickedStaff.toUpperCase()) : "");
+          const byDay = {};
+          validList.forEach(r => { (byDay[r.date] = byDay[r.date] || []).push(r); });
+          const allDays = Object.keys(byDay).sort();
+          allDays.slice(0, 60).forEach(dk => {
+            const arr = byDay[dk].sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
+            rawCards.push({
+              badge: arr.length + " đơn",
+              title: "Ngày " + formatDisplayDate(dk),
+              bodyLines: arr.map((r, i) => "#" + (i + 1) + " " + r.staff + " [" + (r.type === "P" ? "Phép P" : "Bù B") + (r.session === "AM" ? "-S0.5" : (r.session === "PM" ? "-C0.5" : "")) + " • " + r.status + "]"),
+              note: arr.map(r => r.reason).filter(Boolean).join(" / "),
+              empty: false
+            });
+          });
+          if (allDays.length > 60) {
+            rawCards.push({
+              badge: "+" + (allDays.length - 60) + " ngày",
+              title: "Còn thêm dữ liệu",
+              bodyLines: ["Ảnh hiển thị tối đa 60 ngày đầu. Vui lòng lọc theo tháng/nhân viên hoặc xuất Excel để xem toàn bộ " + allDays.length + " ngày."],
+              note: "",
+              empty: true
+            });
+          }
         }
-        ctx.fillStyle = "#475569"; ctx.font = "13px Arial"; ctx.fillText("Dán trực tiếp vào Zalo (Ctrl+V) hoặc tải ảnh .png.", pad, H - pad - 10);
+
+        if (!rawCards.length) {
+          rawCards.push({ badge: "0 đơn", title: "Chưa có dữ liệu đăng ký", bodyLines: ["Chưa có nhân viên đăng ký nghỉ phép/bù trong khoảng thời gian đang chọn."], note: "", empty: true });
+        }
+
+        const uniquePeople = new Set(validList.map(r => r.staff).filter(Boolean)).size;
+        const totP = round1(validList.filter(r => r.type === "P").reduce((s, r) => s + getRegWeight(r), 0));
+        const totB = round1(validList.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0));
+
+        const cards = rawCards.map(c => {
+          mCtx.font = "600 14px Arial";
+          const wrappedBody = [];
+          c.bodyLines.forEach(line => { wrapCanvasLines_(mCtx, line, colW - 28).forEach(wl => wrappedBody.push(wl)); });
+          mCtx.font = "italic 12.5px Arial";
+          const wrappedNote = c.note ? wrapCanvasLines_(mCtx, "Ghi chú: " + c.note, colW - 28) : [];
+          const h = 44 + wrappedBody.length * 20 + (wrappedNote.length ? (8 + wrappedNote.length * 17) : 0) + 12;
+          return Object.assign({}, c, { wrappedBody, wrappedNote, h: Math.max(88, h) });
+        });
+
+        const rows = [];
+        for (let i = 0; i < cards.length; i += cols) {
+          const slice = cards.slice(i, i + cols);
+          const rowH = Math.max(...slice.map(c => c.h));
+          rows.push({ slice, rowH });
+        }
+
+        const gridH = rows.reduce((s, r) => s + r.rowH + gap, 0);
+        const H = pad + headerH + 18 + gridH + 38;
+        const canvas = document.createElement("canvas");
+        canvas.width = W * 2; canvas.height = H * 2;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(2, 2);
+
+        ctx.fillStyle = "#eef4f7"; ctx.fillRect(0, 0, W, H);
+        drawRoundRectPoster_(ctx, pad, pad, W - pad * 2, headerH, 16);
+        ctx.fillStyle = "#0f4c45"; ctx.fill();
+
+        ctx.fillStyle = "#99f6e4"; ctx.font = "bold 14.5px Arial";
+        ctx.fillText("BỆNH VIỆN CHỢ RẪY  •  KHOA NGOẠI TIẾT NIỆU", pad + 24, pad + 34);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 25px Arial";
+        ctx.fillText(heading, pad + 24, pad + 72, W - pad * 2 - 48);
+        ctx.fillStyle = "#fde68a"; ctx.font = "bold 14px Arial";
+        ctx.fillText("Tổng hợp: " + validList.length + " đơn hợp lệ  •  " + uniquePeople + " nhân viên  •  Phép P: " + totP + " ngày  •  Bù B: " + totB + " ngày  •  Xuất lúc: " + nowVnDisplay_(), pad + 24, pad + 106);
+
+        let y = pad + headerH + 18;
+        rows.forEach(row => {
+          row.slice.forEach((c, idx) => {
+            const x = pad + idx * (colW + gap), h = row.rowH;
+            drawRoundRectPoster_(ctx, x, y, colW, h, 12);
+            ctx.fillStyle = c.empty ? "#f8fafc" : "#ffffff"; ctx.fill();
+            ctx.strokeStyle = c.empty ? "#cbd5e1" : "#99f6e4"; ctx.lineWidth = 1.5; ctx.stroke();
+
+            drawRoundRectPoster_(ctx, x + 6, y + 6, colW - 12, 30, 8);
+            ctx.fillStyle = c.empty ? "#f1f5f9" : "#e6f4f1"; ctx.fill();
+
+            ctx.fillStyle = c.empty ? "#64748b" : "#0f4c45"; ctx.font = "bold 15px Arial";
+            ctx.fillText(c.title, x + 14, y + 26);
+
+            ctx.font = "bold 12px Arial";
+            const bw = ctx.measureText(c.badge).width + 14;
+            drawRoundRectPoster_(ctx, x + colW - 12 - bw, y + 10, bw, 22, 6);
+            ctx.fillStyle = c.empty ? "#94a3b8" : "#0f766e"; ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillText(c.badge, x + colW - 12 - bw + 7, y + 25);
+
+            let ty = y + 54;
+            ctx.fillStyle = c.empty ? "#64748b" : "#1e293b";
+            ctx.font = c.empty ? "italic 13.5px Arial" : "600 14px Arial";
+            c.wrappedBody.forEach(line => { ctx.fillText(line, x + 14, ty); ty += 20; });
+
+            if (c.wrappedNote.length) {
+              ty += 4;
+              ctx.fillStyle = "#b45309"; ctx.font = "italic 12.5px Arial";
+              c.wrappedNote.forEach(line => { ctx.fillText(line, x + 14, ty); ty += 17; });
+            }
+          });
+          y += row.rowH + gap;
+        });
+
+        ctx.fillStyle = "#475569"; ctx.font = "13px Arial";
+        ctx.fillText("Khoa Ngoại Tiết Niệu — Bệnh viện Chợ Rẫy  •  Xuất lúc: " + nowVnDisplay_(), pad, H - 14);
         return canvas;
       }
-      function openPosterModalForMode_(mode, staffFilter) { const canvas = buildPosterCanvas_(mode, staffFilter), dataUrl = canvas.toDataURL("image/png"), tag = (mode === "list" && (staffFilter || state.listPosterStaff)) ? ("_" + normalizeVN(staffFilter || state.listPosterStaff).replace(/\s+/g, "_")) : ""; openModal("🖼 Ảnh Poster gửi Zalo", '<div class="poster-preview-wrap"><img src="' + dataUrl + '" alt="Poster" /></div>', [ { label: "Đóng", className: "btn btn-slate" }, { label: "📋 Copy Ảnh (Zalo PC)", className: "btn btn-amber", onClick: async () => { try { const blob = await new Promise(res => canvas.toBlob(res, "image/png")); await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); showToast("Đã Copy ảnh!"); } catch (e) { showToast("Hãy bấm Tải .png.", true); } return true; } }, { label: "⬇ Tải Ảnh (.png)", className: "btn btn-primary", onClick: () => { const a = document.createElement("a"); a.href = dataUrl; a.download = "Poster_" + mode + tag + ".png"; a.click(); return true; } } ]); }
+
+      function openPosterModalForMode_(mode, staffFilter) {
+        const canvas = buildPosterCanvas_(mode, staffFilter);
+        const dataUrl = canvas.toDataURL("image/png");
+        const picked = staffFilter || state.listPosterStaff || "";
+        let modalTitle = "🖼 Xuất Ảnh";
+        let fileName = "XuatAnh.png";
+        if (mode === "register") {
+          modalTitle = "🖼 Xuất Ảnh — Lịch Đăng Ký Nghỉ Phép Tháng " + pad2(state.month) + "/" + state.year;
+          fileName = "LichDangKyPhep_T" + pad2(state.month) + "_" + state.year + ".png";
+        } else if (mode === "list") {
+          const scopeLbl = state.listScope === "year" ? ("Năm " + state.year) : ("Tháng " + pad2(state.month) + "/" + state.year);
+          modalTitle = "🖼 Xuất Ảnh — Danh Sách Đăng Ký Nghỉ Phép " + scopeLbl + (picked ? (" (" + picked + ")") : "");
+          const tag = picked ? ("_" + normalizeVN(picked).replace(/\s+/g, "_")) : "";
+          fileName = "DanhSachDangKyPhep_" + (state.listScope === "year" ? ("Nam_" + state.year) : ("T" + pad2(state.month) + "_" + state.year)) + tag + ".png";
+        } else {
+          modalTitle = "🖼 Xuất Ảnh — Danh Sách Phân Công Vị Trí (" + formatDisplayDate(state.workDate) + ")";
+          fileName = "PhanCongViTri_" + formatDisplayDate(state.workDate).replace(/\//g, "-") + ".png";
+        }
+        openModal(modalTitle, '<div class="poster-preview-wrap"><img src="' + dataUrl + '" alt="Xem trước ảnh xuất" /></div>', [
+          { label: "Đóng", className: "btn btn-slate" },
+          { label: "📋 Copy Ảnh", className: "btn btn-amber", onClick: async () => { try { const blob = await new Promise(res => canvas.toBlob(res, "image/png")); await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); showToast("Đã Copy ảnh vào bộ nhớ tạm!"); } catch (e) { showToast("Hãy bấm Tải Ảnh (.png).", true); } return true; } },
+          { label: "⬇ Tải Ảnh (.png)", className: "btn btn-primary", onClick: () => { const a = document.createElement("a"); a.href = dataUrl; a.download = fileName; a.click(); return true; } }
+        ]);
+      }
 
       function pushAiResultToDepartmentNotif_() {
         if (!isManagerUser()) { showToast("Chỉ ĐDT/Admin mới đưa sang Thông báo khoa.", true); return; }
@@ -2816,7 +3491,9 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
       function renderAll() {
         renderAppLogos(); renderRoleUI(); renderCalendar(); renderRegTable(); renderPositionsBoard(); renderAttendanceTable(); renderSummaryTableFull(); renderAdminStaffTableFull(); renderMarqueeDisplay_(); updateCommsBadges();
         const hdrSub = document.getElementById("headerStaffCount");
-        if (hdrSub) hdrSub.textContent = "Khoa Ngoại Tiết Niệu — BV Chợ Rẫy • " + state.staffList.length + " nhân viên";
+        if (hdrSub) hdrSub.textContent = "Khoa Ngoại Tiết Niệu";
+        renderUserProfileHeader_();
+        syncHeaderHeightVar_();
         const mPrefix = getMonthBucketKey(state.year, state.month) + "-";
         const yPrefix = state.year + "-";
         const yearTotalP = round1(state.registrations.filter(r => r && r.date && r.date.startsWith(yPrefix) && r.type === "P" && r.status !== "Từ chối").reduce((s, r) => s + getRegWeight(r), 0));
@@ -2843,7 +3520,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         document.getElementById("yearSelect").innerHTML = years.map(y => '<option value="' + y + '"' + (state.year === y ? " selected" : "") + '>Năm ' + y + '</option>').join("");
         document.getElementById("loginStaffSelect").innerHTML = state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
         const pSel = document.getElementById("listPosterStaffSelect");
-        if (pSel) { pSel.innerHTML = '<option value="">Poster: Tất cả NV</option>' + state.staffList.map(n => '<option value="' + esc(n) + '"' + (state.listPosterStaff === n ? " selected" : "") + '>' + esc(n) + '</option>').join(""); }
+        if (pSel) { pSel.innerHTML = '<option value="">Xuất ảnh: Tất cả NV</option>' + state.staffList.map(n => '<option value="' + esc(n) + '"' + (state.listPosterStaff === n ? " selected" : "") + '>' + esc(n) + '</option>').join(""); }
         renderRoleUI();
         document.getElementById("assignWorkDateInput").value = state.workDate;
         document.getElementById("gasUrlInput").value = state.gasUrl;
@@ -2896,7 +3573,9 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         oneSignalLogoutUser_();
         const tok = state.sessionToken || "";
         state.sessionToken = ""; state.currentUser = null; state.selectedDates = [];
-        state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0; state.bioStatus = {};
+        state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0; state.bioStatus = {}; state.myAvatar = ""; state.myAvatarShape = "circle";
+        clearTimeout(welcomeTimer_);
+        const wBan = document.getElementById("welcomeBanner"); if (wBan) wBan.classList.add("hidden");
         const staffPwdInp = document.getElementById("loginStaffPassword"); if (staffPwdInp) staffPwdInp.value = "";
         const admPwdInp = document.getElementById("loginAdminPassword"); if (admPwdInp) admPwdInp.value = "";
         if (tok) gasPost_({ authAction: "logout", sessionToken: tok });
@@ -2913,7 +3592,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         restoreLastLoginName_();
         updateLoginStaffPasswordUI();
         loadPublicBoot_();
-        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Phân Công - Chấm Công - Đăng Ký Phép (GitHub) • Sẵn sàng";
+        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6)";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
         document.getElementById("loginTabStaff").addEventListener("click", () => { document.getElementById("loginTabStaff").classList.add("active"); document.getElementById("loginTabAdmin").classList.remove("active"); document.getElementById("staffLoginPane").classList.remove("hidden"); document.getElementById("adminLoginPane").classList.add("hidden"); updateBioLoginButtons_(); });
@@ -2938,6 +3617,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
               document.getElementById("loginScreen").classList.add("hidden");
               document.getElementById("appShell").classList.remove("hidden");
               switchTab("register"); renderAll(); loadFromSheet(false); startCommsPolling();
+              showLoginGreeting_(name);
               if (d.requireSetPassword) openChangePasswordModal_(true);
             } else showToast((d && d.error) || "Sai MK", true);
           });
@@ -2958,6 +3638,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
               document.getElementById("appShell").classList.remove("hidden");
               syncMarqueeAdminForm_();
               switchTab("register"); renderAll(); loadFromSheet(false); startCommsPolling();
+              showLoginGreeting_("Admin");
             } else showToast((d && d.error) || "Sai MK Admin", true);
           });
         };
@@ -2968,7 +3649,27 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         document.getElementById("loginStaffPassword").addEventListener("keydown", e => { if (e.key === "Enter") doStaffLogin(); });
         document.getElementById("loginAdminPassword").addEventListener("keydown", e => { if (e.key === "Enter") doAdminLogin(); });
 
-        document.getElementById("logoutBtn").addEventListener("click", logout);
+        const uBox = document.getElementById("headerUserBox");
+        if (uBox) {
+          uBox.addEventListener("click", openUserProfilePopup_);
+          uBox.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openUserProfilePopup_(); } });
+        }
+        const myAvInp = document.getElementById("myAvatarFileInput");
+        if (myAvInp) myAvInp.addEventListener("change", e => {
+          const f = e.target.files && e.target.files[0]; if (!f) return;
+          compressImageFileToDataUrl_(f, 160, "image/jpeg", 0.8, url => {
+            saveMyAvatarToServer_(url, state.myAvatarShape || "circle", ok => {
+              if (ok && !document.getElementById("modalOverlay").classList.contains("hidden")) openUserProfilePopup_();
+            });
+          });
+        });
+        const wBanEl = document.getElementById("welcomeBanner");
+        if (wBanEl) wBanEl.addEventListener("click", () => wBanEl.classList.add("hidden"));
+        const hdrEl = document.getElementById("appHeader");
+        if (hdrEl && typeof ResizeObserver === "function") {
+          try { new ResizeObserver(() => syncHeaderHeightVar_()).observe(hdrEl); } catch (e) {}
+        }
+        window.addEventListener("resize", syncHeaderHeightVar_);
         const pushBtn = document.getElementById("enablePushBtn");
         if (pushBtn) pushBtn.addEventListener("click", requestOneSignalPermission_);
         document.getElementById("openOnlineBtn").addEventListener("click", openOnlineModal);
@@ -2996,11 +3697,16 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         });
 
         // Gắn sự kiện cấu hình dòng thông báo chạy (Marquee) trong Tab Quản trị
-        ["marqueeEnabledCb", "marqueeTextInput", "marqueeBgColor", "marqueeTextColor", "marqueeFontSize", "marqueeSpeed", "marqueePosition"].forEach(id => {
+        ["marqueeEnabledCb", "marqueeTextInput", "marqueeBgColor", "marqueeTextColor", "marqueeBgOpacity", "marqueeStickyCb", "marqueeFontSize", "marqueeSpeed", "marqueePosition"].forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
-          el.addEventListener(id === "marqueeEnabledCb" || id === "marqueeSpeed" || id === "marqueePosition" ? "change" : "input", updateMarqueePreview_);
+          el.addEventListener(id === "marqueeEnabledCb" || id === "marqueeStickyCb" || id === "marqueeSpeed" || id === "marqueePosition" ? "change" : "input", updateMarqueePreview_);
         });
+        document.querySelectorAll("[data-mq-op]").forEach(btn => btn.addEventListener("click", () => {
+          const op = document.getElementById("marqueeBgOpacity");
+          if (op) op.value = btn.dataset.mqOp;
+          updateMarqueePreview_();
+        }));
         document.querySelectorAll(".marquee-preset-btn").forEach(btn => btn.addEventListener("click", () => {
           const bg = document.getElementById("marqueeBgColor"), fg = document.getElementById("marqueeTextColor");
           if (bg && btn.dataset.mqBg) bg.value = btn.dataset.mqBg;
@@ -3024,6 +3730,8 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
           const keepText = (document.getElementById("marqueeTextInput") && document.getElementById("marqueeTextInput").value) || "";
           document.getElementById("marqueeBgColor").value = DEFAULT_MARQUEE_CONFIG.bgColor;
           document.getElementById("marqueeTextColor").value = DEFAULT_MARQUEE_CONFIG.textColor;
+          const opEl = document.getElementById("marqueeBgOpacity"); if (opEl) opEl.value = String(DEFAULT_MARQUEE_CONFIG.bgOpacity);
+          const stEl = document.getElementById("marqueeStickyCb"); if (stEl) stEl.checked = !!DEFAULT_MARQUEE_CONFIG.sticky;
           document.getElementById("marqueeFontSize").value = String(DEFAULT_MARQUEE_CONFIG.fontSize);
           document.getElementById("marqueeSpeed").value = DEFAULT_MARQUEE_CONFIG.speed;
           document.getElementById("marqueePosition").value = DEFAULT_MARQUEE_CONFIG.position;
@@ -3199,10 +3907,11 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
           const ownKey = state.currentUser ? getBioAccountKey_(state.currentUser.role, state.currentUser.name) : "";
           const hasLocalBio = !!(ownKey && getLocalBioCredId_(ownKey));
           const bioLabel = hasLocalBio ? "👆 Quản lý / Tắt Vân tay &amp; Khuôn mặt" : "👆 Bật mở khóa Vân tay / Khuôn mặt";
-          openModal("⚙ Tiện ích", '<div class="menu-grid"><button type="button" id="mBioToggle" class="btn btn-indigo btn-full">' + bioLabel + '</button><button type="button" id="mEnablePush" class="btn btn-primary btn-full">🔔 Bật thông báo đẩy (OneSignal)</button><button type="button" id="mChangePwd" class="btn btn-amber btn-full">🔑 Đổi mật khẩu tài khoản</button><button type="button" id="mPdf" class="btn btn-primary btn-full">🖨 In PDF A4 (mẫu cc.pdf)</button><button type="button" id="mCsv" class="btn btn-slate btn-full">📄 Xuất CSV chấm công</button><button type="button" id="mXls" class="btn btn-slate btn-full">📊 Xuất Excel (.xls) chấm công</button><button type="button" id="mBkDrive" class="btn btn-slate btn-full">☁ Sao lưu Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Drive</button><button type="button" id="mReload" class="btn btn-slate btn-full">🔄 Tải lại Sheet</button></div>', [{ label: "Đóng", className: "btn btn-slate" }]);
+          openModal("⚙ Tiện ích", '<div class="menu-grid"><button type="button" id="mUserProfile" class="btn btn-primary btn-full">👤 Hồ sơ cá nhân (Logo &amp; MSNV)</button><button type="button" id="mBioToggle" class="btn btn-indigo btn-full">' + bioLabel + '</button><button type="button" id="mEnablePush" class="btn btn-primary btn-full">🔔 Bật thông báo đẩy (OneSignal)</button><button type="button" id="mChangePwd" class="btn btn-amber btn-full">🔑 Đổi mật khẩu tài khoản</button><button type="button" id="mPdf" class="btn btn-primary btn-full">🖨 In PDF A4 (mẫu cc.pdf)</button><button type="button" id="mCsv" class="btn btn-slate btn-full">📄 Xuất CSV chấm công</button><button type="button" id="mXls" class="btn btn-slate btn-full">📊 Xuất Excel (.xls) chấm công</button><button type="button" id="mBkDrive" class="btn btn-slate btn-full">☁ Sao lưu Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Drive</button><button type="button" id="mReload" class="btn btn-slate btn-full">🔄 Tải lại Sheet</button></div>', [{ label: "Đóng", className: "btn btn-slate" }]);
         });
         document.getElementById("modalOverlay").addEventListener("click", e => {
           if (e.target.id === "modalOverlay") closeModal();
+          else if (e.target.id === "mUserProfile") { closeModal(); openUserProfilePopup_(); }
           else if (e.target.id === "mBioToggle") { closeModal(); openBioSettingsModal_(); }
           else if (e.target.id === "mEnablePush") { closeModal(); requestOneSignalPermission_(); }
           else if (e.target.id === "mChangePwd") { closeModal(); openChangePasswordModal_(false); }
@@ -3254,7 +3963,35 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
           else if (e.target.id === "mReload") { closeModal(); loadFromSheet(true); }
         });
 
-        document.getElementById("loginThemeSelect").addEventListener("change", e => { state.loginTheme = e.target.value; renderAppLogos(); saveState(); });
+        document.getElementById("loginThemeSelect").addEventListener("change", e => {
+          if (!isAdminUser()) return;
+          state.loginTheme = e.target.value;
+          state.loginThemeVersion = 6;
+          const pr = LOGIN_THEME_PRESETS[state.loginTheme];
+          if (pr) { state.loginBgColor = pr.bg; state.loginBtnColor = pr.btn; }
+          renderAppLogos(); saveState();
+        });
+        const bgPicker = document.getElementById("loginBgColorPicker");
+        if (bgPicker) bgPicker.addEventListener("change", e => {
+          if (!isAdminUser()) return;
+          state.loginTheme = "custom"; state.loginThemeVersion = 6;
+          state.loginBgColor = e.target.value || "#e8b8b3";
+          renderAppLogos(); saveState();
+        });
+        const btnPicker = document.getElementById("loginBtnColorPicker");
+        if (btnPicker) btnPicker.addEventListener("change", e => {
+          if (!isAdminUser()) return;
+          state.loginTheme = "custom"; state.loginThemeVersion = 6;
+          state.loginBtnColor = e.target.value || "#1d63dc";
+          renderAppLogos(); saveState();
+        });
+        const floralCb = document.getElementById("loginShowFloralCb");
+        if (floralCb) floralCb.addEventListener("change", e => {
+          if (!isAdminUser()) return;
+          state.loginThemeVersion = 6;
+          state.loginShowFloral = !!e.target.checked;
+          renderAppLogos(); saveState();
+        });
         document.getElementById("uploadLogoBtn").addEventListener("click", () => document.getElementById("customLogoFileInput").click());
         document.getElementById("customLogoFileInput").addEventListener("change", e => {
           const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -3265,7 +4002,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
           const f = e.target.files && e.target.files[0]; if (!f) return;
           compressImageFileToDataUrl_(f, 1280, "image/jpeg", 0.78, url => { state.loginBgImage = url; renderAppLogos(); saveState(); });
         });
-        document.getElementById("resetLoginThemeBtn").addEventListener("click", () => { state.loginBgImage = ""; state.loginTheme = "ocean"; state.customLogo = ""; renderAppLogos(); saveState(); });
+        document.getElementById("resetLoginThemeBtn").addEventListener("click", () => { if (!isAdminUser()) return; state.loginBgImage = ""; state.loginTheme = "sakura"; state.loginBgColor = "#e8b8b3"; state.loginBtnColor = "#1d63dc"; state.loginShowFloral = true; state.loginThemeVersion = 6; state.customLogo = ""; state.customLogoShape = "circle"; renderAppLogos(); saveState(); showToast("Đã khôi phục màn hình đăng nhập mặc định (Hồng Đào Sakura)."); });
         document.getElementById("saveGasBtn").addEventListener("click", () => {
           if (isAdminUser()) {
             const nextUrl = document.getElementById("gasUrlInput").value.trim() || DEFAULT_GAS_URL;
