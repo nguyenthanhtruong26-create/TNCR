@@ -2500,7 +2500,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         if (!isAdminUser()) return;
         const yLbl = document.getElementById("adminQuotaYearLabel");
         if (yLbl) yLbl.textContent = String(state.year);
-        const admBioCnt = (state.bioStatus && state.bioStatus["ADMIN_ACCOUNT"] && state.bioStatus["__ADMIN__"].count) || 0;
+        const admBioCnt = (state.bioStatus && state.bioStatus["ADMIN_ACCOUNT"] && state.bioStatus["ADMIN_ACCOUNT"].count) || 0;
         const admBioTxt = document.getElementById("adminBioStatusText");
         if (admBioTxt) admBioTxt.textContent = "👆 Mở khóa Vân tay / Khuôn mặt (Admin): " + (admBioCnt > 0 ? ("Đang bật trên " + admBioCnt + " thiết bị") : "Chưa bật thiết bị nào");
         const admBioRevBtn = document.getElementById("revokeAdminBioBtn");
