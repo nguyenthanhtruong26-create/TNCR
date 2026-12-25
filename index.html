@@ -313,6 +313,8 @@
         <div id="firstLoginNotice" class="info-banner">Tài khoản chưa tạo mật khẩu. Nhấn <strong>Đăng nhập Nhân viên / ĐDT</strong> để vào và tự tạo mật khẩu.</div>
         <div id="loginStaffError" class="info-banner info-banner-err hidden"></div>
         <button id="loginStaffBtn" type="button" class="btn btn-primary btn-full">Đăng nhập Nhân viên / ĐDT</button>
+        <button id="loginStaffBioBtn" type="button" class="btn btn-amber btn-full hidden" style="margin-top:8px;">👆 Mở khóa bằng Vân tay / Khuôn mặt</button>
+        <div id="bioInAppWarnStaff" class="info-banner info-banner-warn hidden" style="margin-top:8px;margin-bottom:0;">Đang mở trong trình duyệt Zalo/Facebook. Hãy mở bằng <strong>Safari / Chrome</strong> hoặc biểu tượng ứng dụng ngoài Màn hình chính để dùng Vân tay / Khuôn mặt.</div>
         <button id="forgotStaffPwdBtn" type="button" class="btn btn-slate btn-full" style="margin-top:8px;">Quên mật khẩu? Gửi yêu cầu cấp lại</button>
       </div>
       <div id="adminLoginPane" class="hidden">
@@ -327,6 +329,8 @@
         </div>
         <div id="loginAdminError" class="info-banner info-banner-err hidden"></div>
         <button id="loginAdminBtn" type="button" class="btn btn-indigo btn-full">Đăng nhập Admin</button>
+        <button id="loginAdminBioBtn" type="button" class="btn btn-amber btn-full hidden" style="margin-top:8px;">👆 Mở khóa Admin bằng Vân tay / Khuôn mặt</button>
+        <div id="bioInAppWarnAdmin" class="info-banner info-banner-warn hidden" style="margin-top:8px;margin-bottom:0;">Đang mở trong trình duyệt Zalo/Facebook. Hãy mở bằng <strong>Safari / Chrome</strong> hoặc biểu tượng ứng dụng ngoài Màn hình chính để dùng Vân tay / Khuôn mặt.</div>
         <button id="forgotAdminPwdBtn" type="button" class="btn btn-slate btn-full" style="margin-top:8px;">Quên mật khẩu? Xác thực OTP qua Email</button>
       </div>
       <div id="verFoot" class="ver-foot">Phân Công - Chấm Công - Đăng Ký Phép (GitHub) • Đang khởi tạo...</div>
@@ -635,6 +639,10 @@
           </div>
         </div>
 
+        <div id="adminBioStatusBar" class="staff-mgr-bar" style="background:var(--amber-50);border-color:var(--amber-200);justify-content:space-between;">
+          <span id="adminBioStatusText" style="font-size:13px;font-weight:600;color:var(--amber-900);">👆 Mở khóa Vân tay / Khuôn mặt (Admin): Chưa bật thiết bị nào</span>
+          <button id="revokeAdminBioBtn" type="button" class="btn btn-rose btn-xs hidden">🚫 Thu hồi vân tay Admin</button>
+        </div>
         <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Quyền</th><th class="text-center">Phép năm (P)</th><th>Mật khẩu</th><th class="text-right">Thao tác</th></tr></thead><tbody id="adminStaffTableBody"></tbody></table></div>
 
         <details id="adminQuotaAuditWrap" class="audit-log-details">
@@ -801,7 +809,7 @@
         staffList: initialWardStaffList.slice(), staffCodes: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.code])),
         staffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
         attStaffList: TEMPLATE_DEC_SEED.map(x => x.name), attStaffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
-        headNurses: [DEFAULT_HEAD_NURSE], staffPasswords: {}, gasUrl: DEFAULT_GAS_URL,
+        headNurses: [DEFAULT_HEAD_NURSE], staffPasswords: {}, bioStatus: {}, gasUrl: DEFAULT_GAS_URL,
         holidaysByDate: {}, registrations: [], assignments: {},
         attendance: { "2026-12": Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, Object.assign({}, x.marks)])) },
         checkedAttStaff: [], currentUser: null, sessionToken: "", selectedDates: [],
@@ -1216,6 +1224,7 @@
         if (p.attStaffTitles && typeof p.attStaffTitles === "object") state.attStaffTitles = Object.assign({}, p.attStaffTitles);
         if (Array.isArray(p.headNurses) && p.headNurses.length) state.headNurses = p.headNurses.slice();
         if (p.staffPasswords && typeof p.staffPasswords === "object") state.staffPasswords = Object.assign({}, p.staffPasswords);
+        if (p.bioStatus && typeof p.bioStatus === "object") state.bioStatus = Object.assign({}, p.bioStatus);
         if (p.gasUrl && /^https:\/\/script\.google\.com\/macros\/s\//i.test(String(p.gasUrl))) state.gasUrl = p.gasUrl;
         if (p.holidaysByDate) state.holidaysByDate = Object.assign({}, p.holidaysByDate);
         if (Array.isArray(p.registrations)) state.registrations = p.registrations.slice();
@@ -1262,6 +1271,7 @@
       function loadPublicBoot_() {
         gasGet_({ action: "get_public_boot" }).then(d => {
           if (d && !d.error && d.ok !== false) {
+            publicBootLoaded_ = true;
             applyPublicBoot_(d);
             populateSelectors();
             restoreLastLoginName_();
@@ -1304,6 +1314,7 @@
         const pwdField = document.getElementById("staffPasswordField"); if (pwdField) pwdField.classList.remove("hidden");
         document.getElementById("firstLoginNotice").classList.toggle("hidden", hasPwd || !name);
         document.getElementById("forgotStaffPwdBtn").classList.toggle("hidden", !name);
+        updateBioLoginButtons_();
       }
 
       function openChangePasswordModal_(isFirstTime) {
@@ -1353,13 +1364,325 @@
               gasPost_({ authAction: "reset_staff_password", sessionToken: state.sessionToken || "", staffName: name }).then(r => {
                 if (!r || !r.ok) { showToast((r && r.error) || "Không đặt lại được mật khẩu.", true); return; }
                 delete state.staffPasswords[name];
+                if (state.bioStatus) delete state.bioStatus[name];
+                clearLocalBioCred_(name);
                 renderAll();
-                showToast("Đã đặt lại mật khẩu cho " + name + ".");
+                showToast("Đã đặt lại mật khẩu" + " (và thu hồi vân tay nếu có) cho " + name + ".");
               });
               return false;
             }
           }
         ]);
+      }
+
+
+      /* ==================== MỞ KHÓA VÂN TAY / KHUÔN MẶT (WEBAUTHN / PASSKEY) ==================== */
+      const BIO_LOCAL_KEY = "khoa_tiet_nieu_bio_local_v1";
+      let publicBootLoaded_ = false;
+
+      function getBioAccountKey_(role, name) {
+        return role === "admin" ? "__ADMIN__" : String(name || "").trim();
+      }
+      function isInAppWebView_() {
+        const ua = navigator.userAgent || "";
+        return /Zalo|FBAN|FBAV|Messenger|Instagram|Line\/|MicroMessenger|TikTok/i.test(ua);
+      }
+      function isWebAuthnSupported_() {
+        return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && typeof navigator.credentials.create === "function" && typeof navigator.credentials.get === "function");
+      }
+      function detectDeviceLabel_() {
+        const ua = navigator.userAgent || "";
+        let os = "Thiết bị";
+        if (/iPhone/i.test(ua)) os = "iPhone";
+        else if (/iPad/i.test(ua)) os = "iPad";
+        else if (/Android/i.test(ua)) os = "Android";
+        else if (/Macintosh|Mac OS/i.test(ua)) os = "Mac";
+        else if (/Windows/i.test(ua)) os = "Windows";
+        let br = "";
+        if (/Edg\//i.test(ua)) br = "Edge";
+        else if (/CriOS|Chrome/i.test(ua)) br = "Chrome";
+        else if (/Safari/i.test(ua)) br = "Safari";
+        else if (/Firefox/i.test(ua)) br = "Firefox";
+        return br ? (os + " / " + br) : os;
+      }
+      function getBioLocalMap_() {
+        try {
+          const p = JSON.parse(localStorage.getItem(BIO_LOCAL_KEY) || "{}");
+          return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+        } catch (e) { return {}; }
+      }
+      function saveBioLocalMap_(map) {
+        try { localStorage.setItem(BIO_LOCAL_KEY, JSON.stringify(map || {})); } catch (e) {}
+      }
+      function getLocalBioCredId_(accountKey) {
+        const m = getBioLocalMap_();
+        return (m[accountKey] && m[accountKey].credId) ? String(m[accountKey].credId) : "";
+      }
+      function setLocalBioCred_(accountKey, credId) {
+        if (!accountKey || !credId) return;
+        const m = getBioLocalMap_();
+        m[accountKey] = { credId: String(credId), enabledAt: nowVnDisplay_() };
+        saveBioLocalMap_(m);
+      }
+      function clearLocalBioCred_(accountKey) {
+        if (!accountKey) return;
+        const m = getBioLocalMap_();
+        if (Object.prototype.hasOwnProperty.call(m, accountKey)) {
+          delete m[accountKey];
+          saveBioLocalMap_(m);
+        }
+      }
+      function b64uToBuf_(b64u) {
+        let s = String(b64u || "").replace(/-/g, "+").replace(/_/g, "/");
+        while (s.length % 4 !== 0) s += "=";
+        const bin = atob(s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+      function bufToB64u_(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+
+      function updateBioLoginButtons_() {
+        const supported = isWebAuthnSupported_();
+        const inApp = isInAppWebView_();
+        const staffSel = document.getElementById("loginStaffSelect");
+        const staffName = staffSel ? staffSel.value : "";
+        const hasStaffPwd = !!(staffName && state.staffPasswords && state.staffPasswords[staffName]);
+        if (publicBootLoaded_ && staffName && !hasStaffPwd && getLocalBioCredId_(staffName)) {
+          clearLocalBioCred_(staffName);
+        }
+        const staffCredId = staffName ? getLocalBioCredId_(staffName) : "";
+        const adminCredId = getLocalBioCredId_("__ADMIN__");
+
+        const sBtn = document.getElementById("loginStaffBioBtn");
+        const aBtn = document.getElementById("loginAdminBioBtn");
+        const sWarn = document.getElementById("bioInAppWarnStaff");
+        const aWarn = document.getElementById("bioInAppWarnAdmin");
+
+        if (sBtn) sBtn.classList.toggle("hidden", !(supported && !inApp && staffName && staffCredId && (!publicBootLoaded_ || hasStaffPwd)));
+        if (aBtn) aBtn.classList.toggle("hidden", !(supported && !inApp && adminCredId));
+        if (sWarn) sWarn.classList.toggle("hidden", !inApp);
+        if (aWarn) aWarn.classList.toggle("hidden", !inApp);
+      }
+
+      async function registerBiometricOnDevice_(triggerBtn) {
+        if (!state.currentUser || !state.sessionToken) return;
+        if (isInAppWebView_()) {
+          showToast("Hãy mở bằng Safari / Chrome hoặc biểu tượng ngoài Màn hình chính để bật Vân tay / Khuôn mặt.", true);
+          return;
+        }
+        if (!isWebAuthnSupported_()) {
+          showToast("Trình duyệt hoặc thiết bị này không hỗ trợ mở khóa Vân tay / Khuôn mặt (WebAuthn).", true);
+          return;
+        }
+        if (triggerBtn) triggerBtn.disabled = true;
+        try {
+          const opt = await gasPost_({ authAction: "bio_reg_options", sessionToken: state.sessionToken });
+          if (!opt || !opt.ok) {
+            if (opt && opt.authRequired) { showToast(opt.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+            showToast((opt && opt.error) || "Không khởi tạo được đăng ký sinh trắc học.", true);
+            return;
+          }
+          const publicKey = {
+            challenge: b64uToBuf_(opt.challenge),
+            rp: { id: opt.rp.id, name: opt.rp.name },
+            user: {
+              id: b64uToBuf_(opt.user.id),
+              name: opt.user.name,
+              displayName: opt.user.displayName
+            },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+            authenticatorSelection: {
+              authenticatorAttachment: "platform",
+              userVerification: "required",
+              residentKey: "preferred"
+            },
+            timeout: 60000,
+            attestation: "none",
+            excludeCredentials: (opt.excludeCredentialIds || []).map(id => ({ type: "public-key", id: b64uToBuf_(id) }))
+          };
+          const cred = await navigator.credentials.create({ publicKey });
+          if (!cred || !cred.response) { showToast("Không nhận được phản hồi từ cảm biến thiết bị.", true); return; }
+
+          const ver = await gasPost_({
+            authAction: "bio_reg_verify",
+            sessionToken: state.sessionToken,
+            id: cred.id,
+            clientDataJSON: bufToB64u_(cred.response.clientDataJSON),
+            attestationObject: bufToB64u_(cred.response.attestationObject),
+            deviceLabel: detectDeviceLabel_()
+          });
+          if (!ver || !ver.ok) {
+            showToast((ver && ver.error) || "Xác minh đăng ký sinh trắc học thất bại.", true);
+            return;
+          }
+          const ownKey = getBioAccountKey_(state.currentUser.role, state.currentUser.name);
+          setLocalBioCred_(ownKey, ver.credId || cred.id);
+          if (ver.bioStatus && typeof ver.bioStatus === "object") state.bioStatus = ver.bioStatus;
+          closeModal();
+          renderAll();
+          showToast("👆 Đã bật mở khóa Vân tay / Khuôn mặt trên thiết bị này!");
+        } catch (err) {
+          const nm = (err && err.name) || "";
+          if (nm === "InvalidStateError") showToast("Thiết bị này đã được kích hoạt sẵn cho tài khoản của bạn.", true);
+          else if (nm === "NotAllowedError" || nm === "AbortError") showToast("Đã hủy xác thực Vân tay / Khuôn mặt.", true);
+          else showToast("Không thể bật Vân tay / Khuôn mặt: " + (err && err.message ? err.message : String(err)), true);
+        } finally {
+          if (triggerBtn) triggerBtn.disabled = false;
+        }
+      }
+
+      async function doBiometricLogin_(loginMode) {
+        const isAdm = (loginMode === "admin");
+        const staffName = isAdm ? "Admin" : ((document.getElementById("loginStaffSelect") && document.getElementById("loginStaffSelect").value) || "");
+        if (!isAdm && !staffName) { showToast("Vui lòng chọn tên nhân viên trước.", true); return; }
+        if (isInAppWebView_()) { showToast("Hãy mở bằng Safari / Chrome hoặc biểu tượng ngoài Màn hình chính.", true); return; }
+        if (!isWebAuthnSupported_()) { showToast("Thiết bị không hỗ trợ WebAuthn.", true); return; }
+
+        const accountKey = getBioAccountKey_(isAdm ? "admin" : "staff", staffName);
+        const credId = getLocalBioCredId_(accountKey);
+        if (!credId) {
+          showToast("Thiết bị này chưa bật mở khóa Vân tay / Khuôn mặt cho tài khoản đang chọn.", true);
+          updateBioLoginButtons_();
+          return;
+        }
+
+        const btn = document.getElementById(isAdm ? "loginAdminBioBtn" : "loginStaffBioBtn");
+        if (btn) btn.disabled = true;
+        try {
+          const opt = await gasPost_({ authAction: "bio_auth_options", loginMode: isAdm ? "admin" : "staff", staffName: staffName, credId: credId });
+          if (!opt || !opt.ok) {
+            if (opt && opt.bioRevoked) {
+              clearLocalBioCred_(accountKey);
+              updateBioLoginButtons_();
+            }
+            showToast((opt && opt.error) || "Không thể khởi tạo mở khóa sinh trắc học.", true);
+            return;
+          }
+          const assertion = await navigator.credentials.get({
+            publicKey: {
+              challenge: b64uToBuf_(opt.challenge),
+              rpId: opt.rpId,
+              allowCredentials: (opt.allowCredentialIds || [credId]).map(id => ({ type: "public-key", id: b64uToBuf_(id) })),
+              userVerification: "required",
+              timeout: 60000
+            }
+          });
+          if (!assertion || !assertion.response) { showToast("Không nhận được xác nhận sinh trắc học.", true); return; }
+
+          const d = await gasPost_({
+            authAction: "bio_auth_verify",
+            loginMode: isAdm ? "admin" : "staff",
+            staffName: staffName,
+            id: assertion.id,
+            clientDataJSON: bufToB64u_(assertion.response.clientDataJSON),
+            authenticatorData: bufToB64u_(assertion.response.authenticatorData),
+            signature: bufToB64u_(assertion.response.signature)
+          });
+          if (d && d.ok) {
+            saveLoginPrefs(isAdm ? { lastLoginMode: "admin" } : { lastStaffName: staffName, lastLoginMode: "staff" });
+            state.sessionToken = d.sessionToken || "";
+            state.currentUser = isAdm ? { name: "Admin", role: "admin" } : { name: staffName, role: (d.user && d.user.role) || "staff" };
+            oneSignalLoginUser_(state.currentUser);
+            const sp = document.getElementById("loginStaffPassword"); if (sp) sp.value = "";
+            const ap = document.getElementById("loginAdminPassword"); if (ap) ap.value = "";
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("appShell").classList.remove("hidden");
+            if (isAdm) syncMarqueeAdminForm_();
+            switchTab("register"); renderAll(); loadFromSheet(false); startCommsPolling();
+            showToast("👆 Mở khóa sinh trắc học thành công!");
+          } else {
+            if (d && d.bioRevoked) { clearLocalBioCred_(accountKey); updateBioLoginButtons_(); }
+            showToast((d && d.error) || "Xác thực sinh trắc học thất bại.", true);
+          }
+        } catch (err) {
+          const nm = (err && err.name) || "";
+          if (nm === "NotAllowedError" || nm === "AbortError") showToast("Đã hủy xác thực Vân tay / Khuôn mặt.", true);
+          else showToast("Lỗi mở khóa sinh trắc học: " + (err && err.message ? err.message : String(err)), true);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      function revokeBioAction_(targetKey, displayName, credId) {
+        if (!state.currentUser || !state.sessionToken) return;
+        const ownKey = getBioAccountKey_(state.currentUser.role, state.currentUser.name);
+        const effKey = String(targetKey || ownKey).trim();
+        const isSelf = (effKey === ownKey);
+        const label = displayName || (effKey === "__ADMIN__" ? "Admin" : effKey);
+        const msg = credId
+          ? "<p>Tắt mở khóa Vân tay / Khuôn mặt trên <strong>thiết bị này</strong> cho tài khoản <strong>" + esc(label) + "</strong>?</p>"
+          : "<p>Thu hồi <strong>tất cả</strong> thiết bị đã bật Vân tay / Khuôn mặt của tài khoản <strong>" + esc(label) + "</strong>? Lần đăng nhập tới sẽ cần nhập mật khẩu.</p>";
+        openModal("🚫 Thu hồi mở khóa Vân tay / Khuôn mặt", msg, [
+          { label: "Hủy", className: "btn btn-slate" },
+          {
+            label: "Xác nhận thu hồi",
+            className: "btn btn-rose-solid",
+            onClick: btn => {
+              btn.disabled = true;
+              gasPost_({ authAction: "bio_revoke", sessionToken: state.sessionToken, targetKey: effKey, credId: credId || "" }).then(r => {
+                btn.disabled = false;
+                if (!r || !r.ok) { showToast((r && r.error) || "Thu hồi thất bại.", true); return; }
+                if (r.bioStatus && typeof r.bioStatus === "object") state.bioStatus = r.bioStatus;
+                else if (state.bioStatus) delete state.bioStatus[effKey];
+                if (isSelf && (!credId || getLocalBioCredId_(ownKey) === credId)) clearLocalBioCred_(ownKey);
+                else if (!credId && getLocalBioCredId_(effKey)) clearLocalBioCred_(effKey);
+                closeModal();
+                renderAll();
+                showToast("Đã thu hồi mở khóa Vân tay / Khuôn mặt cho " + label + ".");
+              });
+              return true;
+            }
+          }
+        ]);
+      }
+
+      function openBioSettingsModal_() {
+        if (!state.currentUser) return;
+        const ownKey = getBioAccountKey_(state.currentUser.role, state.currentUser.name);
+        const localCredId = getLocalBioCredId_(ownKey);
+        const srvInfo = (state.bioStatus && state.bioStatus[ownKey]) || { count: 0, devices: [] };
+        const supported = isWebAuthnSupported_();
+        const inApp = isInAppWebView_();
+        const devListHtml = (srvInfo.devices && srvInfo.devices.length)
+          ? '<div class="comm-list" style="margin-top:8px;">' + srvInfo.devices.map(d => '<div class="comm-item"><strong>📱 ' + esc(d.deviceLabel) + (d.id === localCredId ? ' <span class="tag tag-green">Thiết bị này</span>' : '') + '</strong><div class="helper-text">Bật lúc: ' + esc(d.createdAt || "—") + ' • Dùng gần nhất: ' + esc(d.lastUsedAt || "—") + '</div></div>').join("") + '</div>'
+          : '<div class="helper-text" style="margin-top:6px;">Chưa có thiết bị nào được kích hoạt trên tài khoản này.</div>';
+
+        const warnHtml = '<div class="info-banner info-banner-err"><strong>⚠️ Lưu ý an toàn:</strong> Chỉ bật mở khóa Vân tay / Khuôn mặt trên <strong>điện thoại cá nhân</strong>. KHÔNG bật trên máy tính dùng chung tại khoa.</div>' +
+          (inApp ? '<div class="info-banner info-banner-warn">Đang mở trong trình duyệt Zalo/Facebook. Hãy mở bằng <strong>Safari / Chrome</strong> hoặc biểu tượng ngoài Màn hình chính.</div>' : '') +
+          (!supported ? '<div class="info-banner info-banner-warn">Trình duyệt hiện tại không hỗ trợ WebAuthn (Vân tay / Khuôn mặt).</div>' : '');
+
+        const body = warnHtml +
+          '<p style="font-size:13.5px;">Tài khoản: <strong>' + esc(state.currentUser.name) + '</strong> • Số thiết bị đang bật: <strong>' + (srvInfo.count || 0) + '</strong></p>' +
+          devListHtml;
+
+        const actions = [{ label: "Đóng", className: "btn btn-slate" }];
+        if (localCredId) {
+          actions.push({
+            label: "🚫 Tắt trên máy này",
+            className: "btn btn-rose",
+            onClick: () => { revokeBioAction_(ownKey, state.currentUser.name, localCredId); return true; }
+          });
+        } else if (supported && !inApp) {
+          actions.push({
+            label: "👆 Kích hoạt Vân tay / Khuôn mặt",
+            className: "btn btn-primary",
+            onClick: btn => { registerBiometricOnDevice_(btn); return true; }
+          });
+        }
+        if ((srvInfo.count || 0) > (localCredId ? 1 : 0)) {
+          actions.push({
+            label: "🚫 Thu hồi tất cả thiết bị",
+            className: "btn btn-rose-solid",
+            onClick: () => { revokeBioAction_(ownKey, state.currentUser.name, ""); return true; }
+          });
+        }
+        openModal("👆 Mở khóa Vân tay / Khuôn mặt", body, actions);
       }
 
       function openForgotStaffPwdModal_() {
@@ -2165,12 +2488,18 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         if (!isAdminUser()) return;
         const yLbl = document.getElementById("adminQuotaYearLabel");
         if (yLbl) yLbl.textContent = String(state.year);
+        const admBioCnt = (state.bioStatus && state.bioStatus["__ADMIN__"] && state.bioStatus["__ADMIN__"].count) || 0;
+        const admBioTxt = document.getElementById("adminBioStatusText");
+        if (admBioTxt) admBioTxt.textContent = "👆 Mở khóa Vân tay / Khuôn mặt (Admin): " + (admBioCnt > 0 ? ("Đang bật trên " + admBioCnt + " thiết bị") : "Chưa bật thiết bị nào");
+        const admBioRevBtn = document.getElementById("revokeAdminBioBtn");
+        if (admBioRevBtn) admBioRevBtn.classList.toggle("hidden", admBioCnt === 0);
         const tb = document.getElementById("adminStaffTableBody");
         if (!tb) return;
         const q = (document.getElementById("adminStaffSearch") && document.getElementById("adminStaffSearch").value) || "";
         tb.innerHTML = state.staffList.filter(n => matchesStaffQuery(n, q)).map((name, i) => {
           const isHead = state.headNurses.indexOf(name) !== -1, hasPwd = !!state.staffPasswords[name], quotaP = getStaffMaxAnnualLeaveP(name, state.year), yP = getYearStatsForStaff(name, state.year).p;
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td><strong>' + esc(name) + '</strong></td><td><span class="tag ' + (isHead ? "tag-amber" : "tag-slate") + '">' + (isHead ? "Điều dưỡng trưởng" : "Nhân viên") + '</span></td><td class="text-center"><div style="display:inline-flex;align-items:center;gap:4px;"><span class="helper-text" style="margin:0;">' + yP + '/</span><input type="number" min="0" max="60" step="0.5" class="inline-num" style="width:56px;padding:3px 5px;" data-quota-inp="' + esc(name) + '" value="' + quotaP + '" /><button type="button" class="btn btn-primary btn-xs" data-save-quota="' + esc(name) + '">Lưu</button></div></td><td><span class="tag ' + (hasPwd ? "tag-green" : "tag-slate") + '">' + (hasPwd ? "Đã tạo MK" : "Chưa tạo") + '</span></td><td class="text-right"><button type="button" class="btn ' + (isHead ? "btn-slate" : "btn-amber") + ' btn-xs" data-adm-head="' + esc(name) + '">' + (isHead ? "Thu hồi ĐDT" : "Cấp ĐDT") + '</button>' + (hasPwd ? ' <button type="button" class="btn btn-rose btn-xs" data-adm-rst="' + esc(name) + '">Đặt lại MK</button>' : '') + '</td></tr>';
+          const bioCnt = (state.bioStatus && state.bioStatus[name] && state.bioStatus[name].count) || 0;
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[name] || "—") + '</td><td><strong>' + esc(name) + '</strong></td><td><span class="tag ' + (isHead ? "tag-amber" : "tag-slate") + '">' + (isHead ? "Điều dưỡng trưởng" : "Nhân viên") + '</span></td><td class="text-center"><div style="display:inline-flex;align-items:center;gap:4px;"><span class="helper-text" style="margin:0;">' + yP + '/</span><input type="number" min="0" max="60" step="0.5" class="inline-num" style="width:56px;padding:3px 5px;" data-quota-inp="' + esc(name) + '" value="' + quotaP + '" /><button type="button" class="btn btn-primary btn-xs" data-save-quota="' + esc(name) + '">Lưu</button></div></td><td><span class="tag ' + (hasPwd ? "tag-green" : "tag-slate") + '">' + (hasPwd ? "Đã tạo MK" : "Chưa tạo") + '</span>' + (bioCnt ? ' <span class="tag tag-blue">👆 ' + bioCnt + ' TB</span>' : '') + '</td><td class="text-right"><button type="button" class="btn ' + (isHead ? "btn-slate" : "btn-amber") + ' btn-xs" data-adm-head="' + esc(name) + '">' + (isHead ? "Thu hồi ĐDT" : "Cấp ĐDT") + '</button>' + (hasPwd ? ' <button type="button" class="btn btn-rose btn-xs" data-adm-rst="' + esc(name) + '">Đặt lại MK</button>' : '') + (bioCnt ? ' <button type="button" class="btn btn-slate btn-xs" data-adm-bio-rev="' + esc(name) + '">Hủy vân tay</button>' : '') + '</td></tr>';
         }).join("");
         tb.querySelectorAll("[data-save-quota]").forEach(b => b.addEventListener("click", () => {
           const n = b.dataset.saveQuota;
@@ -2179,6 +2508,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         }));
         tb.querySelectorAll("[data-adm-head]").forEach(b => b.addEventListener("click", () => { const n = b.dataset.admHead; state.headNurses = state.headNurses.indexOf(n) !== -1 ? state.headNurses.filter(x => x !== n) : state.headNurses.concat(n); saveState(); renderAll(); }));
         tb.querySelectorAll("[data-adm-rst]").forEach(b => b.addEventListener("click", () => resetStaffPasswordAction_(b.dataset.admRst)));
+        tb.querySelectorAll("[data-adm-bio-rev]").forEach(b => b.addEventListener("click", () => revokeBioAction_(b.dataset.admBioRev, b.dataset.admBioRev)));
         renderQuotaAuditLogInto_("adminQuotaAuditList");
       }
 
@@ -2554,7 +2884,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         oneSignalLogoutUser_();
         const tok = state.sessionToken || "";
         state.sessionToken = ""; state.currentUser = null; state.selectedDates = [];
-        state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0;
+        state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0; state.bioStatus = {};
         const staffPwdInp = document.getElementById("loginStaffPassword"); if (staffPwdInp) staffPwdInp.value = "";
         const admPwdInp = document.getElementById("loginAdminPassword"); if (admPwdInp) admPwdInp.value = "";
         if (tok) gasPost_({ authAction: "logout", sessionToken: tok });
@@ -2574,8 +2904,8 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Phân Công - Chấm Công - Đăng Ký Phép (GitHub) • Sẵn sàng";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
-        document.getElementById("loginTabStaff").addEventListener("click", () => { document.getElementById("loginTabStaff").classList.add("active"); document.getElementById("loginTabAdmin").classList.remove("active"); document.getElementById("staffLoginPane").classList.remove("hidden"); document.getElementById("adminLoginPane").classList.add("hidden"); });
-        document.getElementById("loginTabAdmin").addEventListener("click", () => { document.getElementById("loginTabAdmin").classList.add("active"); document.getElementById("loginTabStaff").classList.remove("active"); document.getElementById("adminLoginPane").classList.remove("hidden"); document.getElementById("staffLoginPane").classList.add("hidden"); });
+        document.getElementById("loginTabStaff").addEventListener("click", () => { document.getElementById("loginTabStaff").classList.add("active"); document.getElementById("loginTabAdmin").classList.remove("active"); document.getElementById("staffLoginPane").classList.remove("hidden"); document.getElementById("adminLoginPane").classList.add("hidden"); updateBioLoginButtons_(); });
+        document.getElementById("loginTabAdmin").addEventListener("click", () => { document.getElementById("loginTabAdmin").classList.add("active"); document.getElementById("loginTabStaff").classList.remove("active"); document.getElementById("adminLoginPane").classList.remove("hidden"); document.getElementById("staffLoginPane").classList.add("hidden"); updateBioLoginButtons_(); });
         document.getElementById("loginStaffSearch").addEventListener("input", e => { const q = e.target.value, sel = document.getElementById("loginStaffSelect"), prev = loadLoginPrefs().lastStaffName || sel.value; const list = state.staffList.filter(n => matchesStaffQuery(n, q)); sel.innerHTML = list.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join(""); if (prev && list.indexOf(prev) !== -1) sel.value = prev; updateLoginStaffPasswordUI(); });
         document.getElementById("loginStaffSelect").addEventListener("change", updateLoginStaffPasswordUI);
         document.getElementById("forgotStaffPwdBtn").addEventListener("click", openForgotStaffPwdModal_);
@@ -2621,6 +2951,8 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         };
         document.getElementById("loginStaffBtn").addEventListener("click", doStaffLogin);
         document.getElementById("loginAdminBtn").addEventListener("click", doAdminLogin);
+        const sBioBtn = document.getElementById("loginStaffBioBtn"); if (sBioBtn) sBioBtn.addEventListener("click", () => doBiometricLogin_("staff"));
+        const aBioBtn = document.getElementById("loginAdminBioBtn"); if (aBioBtn) aBioBtn.addEventListener("click", () => doBiometricLogin_("admin"));
         document.getElementById("loginStaffPassword").addEventListener("keydown", e => { if (e.key === "Enter") doStaffLogin(); });
         document.getElementById("loginAdminPassword").addEventListener("keydown", e => { if (e.key === "Enter") doAdminLogin(); });
 
@@ -2851,9 +3183,15 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
           saveState(); renderPositionsBoard(); renderAttendanceTable(); showToast("Đã chấm tự động " + months + " tháng!");
         });
 
-        document.getElementById("headerToolsMenuBtn").addEventListener("click", () => openModal("⚙ Tiện ích", '<div class="menu-grid"><button type="button" id="mEnablePush" class="btn btn-primary btn-full">🔔 Bật thông báo đẩy (OneSignal)</button><button type="button" id="mChangePwd" class="btn btn-amber btn-full">🔑 Đổi mật khẩu tài khoản</button><button type="button" id="mPdf" class="btn btn-primary btn-full">🖨 In PDF A4 (mẫu cc.pdf)</button><button type="button" id="mCsv" class="btn btn-slate btn-full">📄 Xuất CSV chấm công</button><button type="button" id="mXls" class="btn btn-slate btn-full">📊 Xuất Excel (.xls) chấm công</button><button type="button" id="mBkDrive" class="btn btn-slate btn-full">☁ Sao lưu Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Drive</button><button type="button" id="mReload" class="btn btn-slate btn-full">🔄 Tải lại Sheet</button></div>', [{ label: "Đóng", className: "btn btn-slate" }]));
+        document.getElementById("headerToolsMenuBtn").addEventListener("click", () => {
+          const ownKey = state.currentUser ? getBioAccountKey_(state.currentUser.role, state.currentUser.name) : "";
+          const hasLocalBio = !!(ownKey && getLocalBioCredId_(ownKey));
+          const bioLabel = hasLocalBio ? "👆 Quản lý / Tắt Vân tay &amp; Khuôn mặt" : "👆 Bật mở khóa Vân tay / Khuôn mặt";
+          openModal("⚙ Tiện ích", '<div class="menu-grid"><button type="button" id="mBioToggle" class="btn btn-indigo btn-full">' + bioLabel + '</button><button type="button" id="mEnablePush" class="btn btn-primary btn-full">🔔 Bật thông báo đẩy (OneSignal)</button><button type="button" id="mChangePwd" class="btn btn-amber btn-full">🔑 Đổi mật khẩu tài khoản</button><button type="button" id="mPdf" class="btn btn-primary btn-full">🖨 In PDF A4 (mẫu cc.pdf)</button><button type="button" id="mCsv" class="btn btn-slate btn-full">📄 Xuất CSV chấm công</button><button type="button" id="mXls" class="btn btn-slate btn-full">📊 Xuất Excel (.xls) chấm công</button><button type="button" id="mBkDrive" class="btn btn-slate btn-full">☁ Sao lưu Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Drive</button><button type="button" id="mReload" class="btn btn-slate btn-full">🔄 Tải lại Sheet</button></div>', [{ label: "Đóng", className: "btn btn-slate" }]);
+        });
         document.getElementById("modalOverlay").addEventListener("click", e => {
           if (e.target.id === "modalOverlay") closeModal();
+          else if (e.target.id === "mBioToggle") { closeModal(); openBioSettingsModal_(); }
           else if (e.target.id === "mEnablePush") { closeModal(); requestOneSignalPermission_(); }
           else if (e.target.id === "mChangePwd") { closeModal(); openChangePasswordModal_(false); }
           else if (e.target.id === "mPdf") {
@@ -3013,6 +3351,8 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         if (todayWorkBtn) todayWorkBtn.addEventListener("click", () => { state.workDate = todayKey; if (workDateInp) workDateInp.value = todayKey; renderPositionsBoard(); });
         if (nextWorkBtn) nextWorkBtn.addEventListener("click", () => shiftWorkDate_(1));
         if (workDateInp) workDateInp.addEventListener("change", e => { if (e.target.value) { state.workDate = e.target.value; renderPositionsBoard(); } });
+        const revAdmBioBtn = document.getElementById("revokeAdminBioBtn");
+        if (revAdmBioBtn) revAdmBioBtn.addEventListener("click", () => revokeBioAction_("__ADMIN__", "Admin"));
         const logoShapeBtn = document.getElementById("toggleLogoShapeBtn");
         if (logoShapeBtn) logoShapeBtn.addEventListener("click", () => { if (!isAdminUser()) return; state.customLogoShape = state.customLogoShape === "circle" ? "rounded" : "circle"; renderAppLogos(); saveState(); });
         const regTb = document.getElementById("regTableBody");
