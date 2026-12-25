@@ -1388,7 +1388,7 @@
       let publicBootLoaded_ = false;
 
       function getBioAccountKey_(role, name) {
-        return role === "admin" ? "__ADMIN__" : String(name || "").trim();
+        return role === "admin" ? "ADMIN_ACCOUNT" : String(name || "").trim();
       }
       function isInAppWebView_() {
         const ua = navigator.userAgent || "";
@@ -1415,7 +1415,14 @@
       function getBioLocalMap_() {
         try {
           const p = JSON.parse(localStorage.getItem(BIO_LOCAL_KEY) || "{}");
-          return (p && typeof p === "object" && !Array.isArray(p)) ? p : {};
+          if (!p || typeof p !== "object" || Array.isArray(p)) return {};
+          const oldKey = "__" + "ADMIN" + "__";
+          if (p[oldKey]) {
+            if (!p["ADMIN_ACCOUNT"]) p["ADMIN_ACCOUNT"] = p[oldKey];
+            delete p[oldKey];
+            try { localStorage.setItem(BIO_LOCAL_KEY, JSON.stringify(p)); } catch (e2) {}
+          }
+          return p;
         } catch (e) { return {}; }
       }
       function saveBioLocalMap_(map) {
@@ -1464,7 +1471,7 @@
           clearLocalBioCred_(staffName);
         }
         const staffCredId = staffName ? getLocalBioCredId_(staffName) : "";
-        const adminCredId = getLocalBioCredId_("__ADMIN__");
+        const adminCredId = getLocalBioCredId_("ADMIN_ACCOUNT");
 
         const sBtn = document.getElementById("loginStaffBioBtn");
         const aBtn = document.getElementById("loginAdminBioBtn");
@@ -1621,7 +1628,7 @@
         const ownKey = getBioAccountKey_(state.currentUser.role, state.currentUser.name);
         const effKey = String(targetKey || ownKey).trim();
         const isSelf = (effKey === ownKey);
-        const label = displayName || (effKey === "__ADMIN__" ? "Admin" : effKey);
+        const label = displayName || (effKey === "ADMIN_ACCOUNT" ? "Admin" : effKey);
         const msg = credId
           ? "<p>Tắt mở khóa Vân tay / Khuôn mặt trên <strong>thiết bị này</strong> cho tài khoản <strong>" + esc(label) + "</strong>?</p>"
           : "<p>Thu hồi <strong>tất cả</strong> thiết bị đã bật Vân tay / Khuôn mặt của tài khoản <strong>" + esc(label) + "</strong>? Lần đăng nhập tới sẽ cần nhập mật khẩu.</p>";
@@ -2493,7 +2500,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         if (!isAdminUser()) return;
         const yLbl = document.getElementById("adminQuotaYearLabel");
         if (yLbl) yLbl.textContent = String(state.year);
-        const admBioCnt = (state.bioStatus && state.bioStatus["__ADMIN__"] && state.bioStatus["__ADMIN__"].count) || 0;
+        const admBioCnt = (state.bioStatus && state.bioStatus["ADMIN_ACCOUNT"] && state.bioStatus["__ADMIN__"].count) || 0;
         const admBioTxt = document.getElementById("adminBioStatusText");
         if (admBioTxt) admBioTxt.textContent = "👆 Mở khóa Vân tay / Khuôn mặt (Admin): " + (admBioCnt > 0 ? ("Đang bật trên " + admBioCnt + " thiết bị") : "Chưa bật thiết bị nào");
         const admBioRevBtn = document.getElementById("revokeAdminBioBtn");
@@ -3357,7 +3364,7 @@ function buildAttendanceRowsWithTotals_() { const days = Array.from({ length: ne
         if (nextWorkBtn) nextWorkBtn.addEventListener("click", () => shiftWorkDate_(1));
         if (workDateInp) workDateInp.addEventListener("change", e => { if (e.target.value) { state.workDate = e.target.value; renderPositionsBoard(); } });
         const revAdmBioBtn = document.getElementById("revokeAdminBioBtn");
-        if (revAdmBioBtn) revAdmBioBtn.addEventListener("click", () => revokeBioAction_("__ADMIN__", "Admin"));
+        if (revAdmBioBtn) revAdmBioBtn.addEventListener("click", () => revokeBioAction_("ADMIN_ACCOUNT", "Admin"));
         const logoShapeBtn = document.getElementById("toggleLogoShapeBtn");
         if (logoShapeBtn) logoShapeBtn.addEventListener("click", () => { if (!isAdminUser()) return; state.customLogoShape = state.customLogoShape === "circle" ? "rounded" : "circle"; renderAppLogos(); saveState(); });
         const regTb = document.getElementById("regTableBody");
