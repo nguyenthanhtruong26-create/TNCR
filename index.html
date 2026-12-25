@@ -157,18 +157,27 @@
     .override-box { background: var(--amber-50); border: 1px solid var(--amber-200); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
     .legend { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--slate-100); font-size: 12px; color: var(--slate-600); display: grid; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-    .dot-green { background: var(--emerald-500); } .dot-amber { background: var(--amber-500); } .dot-red { background: var(--rose-600); } .dot-hol { background: #7c3aed; } .dot-tet { background: #dc2626; }
+    .dot-green { background: var(--emerald-500); } .dot-amber { background: var(--amber-500); } .dot-red { background: var(--rose-600); } .dot-hol { background: #7c3aed; } .dot-tet { background: #dc2626; } .dot-sat { background: #cbd5e1; border: 1px solid #64748b; } .dot-sun { background: #fed7aa; border: 1px solid #ea580c; }
     .cal-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
     .weekdays, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
     @media (min-width: 640px) { .weekdays, .cal-grid { gap: 6px; } .container { padding: 0 16px; } }
-    .weekdays { text-align: center; font-size: 12px; font-weight: 700; color: var(--slate-500); margin-bottom: 8px; }
+    .weekdays { text-align: center; font-size: 12px; font-weight: 700; color: var(--slate-600); margin-bottom: 8px; }
+    .weekdays > div { padding: 5px 2px; border-radius: 8px; background: var(--slate-100); }
+    .weekdays > div.wd-sat { background: #e2e8f0; color: #1e3a8a; }
+    .weekdays > div.wd-sun { background: #fed7aa; color: #9a3412; }
     .cal-blank, .day-cell { min-height: 74px; height: auto; border-radius: 10px; }
     @media (min-width: 640px) { .cal-blank, .day-cell { height: 92px; border-radius: 12px; } }
     .cal-blank { background: var(--slate-50); }
     .day-cell { padding: 5px 5px; border: 1px solid var(--slate-200); background: #fff; text-align: left; display: flex; flex-direction: column; justify-content: space-between; width: 100%; min-width: 0; }
-    .day-holiday { background: #f3e8ff; border-color: #c4b5fd; }
-    .day-tet { background: #fef2f2; border-color: #fca5a5; }
+    .day-sat { background: #f1f5f9; border-color: #cbd5e1; }
+    .day-sat .day-num { color: #1d4ed8; }
+    .day-sun { background: #fff7ed; border-color: #fdba74; }
+    .day-sun .day-num { color: #c2410c; }
     .day-has-mine { background: #ecfdf5; border-color: #6ee7b7; }
+    .day-holiday { background: #f3e8ff; border-color: #c4b5fd; }
+    .day-holiday .day-num { color: #5b21b6; }
+    .day-tet { background: #fef2f2; border-color: #fca5a5; }
+    .day-tet .day-num { color: #b91c1c; }
     .day-selected { outline: 2px solid var(--teal-700); border-color: var(--teal-700); }
     .day-top { display: flex; justify-content: space-between; width: 100%; gap: 2px; flex-wrap: wrap; }
     .day-num { font-size: 13px; font-weight: 700; }
@@ -196,21 +205,18 @@
     .leave-panel { background: var(--rose-50); border: 1px solid var(--rose-200); border-radius: 14px; padding: 12px 14px; }
     .leave-grid-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
     .leave-card-item { background: #fff; border: 1px solid var(--rose-200); border-radius: 10px; padding: 8px 10px; font-size: 12.5px; }
-    /* Màu phân biệt T7, CN, Lễ, Tết & 6 nhóm STT (1, 2-5, 6-9, 10-13, 14-17, 18-21) xen kẽ Lạnh-Ấm dịu mắt */
-    .col-sat-head { background: #e2e8f0 !important; color: #334155 !important; }
+    /* Màu phân biệt T7, CN, Lễ, Tết & STT 1 riêng + xen kẽ 2 màu nhạt theo nhóm 4 người */
+    .col-sat-head { background: #cbd5e1 !important; color: #1e3a8a !important; }
     .col-sun-head { background: #fed7aa !important; color: #9a3412 !important; }
     .col-hol-head { background: #ddd6fe !important; color: #4c1d95 !important; }
     .col-tet-head { background: #fecdd3 !important; color: #9f1239 !important; }
     .att-grp-0 td { background: #d1fae5; }
-    .att-grp-1 td { background: #e0f2fe; }
-    .att-grp-2 td { background: #fef3c7; }
-    .att-grp-3 td { background: #ede9fe; }
-    .att-grp-4 td { background: #dcfce7; }
-    .att-grp-5 td { background: #ffe4e6; }
-    .att-cell-sat { background: #e2e8f088 !important; }
-    .att-cell-sun { background: #ffedd5aa !important; }
-    .att-cell-hol { background: #ede9feaa !important; }
-    .att-cell-tet { background: #ffe4e6bb !important; }
+    .att-grp-1 td { background: #eff6ff; }
+    .att-grp-2 td { background: #fefce8; }
+    .att-cell-sat { background: #e2e8f0 !important; }
+    .att-cell-sun { background: #ffedd5 !important; }
+    .att-cell-hol { background: #ede9fe !important; }
+    .att-cell-tet { background: #ffe4e6 !important; }
     .summary-row td { background: #e6f4f1 !important; font-weight: 700; color: #0f4c45; }
     .att-rule-box { background: var(--teal-50); border: 1px solid var(--pos-bd); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; }
     .att-rule-row, .att-rule-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
@@ -395,6 +401,7 @@
           </form>
           <div class="legend">
             <div><span class="dot dot-green"></span> Ngày nhân viên đang chọn đã ĐK</div>
+            <div><span class="dot dot-sat"></span> Thứ 7 (T7) • <span class="dot dot-sun"></span> Chủ nhật (CN)</div>
             <div><span class="dot dot-hol"></span> Lễ VN / Giỗ Tổ • <span class="dot dot-tet"></span> Tết Nguyên Đán (kèm Âm lịch)</div>
           </div>
         </div>
@@ -405,7 +412,7 @@
               <h2 id="calendarTitle">Lịch Đăng Ký Nghỉ Phép</h2>
               <button id="exportRegisterPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Poster Lịch nghỉ</button>
             </div>
-            <div class="weekdays"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+            <div class="weekdays"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="wd-sat">T7</div><div class="wd-sun">CN</div></div>
             <div id="calendarGrid" class="cal-grid"></div>
           </div>
           <div class="card register-footer-submit">
@@ -477,7 +484,7 @@
 
       <section id="tab-attendance" class="card hidden stack">
         <div class="toolbar">
-          <div><h2 id="attHeadingTitle" style="font-size:16px;font-weight:700;">BẢNG CHẤM CÔNG THƯỜNG TRỰC</h2><p class="helper-text">Tách biệt với nhân viên khoa • Hỗ trợ chấm cách 5 ngày, thủ công T16/C16/L16 (đồng bộ 2 chiều Trực 16H ↔ Ra Trực) &amp; T24/C24/L24 (giữ độc lập) • Phân màu T7, CN, Lễ, Tết &amp; 6 nhóm STT.</p></div>
+          <div><h2 id="attHeadingTitle" style="font-size:16px;font-weight:700;">BẢNG CHẤM CÔNG THƯỜNG TRỰC</h2><p class="helper-text">Tách biệt với nhân viên khoa • Hỗ trợ chấm cách 5 ngày, thủ công T16/C16/L16 (đồng bộ 2 chiều Trực 16H ↔ Ra Trực) &amp; T24/C24/L24 (giữ độc lập) • Phân màu T7, CN, Lễ, Tết • STT 1 riêng &amp; xen kẽ 2 màu theo nhóm 4 người.</p></div>
           <div class="date-controls">
             <button id="selectAllVisibleAttBtn" type="button" class="btn btn-slate btn-sm">Chọn tất cả đang lọc</button>
             <button id="clearSelectedAttBtn" type="button" class="btn btn-slate btn-sm">Bỏ chọn</button>
@@ -1901,12 +1908,7 @@
       }
       function getAttRowGroupClass_(stt) {
         if (stt === 1) return "att-grp-0";
-        if (stt >= 2 && stt <= 5) return "att-grp-1";
-        if (stt >= 6 && stt <= 9) return "att-grp-2";
-        if (stt >= 10 && stt <= 13) return "att-grp-3";
-        if (stt >= 14 && stt <= 17) return "att-grp-4";
-        if (stt >= 18 && stt <= 21) return "att-grp-5";
-        return "att-grp-" + ((Math.floor((stt - 2) / 4) % 5) + 1);
+        return (Math.floor((stt - 2) / 4) % 2 === 0) ? "att-grp-1" : "att-grp-2";
       }
       function resolveAutoStamp(y, m, d) { const c = getDayCategory(y, m, d); return c === "holiday" ? "L16" : (c === "weekend" ? "C16" : "T16"); }
       const getRegWeight = r => (r.session === "AM" || r.session === "PM") ? 0.5 : 1;
@@ -1947,7 +1949,10 @@
           const regs = state.registrations.filter(r => r.date === dk && r.status !== "Từ chối");
           const isMine = activeStaff && regs.some(r => r.staff === activeStaff);
           const l = solarToLunarVN(state.year, state.month, d), hol = getVnHolidayInfo(state.year, state.month, d);
+          const wd = new Date(state.year, state.month - 1, d).getDay();
           let cls = "day-cell";
+          if (wd === 6) cls += " day-sat";
+          else if (wd === 0) cls += " day-sun";
           if (hol) cls += hol.type === "tet" ? " day-tet" : " day-holiday";
           else if (isMine) cls += " day-has-mine";
           if (selSet.has(dk)) cls += " day-selected";
