@@ -624,6 +624,314 @@
     }
     .pos-reorder-btn:hover:not(:disabled) { background: var(--teal-700); color: #fff; border-color: var(--teal-700); }
     .pos-reorder-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    /* ==================== V6.7.1: SCIENTIFIC RESPONSIVE LAYOUT & COMPACT 2-ROW HEADER ==================== */
+    header { position: sticky; top: 0; z-index: 35; }
+    .header-inner { display: flex; flex-direction: column; gap: 6px; padding: 7px 0; flex-wrap: nowrap; }
+    .header-top-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; width: 100%; flex-wrap: nowrap; min-width: 0;
+    }
+    .header-top-row .brand {
+      display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto;
+    }
+    .header-top-row .brand > div:last-child { min-width: 0; }
+    .header-top-row .brand h1 {
+      font-size: 15px; font-weight: 800; line-height: 1.18; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-top-row .brand p {
+      font-size: 12px; font-weight: 600; line-height: 1.2; margin-top: 1px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .header-top-row .brand-logo { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; }
+    .header-user-box {
+      display: inline-flex; align-items: center; gap: 7px; padding: 3px 4px 3px 10px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
+      margin-left: 0; flex: 0 1 auto; max-width: 52%; min-width: 0;
+    }
+    .header-user-meta { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; min-width: 0; flex: 1 1 auto; }
+    .header-user-name { font-size: 12.5px; font-weight: 700; color: #fff; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .header-user-sub { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 10px; color: #ccfbf1; white-space: nowrap; }
+    .user-avatar-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
+    .user-avatar-btn { width: 34px; height: 34px; font-size: 12px; }
+    .avatar-mail-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 17px; height: 17px; padding: 0 4px;
+      border-radius: 999px; background: #e11d48; color: #fff; font-size: 10px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid #0a2d2c; box-shadow: 0 1px 4px rgba(0,0,0,0.3); pointer-events: none;
+    }
+    .header-bottom-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; width: 100%; flex-wrap: nowrap;
+      padding-top: 5px; border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .header-status-group {
+      display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; overflow: hidden;
+    }
+    .header-status-group .badge-sync {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      max-width: 100%; padding: 4px 9px; font-size: 11px; flex: 0 1 auto;
+    }
+    .header-quick-group {
+      display: flex; align-items: center; gap: 5px; flex-shrink: 0; margin-left: auto;
+    }
+    .header-icon-btn {
+      position: relative; width: 34px; height: 32px; min-height: 32px; padding: 0;
+      border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .icon-corner-badge {
+      position: absolute; top: -4px; right: -4px; min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px; background: #e11d48; color: #fff; font-size: 9.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 1.5px solid #0a2d2c; pointer-events: none;
+    }
+    .header-tools-btn {
+      min-height: 32px; height: 32px; padding: 0 10px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .header-mini-btn {
+      min-height: 28px; height: 28px; padding: 0 8px; border-radius: 8px;
+      font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+
+    /* Thanh Thống kê cá nhân gọn đẹp ngay đầu trang */
+    .my-year-banner {
+      padding: 9px 13px; border-radius: 13px; gap: 8px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    }
+    .my-year-banner strong { font-size: 13px; }
+    .my-year-stats { gap: 6px; }
+    .stat-pill { padding: 3px 10px; font-size: 11.5px; }
+
+    /* Thanh điều hướng Tab & Bộ chọn Tháng/Năm thẳng hàng 1 dòng */
+    #workspaceToolbar { padding: 10px 12px; gap: 8px; }
+    .date-bar-compact {
+      display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; width: auto; max-width: 100%;
+    }
+    .date-bar-compact .btn { min-height: 33px; padding: 4px 9px; font-size: 12px; flex-shrink: 0; }
+    .date-bar-compact select.inline-select,
+    .date-bar-compact input[type="date"] {
+      min-height: 33px; height: 33px; padding: 4px 7px; font-size: 12.5px; font-weight: 700;
+    }
+    .register-date-slot { padding: 8px 10px; justify-content: space-between; }
+    .register-date-slot .date-bar-compact { width: 100%; justify-content: space-between; }
+
+    /* Lưới biểu mẫu & bộ lọc thẳng hàng thẳng lối */
+    .form-row-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .filter-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; }
+    .list-meta-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .list-meta-bar .list-stats-bar { flex: 1 1 320px; }
+    .list-export-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Sơ đồ vị trí & thanh gập gọn quản lý cấu hình */
+    .assign-actions-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .assign-actions-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .collapsible-panel {
+      background: var(--bg-subtle); border: 1px solid var(--bd-card);
+      border-radius: 12px; padding: 9px 12px;
+    }
+    .collapsible-panel > summary {
+      cursor: pointer; font-size: 13px; font-weight: 700; color: var(--fg-primary);
+      list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      user-select: none;
+    }
+    .collapsible-panel > summary::-webkit-details-marker { display: none; }
+    .collapsible-panel > summary::after {
+      content: "▾"; font-size: 13px; color: var(--fg-secondary); transition: transform 0.16s ease;
+    }
+    .collapsible-panel[open] > summary::after { transform: rotate(180deg); }
+    .collapsible-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--bd-subtle); display: grid; gap: 10px; }
+    .pos-manage-grid {
+      display: grid; grid-template-columns: minmax(140px, 1.3fr) auto minmax(140px, 1.1fr) auto auto;
+      gap: 6px; align-items: center; width: 100%;
+    }
+
+    /* Chấm công: thanh chấm nhanh dạng lưới đều + cố định cột Họ tên khi cuộn ngang */
+    .att-quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: end; }
+    .att-quick-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .att-quick-field > span { font-size: 11px; font-weight: 700; color: var(--fg-secondary); }
+    .att-quick-field select, .att-quick-field input { width: 100% !important; min-height: 34px; }
+    .att-quick-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: space-between; padding-top: 6px; border-top: 1px dashed var(--bd-card); }
+    .att-add-grid { display: grid; grid-template-columns: minmax(140px, 1.2fr) minmax(140px, 1.1fr) auto auto; gap: 6px; align-items: center; }
+
+    /* Sticky cột Họ tên (và STT trên PC) khi cuộn ngang bảng chấm công 31 ngày */
+    .att-sticky-table th, .att-sticky-table td { background-clip: padding-box; }
+    @media (min-width: 640px) {
+      .att-sticky-table thead tr:first-child th:nth-child(1),
+      .att-sticky-table tbody td:nth-child(1) { position: sticky; left: 0; z-index: 4; min-width: 38px; width: 38px; }
+      .att-sticky-table thead tr:first-child th:nth-child(2),
+      .att-sticky-table tbody td:nth-child(2) { position: sticky; left: 38px; z-index: 4; min-width: 64px; width: 64px; }
+      .att-sticky-table thead tr:first-child th:nth-child(3),
+      .att-sticky-table tbody td:nth-child(3) { position: sticky; left: 102px; z-index: 4; min-width: 155px; white-space: nowrap; box-shadow: 2px 0 5px rgba(15, 23, 42, 0.08); }
+      .att-sticky-table thead tr:first-child th:nth-child(1),
+      .att-sticky-table thead tr:first-child th:nth-child(2),
+      .att-sticky-table thead tr:first-child th:nth-child(3) { z-index: 6; }
+    }
+    @media (max-width: 639px) {
+      .att-sticky-table thead tr:first-child th:nth-child(3),
+      .att-sticky-table tbody td:nth-child(3) {
+        position: sticky; left: 0; z-index: 4; max-width: 132px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        box-shadow: 2px 0 6px rgba(15, 23, 42, 0.12);
+      }
+      .att-sticky-table thead tr:first-child th:nth-child(3) { z-index: 6; }
+    }
+
+    /* Tab Danh sách nhân viên: lưới thêm nhân viên 5 cột thẳng hàng */
+    .staff-add-grid {
+      display: grid; grid-template-columns: 120px minmax(170px, 1.3fr) minmax(150px, 1.1fr) 115px auto;
+      gap: 8px; align-items: center;
+    }
+    .staff-add-grid .quota-inline-wrap {
+      display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: var(--teal-900); white-space: nowrap;
+    }
+    .staff-add-grid .quota-inline-wrap input { width: 58px !important; }
+    html[data-theme="dark"] .staff-add-grid .quota-inline-wrap { color: #99f6e4; }
+
+    /* Popup Tài khoản cá nhân: nút Hộp thư nổi bật */
+    .prof-mail-btn {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+      padding: 10px 13px; border-radius: 11px; font-size: 13.5px; font-weight: 700;
+      background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200);
+      margin-bottom: 12px;
+    }
+    .prof-mail-btn:hover { filter: brightness(0.97); }
+    html[data-theme="dark"] .prof-mail-btn { background: #142847; color: #93c5fd; border-color: #294c7a; }
+
+    /* Desktop grids */
+    @media (min-width: 1024px) {
+      .positions-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .positions-board { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    /* Responsive iPhone & Mobile (< 640px) chuẩn thẳng hàng, không tràn, không lệch */
+    @media (max-width: 639px) {
+      .header-inner { gap: 5px; padding: 6px 0; }
+      .header-top-row .brand { gap: 7px; }
+      .header-top-row .brand-logo { width: 32px; height: 32px; font-size: 12px; }
+      .header-top-row .brand h1 { font-size: 13px; }
+      .header-top-row .brand p { font-size: 10.5px; }
+      .header-user-box { padding: 2px 3px 2px 8px; gap: 5px; max-width: 49%; }
+      .header-user-name { font-size: 11.5px; }
+      .header-user-sub { font-size: 9.5px; gap: 3px; }
+      .user-avatar-btn { width: 30px; height: 30px; font-size: 11px; }
+      .header-status-group .badge-sync { font-size: 10.5px; padding: 3px 8px; }
+      .header-icon-btn { width: 32px; height: 30px; min-height: 30px; font-size: 14px; }
+      .header-tools-btn { height: 30px; min-height: 30px; padding: 0 9px; font-size: 11.5px; }
+
+      .date-bar-compact { width: 100%; justify-content: space-between; gap: 4px; }
+      .date-bar-compact select.inline-select { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 4px 5px; }
+      .date-bar-compact input[type="date"] { flex: 1 1 0; min-width: 0; font-size: 12px; padding: 4px 6px; }
+      .date-bar-compact .btn { padding: 4px 8px; font-size: 11.5px; }
+
+      .filter-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-grid-3 input { grid-column: 1 / -1; max-width: 100% !important; }
+      .list-export-btns { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .list-export-btns .btn { width: 100%; }
+
+      .assign-actions-group { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .assign-actions-group .btn { width: 100%; }
+      .pos-manage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pos-manage-grid #newPositionNameInput { grid-column: 1 / -1; }
+      .pos-manage-grid #reorderPositionsBtn { grid-column: 1 / -1; }
+
+      .att-add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .att-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .att-quick-actions { flex-direction: column; align-items: stretch; }
+      .att-quick-actions .btn { width: 100%; }
+
+      .staff-add-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .staff-add-grid #addStaffBtn { grid-column: 1 / -1; width: 100%; }
+    }
+
+    /* ==================== V6.8: ĐỔI TRỰC (3 KIỂU), SỔ NGÀY BÙ & + HIỆN NV RA TRỰC ==================== */
+    .pop-ratruc-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 9px;
+      background: var(--rose-50); border: 1px solid var(--rose-200);
+      font-size: 12.5px; font-weight: 700; color: var(--rose-800); cursor: pointer; white-space: nowrap;
+    }
+    .pop-ratruc-toggle input { width: 16px; height: 16px; accent-color: var(--rose-600); }
+    .assign-swap-note-banner {
+      background: var(--amber-50); border: 1px solid var(--amber-200); border-radius: 12px;
+      padding: 9px 12px; font-size: 12.5px; color: var(--amber-900); display: grid; gap: 5px;
+    }
+    .v68-subtabs {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      background: var(--bg-subtle); border: 1px solid var(--bd-card); padding: 4px;
+      border-radius: 11px; margin-bottom: 12px;
+    }
+    .v68-subtab-btn {
+      padding: 8px 10px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      background: transparent; color: var(--fg-secondary); display: inline-flex;
+      align-items: center; justify-content: center; gap: 6px;
+    }
+    .v68-subtab-btn.active {
+      background: var(--teal-700); color: #ffffff; box-shadow: 0 1px 4px rgba(15, 118, 110, 0.28);
+    }
+    .swap-mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+    @media (max-width: 560px) { .swap-mode-grid { grid-template-columns: 1fr; } }
+    .swap-mode-btn {
+      padding: 8px 9px; border-radius: 10px; font-size: 12px; font-weight: 700; text-align: left;
+      background: var(--bg-subtle); color: var(--fg-primary); border: 1.5px solid var(--bd-card);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .swap-mode-btn small { font-size: 10.5px; font-weight: 500; color: var(--fg-secondary); line-height: 1.25; }
+    .swap-mode-btn.active { background: var(--teal-50); border-color: var(--teal-600); color: var(--teal-900); }
+    html[data-theme="dark"] .swap-mode-btn.active { background: #143638; border-color: #2dd4bf; color: #ccfbf1; }
+    html[data-theme="dark"] .swap-mode-btn.active small { color: #99f6e4; }
+    .swap-date-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .swap-date-chip {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: var(--blue-50); color: var(--blue-700); border: 1px solid var(--blue-200);
+    }
+    .swap-date-chip:hover { filter: brightness(0.95); }
+    .swap-conflict-box {
+      padding: 9px 11px; border-radius: 10px; font-size: 12px; margin-bottom: 10px;
+      background: var(--amber-50); border: 1px solid var(--amber-200); color: var(--amber-900);
+      display: grid; gap: 4px;
+    }
+    .swap-card {
+      border: 1px solid var(--bd-card); border-radius: 12px; padding: 10px 12px;
+      background: var(--bg-card); display: grid; gap: 6px; font-size: 12.5px;
+    }
+    .swap-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+    .swap-card-actions { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--bd-subtle); }
+    .comp-summary-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
+    }
+    .comp-stat-box {
+      padding: 8px 10px; border-radius: 11px; background: var(--bg-subtle); border: 1px solid var(--bd-card);
+      text-align: center;
+    }
+    .comp-stat-box .lbl { font-size: 11px; font-weight: 600; color: var(--fg-secondary); }
+    .comp-stat-box .val { font-size: 17px; font-weight: 800; color: var(--fg-primary); margin-top: 2px; }
+    .comp-quick-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .comp-quick-btn {
+      font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 8px;
+      background: var(--teal-50); color: var(--teal-900); border: 1px solid var(--pos-bd);
+    }
+    .comp-quick-btn:hover { background: var(--teal-700); color: #fff; }
+    html[data-theme="dark"] .comp-quick-btn { background: #143638; color: #99f6e4; border-color: #24575c; }
+    .comp-warn-inline {
+      padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      background: var(--amber-50); border: 1px solid var(--amber-200); color: var(--amber-900);
+      margin: -4px 0 10px;
+    }
+    .comp-ok-inline {
+      padding: 7px 10px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--blue-700);
+      margin: -4px 0 10px;
+    }
+    .reg-card-head-row {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+      gap: 8px; border-bottom: 1px solid var(--bd-subtle); padding-bottom: 10px; margin-bottom: 12px;
+    }
+
   </style>
 </head>
 <body>
@@ -704,37 +1012,38 @@
   <div id="appShell" class="hidden">
     <header id="appHeader">
       <div class="container header-inner">
-        <div class="brand">
-          <div id="brandLogoBox" class="brand-logo">TN</div>
-          <div>
-            <h1>Bệnh Viện Chợ Rẫy</h1>
-            <p id="headerStaffCount">Khoa Ngoại Tiết Niệu</p>
-          </div>
-        </div>
-        <div class="header-right-wrap">
-          <div class="header-actions">
-            <span id="syncStatusBadge" class="badge badge-sync">Đang kết nối Sheet...</span>
-            <button id="enablePushBtn" type="button" class="btn btn-ghost btn-sm">🔔 Bật Push</button>
-            <button id="openOnlineBtn" type="button" class="btn btn-ghost btn-sm hidden">🟢 Online <span id="onlineCountBadge" class="comm-badge" style="background:#10b981;">0</span></button>
-            <button id="openNotifBtn" type="button" class="btn btn-ghost btn-sm"><span class="bell-icon" aria-hidden="true">🔔</span> Thông báo <span id="notifBadge" class="comm-badge hidden">0</span></button>
-            <button id="openMailBtn" type="button" class="btn btn-ghost btn-sm">💬 Hộp thư <span id="mailBadge" class="comm-badge hidden">0</span></button>
-            <button id="headerToolsMenuBtn" type="button" class="btn btn-ghost btn-sm">⚙ Tiện ích</button>
-            <button id="openAiBtn" type="button" class="btn btn-ghost btn-sm">✨ AI Gemini</button>
-            <div id="headerThemeSwitcher" class="theme-seg" role="group" aria-label="Chế độ giao diện Sáng/Tối/Tự động">
-              <button type="button" class="theme-seg-btn" data-ui-theme="light" title="Giao diện Sáng dịu mắt">☀<span class="th-lbl"> Sáng</span></button>
-              <button type="button" class="theme-seg-btn" data-ui-theme="dark" title="Giao diện Tối trực đêm">🌙<span class="th-lbl"> Tối</span></button>
-              <button type="button" class="theme-seg-btn" data-ui-theme="auto" title="Tự động theo hệ thống">💻<span class="th-lbl"> Tự động</span></button>
+        <div class="header-top-row">
+          <div class="brand">
+            <div id="brandLogoBox" class="brand-logo">TN</div>
+            <div>
+              <h1>Bệnh Viện Chợ Rẫy</h1>
+              <p id="headerStaffCount">Khoa Ngoại Tiết Niệu</p>
             </div>
           </div>
-          <div id="headerUserBox" class="header-user-box" role="button" tabindex="0" title="Nhấn để đổi logo cá nhân, cập nhật MSNV hoặc Đăng xuất">
+          <div id="headerUserBox" class="header-user-box" role="button" tabindex="0" title="Tài khoản cá nhân, Hộp thư &amp; Giao diện Sáng/Tối">
             <div class="header-user-meta">
               <div id="headerUserName" class="header-user-name">Tài khoản</div>
               <div class="header-user-sub">
-                <span id="roleBadge" class="badge badge-staff" style="padding:1px 7px;font-size:10px;">NV</span>
+                <span id="roleBadge" class="badge badge-staff" style="padding:1px 6px;font-size:9.5px;">NV</span>
                 <span id="headerUserCode"></span>
               </div>
             </div>
-            <button id="userAvatarBtn" type="button" class="user-avatar-btn" aria-label="Tài khoản cá nhân">NV</button>
+            <span class="user-avatar-wrap">
+              <button id="userAvatarBtn" type="button" class="user-avatar-btn" aria-label="Tài khoản cá nhân">NV</button>
+              <span id="mailBadge" class="avatar-mail-badge hidden" title="Tin nhắn chưa đọc">0</span>
+            </span>
+          </div>
+        </div>
+        <div class="header-bottom-row">
+          <div class="header-status-group">
+            <span id="syncStatusBadge" class="badge badge-sync">Đang kết nối Sheet...</span>
+            <button id="enablePushBtn" type="button" class="btn btn-ghost header-mini-btn" title="Bật thông báo đẩy OneSignal">🔔 Push</button>
+            <button id="openOnlineBtn" type="button" class="btn btn-ghost header-mini-btn hidden" title="Người dùng đang trực tuyến">🟢 <span id="onlineCountBadge" class="comm-badge" style="background:#10b981;">0</span></button>
+          </div>
+          <div class="header-quick-group">
+            <button id="openAiBtn" type="button" class="btn btn-ghost header-icon-btn" title="Trợ lý AI Gemini" aria-label="Trợ lý AI Gemini">✨</button>
+            <button id="openNotifBtn" type="button" class="btn btn-ghost header-icon-btn" title="Thông báo khoa" aria-label="Thông báo khoa"><span class="bell-icon" aria-hidden="true">🔔</span><span id="notifBadge" class="icon-corner-badge hidden">0</span></button>
+            <button id="headerToolsMenuBtn" type="button" class="btn btn-ghost header-tools-btn" title="Tiện ích hệ thống">⚙ <span class="tools-lbl">Tiện ích</span></button>
           </div>
         </div>
       </div>
@@ -742,6 +1051,16 @@
     </header>
 
     <main class="container stack">
+      <section id="myYearBanner" class="my-year-banner hidden">
+        <div><strong id="myYearTitle">Thống kê nghỉ phép cá nhân</strong></div>
+        <div class="my-year-stats">
+          <span class="stat-pill">Phép (P): <span id="myYearP">0</span>/<span id="myYearMaxP">20</span></span>
+          <span class="stat-pill">Bù (B): <span id="myYearB">0</span> / Quỹ <span id="myYearCompEarned">0</span> (Còn <strong id="myYearCompRem">0</strong>)</span>
+          <span class="stat-pill" style="background:var(--teal-700);color:#fff;">Tổng năm: <span id="myYearTotal">0</span></span>
+          <button id="bannerCompLeaveBtn" type="button" class="btn btn-amber btn-xs" style="border-radius:999px;">➕ Khai báo bù</button>
+        </div>
+      </section>
+
       <div id="workspaceToolbar" class="card toolbar">
         <div class="tab-group">
           <button type="button" data-tab="register" class="tab-btn active">Đăng ký phép</button>
@@ -751,13 +1070,13 @@
           <button id="summaryTabBtn" type="button" data-tab="summary" class="tab-btn">Danh sách nhân viên</button>
           <button id="adminManageTabBtn" type="button" data-tab="admin" class="tab-btn hidden">Quản trị &amp; Phân quyền ĐDT</button>
         </div>
-        <div id="globalDateControls" class="date-controls">
-          <button id="prevMonthBtn" type="button" class="btn btn-slate btn-sm">◀ Tháng trước</button>
-          <select id="monthSelect" class="inline-select"></select>
-          <select id="yearSelect" class="inline-select"></select>
-          <button id="currMonthBtn" type="button" class="btn btn-slate btn-sm">Hiện tại</button>
-          <button id="nextMonthBtn" type="button" class="btn btn-slate btn-sm">Tháng sau ▶</button>
-          <button id="refreshDataBtn" type="button" class="btn btn-blue btn-sm">🔄 Làm mới</button>
+        <div id="globalDateControls" class="date-bar-compact">
+          <button id="prevMonthBtn" type="button" class="btn btn-slate btn-sm" title="Tháng trước" aria-label="Tháng trước">◀</button>
+          <select id="monthSelect" class="inline-select" aria-label="Chọn tháng"></select>
+          <select id="yearSelect" class="inline-select" aria-label="Chọn năm"></select>
+          <button id="nextMonthBtn" type="button" class="btn btn-slate btn-sm" title="Tháng sau" aria-label="Tháng sau">▶</button>
+          <button id="currMonthBtn" type="button" class="btn btn-slate btn-sm" title="Về tháng hiện tại">Hôm nay</button>
+          <button id="refreshDataBtn" type="button" class="btn btn-blue btn-sm" title="Làm mới dữ liệu từ Sheet" aria-label="Làm mới">🔄</button>
         </div>
       </div>
 
@@ -766,17 +1085,23 @@
 
       <section id="tab-register" class="main-grid">
         <div class="card">
-          <div style="border-bottom:1px solid var(--slate-100);padding-bottom:10px;margin-bottom:14px;">
-            <h2 style="font-size:16px;font-weight:700;">Phiếu đăng ký nghỉ phép / bù</h2>
-            <p class="helper-text">Chọn nhiều ngày trên lịch • Định mức năm <strong id="maxAnnualLeaveHintYear">2026</strong>: <strong id="maxAnnualLeaveHint">20</strong> ngày phép (P) / năm (khóa cứng khi vượt).</p>
+          <div class="reg-card-head-row">
+            <div>
+              <h2 style="font-size:16px;font-weight:700;">Phiếu đăng ký nghỉ phép / bù</h2>
+              <p class="helper-text">Chọn nhiều ngày trên lịch • Định mức năm <strong id="maxAnnualLeaveHintYear">2026</strong>: <strong id="maxAnnualLeaveHint">20</strong> ngày phép (P) / năm (khóa cứng P, không khóa cứng B).</p>
+            </div>
+            <button id="openCompLeaveBtn" type="button" class="btn btn-amber btn-sm">➕ Cập nhật ngày bù</button>
           </div>
           <form id="leaveForm" novalidate>
             <div id="staffSearchWrap" class="field hidden"><label for="staffSearch">Tìm nhanh nhân viên</label><input id="staffSearch" type="text" placeholder="Gõ tên không dấu hoặc MSNV..." /></div>
             <div class="field"><label for="staffSelect">Họ và tên nhân viên <span class="req">*</span></label><select id="staffSelect"></select></div>
-            <div class="field"><label for="leaveTypeSelect">Loại nghỉ <span class="req">*</span></label><select id="leaveTypeSelect"><option value="P">Nghỉ phép (P)</option><option value="NB">Nghỉ bù (B)</option></select></div>
-            <div class="field"><label for="leaveSessionSelect">Thời gian nghỉ <span class="req">*</span></label><select id="leaveSessionSelect"><option value="FULL" selected>Cả ngày (1.0)</option><option value="AM">Nửa ngày — Sáng (0.5)</option><option value="PM">Nửa ngày — Chiều (0.5)</option></select></div>
+            <div class="form-row-2col">
+              <div class="field"><label for="leaveTypeSelect">Loại nghỉ <span class="req">*</span></label><select id="leaveTypeSelect"><option value="P">Nghỉ phép (P)</option><option value="NB">Nghỉ bù (B)</option></select></div>
+              <div class="field"><label for="leaveSessionSelect">Thời gian nghỉ <span class="req">*</span></label><select id="leaveSessionSelect"><option value="FULL" selected>Cả ngày (1.0)</option><option value="AM">Sáng (0.5)</option><option value="PM">Chiều (0.5)</option></select></div>
+            </div>
+            <div id="compLeaveBalanceHint" class="hidden"></div>
             <div class="field"><label>Các ngày đã chọn (<span id="multiDateCount">0</span>)</label><div id="multiDateChips" class="pos-chip-grid"></div></div>
-            <div class="field"><label for="reasonInput">Lý do / Ghi chú</label><textarea id="reasonInput" rows="2"></textarea></div>
+            <div class="field"><label for="reasonInput">Lý do / Ghi chú</label><textarea id="reasonInput" rows="2" placeholder="Nhập lý do ngắn (nếu có)..."></textarea></div>
             <div id="adminOverrideWrap" class="override-box hidden"><label><input id="adminOverrideCheck" type="checkbox" style="width:auto;" /> Duyệt ngay (ĐDT/Admin — vẫn khóa cứng theo định mức năm)</label></div>
           </form>
           <div class="legend">
@@ -790,7 +1115,7 @@
             <div id="registerDateSlot" class="register-date-slot"></div>
             <div class="cal-header">
               <h2 id="calendarTitle">Lịch Đăng Ký Nghỉ Phép</h2>
-              <button id="exportRegisterPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Lịch Nghỉ</button>
+              <button id="exportRegisterPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh</button>
             </div>
             <div class="weekdays"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div class="wd-sat">T7</div><div class="wd-sun">CN</div></div>
             <div id="calendarGrid" class="cal-grid"></div>
@@ -811,54 +1136,64 @@
       <div id="marqueeSlotBottom" class="marquee-slot hidden"></div>
 
       <section id="tab-list" class="card hidden stack">
-        <div class="toolbar">
-          <div><h2 style="font-size:16px;font-weight:700;">Danh sách đăng ký nghỉ phép</h2><p class="helper-text">Mỗi ngày có màu nền pastel dịu mắt riêng • Đơn <strong>Đã duyệt</strong> chỉ ĐDT/Admin mới sửa/xóa được.</p></div>
-          <div class="date-controls">
-            <select id="listScopeSelect" class="inline-select"><option value="year" selected>Cả năm</option><option value="month">Tháng đang chọn</option></select>
-            <select id="listPosterStaffSelect" class="inline-select"><option value="">Xuất ảnh: Tất cả NV</option></select>
-            <input id="listFilterInput" type="text" placeholder="Tìm tên, MSNV hoặc ngày..." style="max-width:210px;" />
-            <button id="exportListPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Danh Sách</button>
-            <button id="exportListExcelBtn" type="button" class="btn btn-primary btn-sm hidden">📊 Xuất Excel Danh sách</button>
+        <div>
+          <h2 style="font-size:16px;font-weight:700;">Danh sách đăng ký nghỉ phép</h2>
+          <p class="helper-text">Mỗi ngày có màu nền pastel dịu mắt riêng • Đơn <strong>Đã duyệt</strong> chỉ ĐDT/Admin mới sửa/xóa được.</p>
+        </div>
+        <div class="filter-grid-3">
+          <select id="listScopeSelect" aria-label="Phạm vi xem"><option value="year" selected>Cả năm</option><option value="month">Tháng đang chọn</option></select>
+          <select id="listPosterStaffSelect" aria-label="Lọc nhân viên"><option value="">Xuất ảnh: Tất cả NV</option></select>
+          <input id="listFilterInput" type="text" placeholder="🔍 Tìm tên, MSNV hoặc ngày..." />
+        </div>
+        <div class="list-meta-bar">
+          <div id="listStatsBar" class="list-stats-bar">Tổng hợp: 0 đơn hợp lệ • 0 nhân viên đã đăng ký</div>
+          <div class="list-export-btns">
+            <button id="exportListPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh</button>
+            <button id="exportListExcelBtn" type="button" class="btn btn-primary btn-sm hidden">📊 Xuất Excel</button>
           </div>
         </div>
-        <div id="listStatsBar" class="list-stats-bar">Tổng hợp: 0 đơn hợp lệ • 0 nhân viên đã đăng ký</div>
         <div class="table-wrap"><table><thead><tr><th>STT</th><th>Ngày nghỉ</th><th>Thứ tự ngày</th><th>Họ và tên</th><th>Loại &amp; 0.5</th><th>Lý do</th><th>Trạng thái</th><th class="text-right">Thao tác</th></tr></thead><tbody id="regTableBody"></tbody></table></div>
       </section>
 
       <section id="tab-assign" class="hidden stack">
         <div class="card toolbar">
           <div><h2 style="font-size:16px;font-weight:700;">Sơ đồ vị trí việc làm</h2><p id="assignHeaderSub" class="helper-text">Chế độ xem lịch phân công vị trí làm việc trong ngày.</p></div>
-          <div class="date-controls">
-            <button id="prevWorkDateBtn" type="button" class="btn btn-slate btn-sm">◀ Hôm qua</button>
-            <input id="assignWorkDateInput" type="date" style="width:auto;" />
+          <div class="date-bar-compact">
+            <button id="prevWorkDateBtn" type="button" class="btn btn-slate btn-sm" title="Hôm qua" aria-label="Hôm qua">◀</button>
+            <input id="assignWorkDateInput" type="date" aria-label="Ngày phân công" />
+            <button id="nextWorkDateBtn" type="button" class="btn btn-slate btn-sm" title="Ngày mai" aria-label="Ngày mai">▶</button>
             <button id="todayWorkDateBtn" type="button" class="btn btn-slate btn-sm">Hôm nay</button>
-            <button id="nextWorkDateBtn" type="button" class="btn btn-slate btn-sm">Ngày mai ▶</button>
           </div>
         </div>
-        <div class="card">
-          <div class="toolbar" style="margin-bottom:10px;">
-            <div id="posManageRow" class="pos-manage-row hidden">
-              <input id="newPositionNameInput" type="text" placeholder="Tên vị trí mới..." />
-              <button id="addPositionBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vị trí</button>
-              <select id="removePositionSelect" class="inline-select"></select>
-              <button id="removePositionBtn" type="button" class="btn btn-rose btn-sm">− Bớt vị trí</button>
-              <button id="reorderPositionsBtn" type="button" class="btn btn-indigo btn-sm">↕ Sắp xếp vị trí</button>
-            </div>
-            <div class="date-controls">
-              <button id="loadTruc16CycleBtn" type="button" class="btn btn-amber btn-sm hidden">🔄 Nạp tua Trực 16H (cách 5 ngày)</button>
+        <div class="card stack">
+          <div class="assign-actions-bar" style="margin-bottom:0;">
+            <div class="assign-actions-group">
+              <button id="saveAssignTopBtn" type="button" class="btn btn-primary btn-sm hidden">💾 Lưu phân công</button>
+              <button id="loadTruc16CycleBtn" type="button" class="btn btn-amber btn-sm hidden">🔄 Nạp tua 16H (5 ngày)</button>
+              <button id="openDutySwapBtn" type="button" class="btn btn-indigo btn-sm">🔁 Đổi trực <span id="dutySwapBadge" class="comm-badge hidden">0</span></button>
               <button id="exportAssignPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Phân Công</button>
-              <button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm hidden">Xóa phân công ngày</button>
+              <button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm hidden">🗑 Xóa ngày</button>
             </div>
           </div>
+          <details id="posManageDetails" class="collapsible-panel hidden">
+            <summary><span>⚙ Quản lý danh sách vị trí (Thêm / Bớt / Sắp xếp)</span></summary>
+            <div class="collapsible-body">
+              <div id="posManageRow" class="pos-manage-grid">
+                <input id="newPositionNameInput" type="text" placeholder="Tên vị trí mới..." />
+                <button id="addPositionBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vị trí</button>
+                <select id="removePositionSelect" aria-label="Chọn vị trí để bớt"></select>
+                <button id="removePositionBtn" type="button" class="btn btn-rose btn-sm">− Bớt vị trí</button>
+                <button id="reorderPositionsBtn" type="button" class="btn btn-indigo btn-sm">↕ Sắp xếp vị trí</button>
+              </div>
+            </div>
+          </details>
+          <div id="assignSwapReminderBox" class="assign-swap-note-banner hidden"></div>
           <div id="positionsBoard" class="positions-board"></div>
         </div>
         <div class="card">
           <div class="toolbar" style="margin-bottom:10px;">
             <h3 style="font-size:15px;font-weight:700;">Tổng hợp vị trí theo nhân viên trong ngày</h3>
-            <div class="date-controls">
-              <button id="saveAssignTopBtn" type="button" class="btn btn-primary btn-sm hidden">💾 Lưu phân công</button>
-              <input id="assignMatrixSearch" type="text" placeholder="Tìm tên hoặc MSNV..." style="max-width:220px;" />
-            </div>
+            <input id="assignMatrixSearch" type="text" placeholder="🔍 Tìm tên hoặc MSNV..." style="max-width:260px;" />
           </div>
           <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Nghỉ</th><th class="text-center">Số vị trí</th><th>Các vị trí &amp; ghi chú</th></tr></thead><tbody id="assignMatrixBody"></tbody></table></div>
         </div>
@@ -867,72 +1202,92 @@
 
       <section id="tab-attendance" class="card hidden stack">
         <div class="toolbar">
-          <div><h2 id="attHeadingTitle" style="font-size:16px;font-weight:700;">BẢNG CHẤM CÔNG THƯỜNG TRỰC</h2><p class="helper-text">Tách biệt với nhân viên khoa • Bấm <strong>▲ ▼</strong> hoặc nhấn trực tiếp vào <strong>số STT</strong> để di chuyển vị trí nhân viên (tự cập nhật màu nhóm 4 người) • Đồng bộ 2 chiều *16 ↔ Trực 16H ↔ Ra Trực.</p></div>
+          <div><h2 id="attHeadingTitle" style="font-size:16px;font-weight:700;">BẢNG CHẤM CÔNG THƯỜNG TRỰC</h2><p class="helper-text">Bấm <strong>▲ ▼</strong> hoặc <strong>số STT</strong> để đổi vị trí • Cột <strong>Họ tên</strong> cố định khi cuộn ngang • Đồng bộ 2 chiều *16 ↔ Trực 16H ↔ Ra Trực.</p></div>
           <div class="date-controls">
-            <button id="selectAllVisibleAttBtn" type="button" class="btn btn-slate btn-sm">Chọn tất cả đang lọc</button>
+            <button id="selectAllVisibleAttBtn" type="button" class="btn btn-slate btn-sm">Chọn đang lọc</button>
             <button id="clearSelectedAttBtn" type="button" class="btn btn-slate btn-sm">Bỏ chọn</button>
-            <button id="saveAttBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Xuất Sheet DD</button>
+            <button id="attDutySwapShortcutBtn" type="button" class="btn btn-indigo btn-sm">🔁 Phiếu đổi trực <span id="attDutySwapBadge" class="comm-badge hidden">0</span></button>
+            <button id="saveAttBtn" type="button" class="btn btn-primary btn-sm">💾 Lưu &amp; Xuất Sheet DD</button>
           </div>
         </div>
         <div class="att-rule-box">
-          <div class="att-rule-row">
-            <div class="att-rule-group">
-              <input id="addAttStaffName" type="text" placeholder="Họ tên NV chấm công..." style="width:185px;" />
-              <input id="addAttStaffTitle" type="text" placeholder="Chức danh..." style="width:175px;" />
-              <button id="addAttStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm CC</button>
-              <button id="removeCheckedStaffBtn" type="button" class="btn btn-rose btn-sm">− Bớt đã tích</button>
-            </div>
-            <input id="attSearchInput" type="text" placeholder="Tìm NV chấm công..." style="width:190px;" />
-          </div>
-          <div class="att-rule-row">
-            <div class="att-rule-group">
-              <select id="attStampSelect" class="inline-select">
+          <div class="att-quick-grid">
+            <label class="att-quick-field">
+              <span>Ký hiệu chấm</span>
+              <select id="attStampSelect">
                 <option value="AUTO_BY_DAY" selected>Tự động (T16 / C16 / L16)</option>
                 <option value="T16">T16</option><option value="C16">C16</option><option value="L16">L16</option>
                 <option value="T24">T24</option><option value="C24">C24</option><option value="L24">L24</option>
                 <option value="P">P</option><option value="B">B</option><option value="">(Xóa)</option>
               </select>
-              <span>Từ ngày:</span><input id="attStartDay" type="number" min="1" max="31" value="1" class="inline-num" />
-              <span>Lặp cách:</span>
-              <select id="attRepeatStep" class="inline-select">
+            </label>
+            <label class="att-quick-field">
+              <span>Từ ngày</span>
+              <input id="attStartDay" type="number" min="1" max="31" value="1" />
+            </label>
+            <label class="att-quick-field">
+              <span>Chu kỳ lặp</span>
+              <select id="attRepeatStep">
                 <option value="0">1 ô</option><option value="1">1 ngày</option><option value="5" selected>Cách 5 ngày</option>
               </select>
-              <button id="manageHolidaysBtn" type="button" class="btn btn-slate btn-sm">Lễ / Tết</button>
-            </div>
-            <div class="att-rule-group">
-              <select id="attMultiMonthCount" class="inline-select">
+            </label>
+            <label class="att-quick-field">
+              <span>Số tháng áp dụng</span>
+              <select id="attMultiMonthCount">
                 <option value="1">1 tháng</option><option value="3" selected>3 tháng</option><option value="6">6 tháng</option><option value="12">12 tháng</option>
               </select>
-              <select id="attMultiMonthMode" class="inline-select">
+            </label>
+            <label class="att-quick-field">
+              <span>Chế độ qua tháng</span>
+              <select id="attMultiMonthMode">
                 <option value="continuous" selected>Lặp liên tục qua tháng</option><option value="per_month">Lặp lại từ đầu tháng</option>
               </select>
-              <button id="applyMultiMonthAttBtn" type="button" class="btn btn-primary btn-sm">Áp dụng nhiều tháng / năm</button>
-            </div>
+            </label>
+            <label class="att-quick-field">
+              <span>Tìm nhanh NV chấm công</span>
+              <input id="attSearchInput" type="text" placeholder="🔍 Gõ tên không dấu..." />
+            </label>
+          </div>
+          <div class="att-quick-actions">
+            <button id="manageHolidaysBtn" type="button" class="btn btn-slate btn-sm">📅 Quản lý Lễ / Tết</button>
+            <button id="applyMultiMonthAttBtn" type="button" class="btn btn-primary btn-sm">⚡ Áp dụng chấm nhiều tháng / năm</button>
           </div>
         </div>
-        <div class="table-wrap"><table><thead id="attTableHead"></thead><tbody id="attTableBody"></tbody><tfoot id="attTableFoot"></tfoot></table></div>
+        <details class="collapsible-panel">
+          <summary><span>👤 Quản lý nhân sự chấm công (+ Thêm / − Bớt nhân viên CC)</span></summary>
+          <div class="collapsible-body">
+            <div class="att-add-grid">
+              <input id="addAttStaffName" type="text" placeholder="Họ tên NV chấm công..." />
+              <input id="addAttStaffTitle" type="text" placeholder="Chức danh..." />
+              <button id="addAttStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm CC</button>
+              <button id="removeCheckedStaffBtn" type="button" class="btn btn-rose btn-sm">− Bớt đã tích</button>
+            </div>
+          </div>
+        </details>
+        <div class="table-wrap"><table class="att-sticky-table"><thead id="attTableHead"></thead><tbody id="attTableBody"></tbody><tfoot id="attTableFoot"></tfoot></table></div>
       </section>
 
       <section id="tab-summary" class="card hidden stack">
         <div class="toolbar">
           <div>
             <h2 style="font-size:16px;font-weight:700;">Danh sách nhân viên khoa</h2>
-            <p class="helper-text">Đang xem &amp; điều chỉnh định mức phép (P) năm <strong id="summaryQuotaYearLabel">2026</strong> • Admin &amp; ĐDT có thể bấm <strong>▲ ▼</strong> hoặc nhấn <strong>số STT</strong> để sắp xếp thứ tự nhân viên toàn khoa.</p>
+            <p class="helper-text">Định mức phép (P) năm <strong id="summaryQuotaYearLabel">2026</strong> • Admin &amp; ĐDT bấm <strong>▲ ▼</strong> hoặc <strong>số STT</strong> để sắp xếp thứ tự toàn khoa.</p>
           </div>
           <div class="date-controls">
+            <input id="summarySearchInput" type="text" placeholder="🔍 Tìm tên hoặc MSNV..." style="max-width:220px;" />
             <button id="toggleSummaryForStaffBtn" type="button" class="btn btn-slate btn-sm hidden">👁 Nhân viên: Đang ẩn</button>
-            <input id="summarySearchInput" type="text" placeholder="Tìm tên hoặc MSNV..." style="max-width:240px;" />
-            <button id="exportSummaryExcelBtn" type="button" class="btn btn-primary btn-sm hidden">📊 Xuất Excel Phép (Tháng &amp; Năm)</button>
+            <button id="summaryCompLeaveBtn" type="button" class="btn btn-amber btn-sm hidden">➕ Sổ ngày bù</button>
+            <button id="exportSummaryExcelBtn" type="button" class="btn btn-primary btn-sm hidden">📊 Xuất Excel Phép</button>
           </div>
         </div>
-        <div id="managerStaffTools" class="staff-mgr-bar hidden">
-          <input id="newStaffCodeInput" type="text" maxlength="24" placeholder="Mã số nhân viên..." style="max-width:135px;" />
-          <input id="newStaffNameInput" type="text" placeholder="Họ và tên nhân viên mới..." style="max-width:215px;" />
-          <input id="newStaffTitleInput" type="text" placeholder="Chức danh (vd: Điều dưỡng hạng III)..." style="max-width:205px;" />
-          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:var(--teal-900);">Phép (P): <input id="newStaffQuotaInput" type="number" min="0" max="60" step="0.5" value="14" class="inline-num" style="width:62px;" title="Số ngày phép mặc định cho nhân viên mới (14 ngày)" /></label>
+        <div id="managerStaffTools" class="staff-mgr-bar staff-add-grid hidden">
+          <input id="newStaffCodeInput" type="text" maxlength="24" placeholder="MSNV..." />
+          <input id="newStaffNameInput" type="text" placeholder="Họ và tên nhân viên mới..." />
+          <input id="newStaffTitleInput" type="text" placeholder="Chức danh (vd: ĐD hạng III)..." />
+          <label class="quota-inline-wrap">Phép (P): <input id="newStaffQuotaInput" type="number" min="0" max="60" step="0.5" value="14" class="inline-num" title="Số ngày phép mặc định cho nhân viên mới (14 ngày)" /></label>
           <button id="addStaffBtn" type="button" class="btn btn-primary btn-sm">+ Thêm NV khoa</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Chức danh</th><th class="text-center">Phép (P)</th><th class="text-center">Bù (B)</th><th class="text-center">Tổng tháng</th><th class="text-center">Phép năm (P)</th><th id="summaryQuotaTh" class="text-center hidden">Định mức P/năm</th><th>Ngày nghỉ trong tháng</th><th id="summaryActionTh" class="text-right hidden">Quản lý</th></tr></thead><tbody id="summaryTableBody"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Chức danh</th><th class="text-center">Phép (P)</th><th class="text-center">Bù (B)</th><th class="text-center">Tổng tháng</th><th class="text-center">Phép năm (P)</th><th class="text-center">Quỹ bù / Còn</th><th id="summaryQuotaTh" class="text-center hidden">Định mức P/năm</th><th>Ngày nghỉ trong tháng</th><th id="summaryActionTh" class="text-right hidden">Quản lý</th></tr></thead><tbody id="summaryTableBody"></tbody></table></div>
         <details id="summaryQuotaAuditWrap" class="audit-log-details hidden">
           <summary>📝 Nhật ký điều chỉnh định mức năm (Admin / ĐDT)</summary>
           <div id="summaryQuotaAuditList" class="audit-log-list"></div>
@@ -942,149 +1297,159 @@
       <section id="tab-admin" class="card hidden stack">
         <div class="toolbar">
           <div>
-            <h2 style="font-size:16px;font-weight:700;">Quản trị — Định mức năm riêng (<span id="adminQuotaYearLabel">2026</span>), Dòng thông báo chạy, Giao diện &amp; Phân quyền ĐDT</h2>
-            <p class="helper-text">Đổi năm ở thanh công cụ phía trên để điều chỉnh định mức phép (P) riêng từng nhân viên cho năm tương ứng.</p>
+            <h2 style="font-size:16px;font-weight:700;">Quản trị — Phân quyền ĐDT &amp; Định mức năm (<span id="adminQuotaYearLabel">2026</span>)</h2>
+            <p class="helper-text">Đổi năm ở thanh trên để chỉnh định mức phép (P) riêng từng nhân viên • Các mục cấu hình hệ thống nằm gọn trong thẻ mở rộng bên dưới.</p>
           </div>
-          <input id="adminStaffSearch" type="text" placeholder="Tìm tên hoặc MSNV..." style="max-width:240px;" />
-        </div>
-
-        <div class="staff-mgr-bar" style="background:var(--blue-50);border-color:var(--blue-200);">
-          <input id="customLogoFileInput" type="file" accept="image/*" class="hidden" />
-          <input id="loginBgFileInput" type="file" accept="image/*" class="hidden" />
-          <button id="uploadLogoBtn" type="button" class="btn btn-blue btn-sm">📷 Logo Khoa</button>
-          <button id="toggleLogoShapeBtn" type="button" class="btn btn-amber btn-sm">Khung: Hình tròn</button>
-          <button id="uploadLoginBgBtn" type="button" class="btn btn-indigo btn-sm">🖼 Ảnh nền đăng nhập</button>
-          <select id="loginThemeSelect" class="inline-select">
-            <option value="sakura">Hồng Đào Sakura (Mặc định)</option>
-            <option value="emerald">Tông Xanh Ngọc Khoa</option>
-            <option value="ocean">Tông Xanh Biển Chợ Rẫy</option>
-            <option value="sunset">Tông Hổ Phách Ấm</option>
-            <option value="royal">Tông Tím Nhạt Hoàng Gia</option>
-            <option value="custom">Tự phối màu riêng</option>
-          </select>
-          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">Nền ĐN: <input id="loginBgColorPicker" type="color" value="#e8b8b3" /></label>
-          <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">Nút ĐN: <input id="loginBtnColorPicker" type="color" value="#1d63dc" /></label>
-          <label class="remember-row" style="margin-top:0;font-weight:600;"><input id="loginShowFloralCb" type="checkbox" checked /><span>🌸 Hoa đào</span></label>
-          <button id="resetLoginThemeBtn" type="button" class="btn btn-slate btn-sm">↺ Mặc định (Sakura)</button>
-        </div>
-
-        <!-- Cấu hình dòng thông báo chạy (Marquee) — không giới hạn số ký tự -->
-        <div class="marquee-config-card">
-          <div class="toolbar">
-            <div>
-              <h3 style="font-size:14.5px;font-weight:700;color:var(--teal-900);">📢 Dòng thông báo chạy trên màn hình Đăng ký phép (từ phải sang trái)</h3>
-              <p class="helper-text">Nội dung không giới hạn số ký tự • Tự tính tốc độ theo độ dài chữ • Tạm dừng khi rê chuột / chạm giữ.</p>
-            </div>
-            <label class="remember-row" style="margin-top:0;font-weight:700;">
-              <input id="marqueeEnabledCb" type="checkbox" />
-              <span>Bật dòng thông báo chạy</span>
-            </label>
-          </div>
-          <div class="field" style="margin-bottom:4px;">
-            <label for="marqueeTextInput">Nội dung thông báo (<span id="marqueeCharCount">0</span> ký tự — không giới hạn)</label>
-            <textarea id="marqueeTextInput" rows="3" placeholder="Nhập nội dung dòng thông báo chạy trên màn hình Đăng ký phép..."></textarea>
-          </div>
-          <div class="marquee-preset-row">
-            <span class="helper-text" style="margin-top:0;font-weight:700;">Gợi ý phối màu hợp ứng dụng:</span>
-            <button type="button" class="marquee-preset-btn" data-mq-bg="#fef3c7" data-mq-fg="#92400e" style="background:#fef3c7;color:#92400e;">Vàng kem – Nâu hổ phách (Khuyên dùng)</button>
-            <button type="button" class="marquee-preset-btn" data-mq-bg="#0f766e" data-mq-fg="#ffffff" style="background:#0f766e;color:#ffffff;">Xanh ngọc – Trắng (Đồng bộ khoa)</button>
-            <button type="button" class="marquee-preset-btn" data-mq-bg="#eff6ff" data-mq-fg="#1e3a8a" style="background:#eff6ff;color:#1e3a8a;">Xanh dương nhạt – Xanh đậm</button>
-            <button type="button" class="marquee-preset-btn" data-mq-bg="#ffe4e6" data-mq-fg="#9f1239" style="background:#ffe4e6;color:#9f1239;">Hồng nhạt – Đỏ đô (Khẩn)</button>
-          </div>
-          <div class="marquee-grid">
-            <div>
-              <label for="marqueeBgColor" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Màu nền</label>
-              <div class="marquee-color-field">
-                <input id="marqueeBgColor" type="color" value="#fef3c7" />
-                <span id="marqueeBgHex" class="marquee-hex-label">#fef3c7</span>
-              </div>
-            </div>
-            <div>
-              <label for="marqueeBgOpacity" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Độ đậm nền (<span id="marqueeBgOpacityVal">100</span>%)</label>
-              <input id="marqueeBgOpacity" type="range" min="0" max="100" step="5" value="100" style="width:100%;accent-color:var(--teal-700);" />
-              <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-slate btn-xs" data-mq-op="0">Trong suốt 0%</button>
-                <button type="button" class="btn btn-slate btn-xs" data-mq-op="65">Kính mờ 65%</button>
-                <button type="button" class="btn btn-slate btn-xs" data-mq-op="100">Đậm 100%</button>
-              </div>
-            </div>
-            <div>
-              <label for="marqueeTextColor" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Màu chữ</label>
-              <div class="marquee-color-field">
-                <input id="marqueeTextColor" type="color" value="#92400e" />
-                <span id="marqueeTextHex" class="marquee-hex-label">#92400e</span>
-              </div>
-            </div>
-            <div>
-              <label for="marqueeFontSize" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Cỡ chữ (12–24px, gợi ý 14px)</label>
-              <input id="marqueeFontSize" type="number" min="12" max="24" value="14" />
-            </div>
-            <div>
-              <label for="marqueeSpeed" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Tốc độ chạy</label>
-              <select id="marqueeSpeed">
-                <option value="slow">Chậm (dễ đọc)</option>
-                <option value="medium" selected>Vừa (khuyên dùng)</option>
-                <option value="fast">Nhanh</option>
-              </select>
-            </div>
-            <div>
-              <label for="marqueePosition" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Vị trí hiển thị</label>
-              <select id="marqueePosition">
-                <option value="top" selected>Đầu trang (khuyên dùng)</option>
-                <option value="bottom">Chân trang</option>
-              </select>
-            </div>
-            <div>
-              <label class="remember-row" style="margin-top:0;font-weight:700;padding:8px 10px;background:#fff;border:1px solid var(--slate-300);border-radius:10px;">
-                <input id="marqueeStickyCb" type="checkbox" checked />
-                <span>📌 Luôn treo cố định khi cuộn trang</span>
-              </label>
-            </div>
-          </div>
-          <div class="marquee-preview-wrap">
-            <div class="helper-text" style="margin:0 0 6px;font-weight:600;">Xem trước trực tiếp:</div>
-            <div id="marqueePreviewMount"></div>
-          </div>
-          <div class="date-controls">
-            <button id="saveMarqueeBtn" type="button" class="btn btn-primary btn-sm">💾 Lưu dòng thông báo chạy</button>
-            <button id="resetMarqueeBtn" type="button" class="btn btn-slate btn-sm">↺ Mẫu gợi ý mặc định</button>
-          </div>
-        </div>
-
-        <!-- Cấu hình kiểm soát hoạt động Popup Phân công vị trí (chỉ Admin) -->
-        <div class="assign-cfg-card">
-          <div class="toolbar">
-            <div>
-              <h3 style="font-size:14.5px;font-weight:700;color:var(--indigo-700);">⚙ Kiểm soát hoạt động Popup Phân công vị trí (chỉ Admin)</h3>
-              <p class="helper-text">Quyết định quy tắc lọc ẩn/hiện, gợi ý xoay vòng Trực 16H cách 5 ngày và kiêm nhiệm trong Popup phân công cho toàn khoa.</p>
-            </div>
-            <div class="date-controls">
-              <span class="tag tag-green">Hiện Popup PC: <strong id="adminPcVisibleCount">0</strong></span>
-              <span class="tag tag-rose">Đang ẩn: <strong id="adminPcHiddenCount">0</strong></span>
-              <button id="adminShowAllPcBtn" type="button" class="btn btn-slate btn-xs hidden">👁 Hiện lại tất cả</button>
-            </div>
-          </div>
-          <div class="assign-cfg-grid">
-            <label class="assign-cfg-toggle"><input id="cfgHideFullDayLeave" type="checkbox" checked /><span><strong>1. Ẩn NV nghỉ phép/bù cả ngày (1.0)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện kèm nhãn Nghỉ P / B</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgHideHalfDayLeave" type="checkbox" checked /><span><strong>2. Ẩn NV nghỉ nửa ngày (0.5 — Sáng/Chiều)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện kèm nhãn S0.5 / C0.5</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgHideRaTruc" type="checkbox" checked /><span><strong>3. Ẩn NV đang Ra Trực trong ngày</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện kèm nhãn Ra Trực</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgHideAlreadyAssigned" type="checkbox" checked /><span><strong>4. Ẩn NV đã phân công vị trí khác</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện tất cả kèm tên vị trí đang giữ</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgSeparateTruc16FromDay" type="checkbox" /><span><strong>5. Tách riêng Trực 16H khỏi vị trí ban ngày</strong><br/><span class="helper-text" style="margin:0;">NV Trực 16H đêm vẫn hiện khi chia phòng ban ngày</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgPinStarSuggestions" type="checkbox" checked /><span><strong>6. Ghim gợi ý ★ lên đầu danh sách</strong><br/><span class="helper-text" style="margin:0;">D-1 cho vị trí thường, D-5 cho Trực 16H</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgAutoPreselectTruc16Cycle5" type="checkbox" checked /><span><strong>7. Tự tích sẵn kíp Trực 16H cách 5 ngày</strong><br/><span class="helper-text" style="margin:0;">Tự tích kíp D-5 khi mở Popup Trực 16H trống</span></span></label>
-            <label class="assign-cfg-toggle"><input id="cfgAllowTwoPositions" type="checkbox" checked /><span><strong>8. Cho phép chế độ kiêm nhiệm (2 vị trí)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ ẩn ô chọn "2 vị trí" trong Popup</span></span></label>
-          </div>
-          <div class="date-controls">
-            <button id="saveAssignPopupCfgBtn" type="button" class="btn btn-indigo btn-sm">💾 Lưu cấu hình Popup Phân công</button>
-            <button id="resetAssignPopupCfgBtn" type="button" class="btn btn-slate btn-sm">↺ Về mặc định</button>
-          </div>
+          <input id="adminStaffSearch" type="text" placeholder="🔍 Tìm tên hoặc MSNV..." style="max-width:240px;" />
         </div>
 
         <div id="adminBioStatusBar" class="staff-mgr-bar" style="background:var(--amber-50);border-color:var(--amber-200);justify-content:space-between;">
           <span id="adminBioStatusText" style="font-size:13px;font-weight:600;color:var(--amber-900);">👆 Mở khóa Vân tay / Khuôn mặt (Admin): Chưa bật thiết bị nào</span>
           <button id="revokeAdminBioBtn" type="button" class="btn btn-rose btn-xs hidden">🚫 Thu hồi vân tay Admin</button>
         </div>
+
         <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Quyền</th><th class="text-center">Popup PC</th><th class="text-center">Phép năm (P)</th><th>Mật khẩu</th><th class="text-right">Thao tác</th></tr></thead><tbody id="adminStaffTableBody"></tbody></table></div>
+
+        <details class="collapsible-panel">
+          <summary><span>⚙ Kiểm soát hoạt động Popup Phân công vị trí (8 công tắc)</span><span class="tag tag-green">Hiện: <strong id="adminPcVisibleCount">0</strong> • Ẩn: <strong id="adminPcHiddenCount">0</strong></span></summary>
+          <div class="collapsible-body">
+            <div class="toolbar">
+              <p class="helper-text" style="margin:0;">Quyết định quy tắc lọc ẩn/hiện, gợi ý xoay vòng Trực 16H cách 5 ngày và kiêm nhiệm trong Popup phân công cho toàn khoa.</p>
+              <button id="adminShowAllPcBtn" type="button" class="btn btn-slate btn-xs hidden">👁 Hiện lại tất cả</button>
+            </div>
+            <div class="assign-cfg-grid">
+              <label class="assign-cfg-toggle"><input id="cfgHideFullDayLeave" type="checkbox" checked /><span><strong>1. Ẩn NV nghỉ phép/bù cả ngày (1.0)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện kèm nhãn Nghỉ P / B</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgHideHalfDayLeave" type="checkbox" checked /><span><strong>2. Ẩn NV nghỉ nửa ngày (0.5 — Sáng/Chiều)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện kèm nhãn S0.5 / C0.5</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgHideRaTruc" type="checkbox" checked /><span><strong>3. Ẩn NV đang Ra Trực trong ngày</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện kèm nhãn Ra Trực</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgHideAlreadyAssigned" type="checkbox" checked /><span><strong>4. Ẩn NV đã phân công vị trí khác</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ hiện tất cả kèm tên vị trí đang giữ</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgSeparateTruc16FromDay" type="checkbox" /><span><strong>5. Tách riêng Trực 16H khỏi vị trí ban ngày</strong><br/><span class="helper-text" style="margin:0;">NV Trực 16H đêm vẫn hiện khi chia phòng ban ngày</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgPinStarSuggestions" type="checkbox" checked /><span><strong>6. Ghim gợi ý ★ lên đầu danh sách</strong><br/><span class="helper-text" style="margin:0;">D-1 cho vị trí thường, D-5 cho Trực 16H</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgAutoPreselectTruc16Cycle5" type="checkbox" checked /><span><strong>7. Tự tích sẵn kíp Trực 16H cách 5 ngày</strong><br/><span class="helper-text" style="margin:0;">Tự tích kíp D-5 khi mở Popup Trực 16H trống</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgAllowTwoPositions" type="checkbox" checked /><span><strong>8. Cho phép chế độ kiêm nhiệm (2 vị trí)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ ẩn ô chọn "2 vị trí" trong Popup</span></span></label>
+            </div>
+            <div class="date-controls">
+              <button id="saveAssignPopupCfgBtn" type="button" class="btn btn-indigo btn-sm">💾 Lưu cấu hình Popup Phân công</button>
+              <button id="resetAssignPopupCfgBtn" type="button" class="btn btn-slate btn-sm">↺ Về mặc định</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="collapsible-panel">
+          <summary><span>📢 Dòng thông báo chạy trên màn hình Đăng ký phép</span><span id="adminMarqueeStatusTag" class="tag tag-slate">Đang tắt</span></summary>
+          <div class="collapsible-body">
+            <div class="toolbar">
+              <p class="helper-text" style="margin:0;">Nội dung không giới hạn số ký tự • Tự tính tốc độ theo độ dài chữ • Tạm dừng khi rê chuột / chạm giữ.</p>
+              <label class="remember-row" style="margin-top:0;font-weight:700;">
+                <input id="marqueeEnabledCb" type="checkbox" />
+                <span>Bật dòng thông báo chạy</span>
+              </label>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="marqueeTextInput">Nội dung thông báo (<span id="marqueeCharCount">0</span> ký tự — không giới hạn)</label>
+              <textarea id="marqueeTextInput" rows="3" placeholder="Nhập nội dung dòng thông báo chạy trên màn hình Đăng ký phép..."></textarea>
+            </div>
+            <div class="marquee-preset-row">
+              <span class="helper-text" style="margin-top:0;font-weight:700;">Gợi ý phối màu:</span>
+              <button type="button" class="marquee-preset-btn" data-mq-bg="#fef3c7" data-mq-fg="#92400e" style="background:#fef3c7;color:#92400e;">Vàng kem – Nâu</button>
+              <button type="button" class="marquee-preset-btn" data-mq-bg="#0f766e" data-mq-fg="#ffffff" style="background:#0f766e;color:#ffffff;">Xanh ngọc – Trắng</button>
+              <button type="button" class="marquee-preset-btn" data-mq-bg="#eff6ff" data-mq-fg="#1e3a8a" style="background:#eff6ff;color:#1e3a8a;">Xanh dương nhạt</button>
+              <button type="button" class="marquee-preset-btn" data-mq-bg="#ffe4e6" data-mq-fg="#9f1239" style="background:#ffe4e6;color:#9f1239;">Hồng nhạt – Đỏ (Khẩn)</button>
+            </div>
+            <div class="marquee-grid">
+              <div>
+                <label for="marqueeBgColor" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Màu nền</label>
+                <div class="marquee-color-field">
+                  <input id="marqueeBgColor" type="color" value="#fef3c7" />
+                  <span id="marqueeBgHex" class="marquee-hex-label">#fef3c7</span>
+                </div>
+              </div>
+              <div>
+                <label for="marqueeBgOpacity" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Độ đậm nền (<span id="marqueeBgOpacityVal">100</span>%)</label>
+                <input id="marqueeBgOpacity" type="range" min="0" max="100" step="5" value="100" style="width:100%;accent-color:var(--teal-700);" />
+                <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-slate btn-xs" data-mq-op="0">0%</button>
+                  <button type="button" class="btn btn-slate btn-xs" data-mq-op="65">65%</button>
+                  <button type="button" class="btn btn-slate btn-xs" data-mq-op="100">100%</button>
+                </div>
+              </div>
+              <div>
+                <label for="marqueeTextColor" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Màu chữ</label>
+                <div class="marquee-color-field">
+                  <input id="marqueeTextColor" type="color" value="#92400e" />
+                  <span id="marqueeTextHex" class="marquee-hex-label">#92400e</span>
+                </div>
+              </div>
+              <div>
+                <label for="marqueeFontSize" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Cỡ chữ (12–24px)</label>
+                <input id="marqueeFontSize" type="number" min="12" max="24" value="14" />
+              </div>
+              <div>
+                <label for="marqueeSpeed" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Tốc độ chạy</label>
+                <select id="marqueeSpeed">
+                  <option value="slow">Chậm (dễ đọc)</option>
+                  <option value="medium" selected>Vừa (khuyên dùng)</option>
+                  <option value="fast">Nhanh</option>
+                </select>
+              </div>
+              <div>
+                <label for="marqueePosition" style="display:block;font-size:12px;font-weight:600;margin-bottom:4px;">Vị trí hiển thị</label>
+                <select id="marqueePosition">
+                  <option value="top" selected>Đầu trang (khuyên dùng)</option>
+                  <option value="bottom">Chân trang</option>
+                </select>
+              </div>
+              <div>
+                <label class="remember-row" style="margin-top:0;font-weight:700;padding:8px 10px;background:var(--bg-card);border:1px solid var(--bd-card);border-radius:10px;">
+                  <input id="marqueeStickyCb" type="checkbox" checked />
+                  <span>📌 Treo cố định khi cuộn</span>
+                </label>
+              </div>
+            </div>
+            <div class="marquee-preview-wrap">
+              <div class="helper-text" style="margin:0 0 6px;font-weight:600;">Xem trước trực tiếp:</div>
+              <div id="marqueePreviewMount"></div>
+            </div>
+            <div class="date-controls">
+              <button id="saveMarqueeBtn" type="button" class="btn btn-primary btn-sm">💾 Lưu dòng thông báo chạy</button>
+              <button id="resetMarqueeBtn" type="button" class="btn btn-slate btn-sm">↺ Mẫu gợi ý mặc định</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="collapsible-panel">
+          <summary><span>🎨 Logo Khoa &amp; Giao diện màn hình Đăng nhập</span></summary>
+          <div class="collapsible-body">
+            <div class="staff-mgr-bar" style="background:var(--blue-50);border-color:var(--blue-200);">
+              <input id="customLogoFileInput" type="file" accept="image/*" class="hidden" />
+              <input id="loginBgFileInput" type="file" accept="image/*" class="hidden" />
+              <button id="uploadLogoBtn" type="button" class="btn btn-blue btn-sm">📷 Logo Khoa</button>
+              <button id="toggleLogoShapeBtn" type="button" class="btn btn-amber btn-sm">Khung: Hình tròn</button>
+              <button id="uploadLoginBgBtn" type="button" class="btn btn-indigo btn-sm">🖼 Ảnh nền đăng nhập</button>
+              <select id="loginThemeSelect" class="inline-select">
+                <option value="sakura">Hồng Đào Sakura (Mặc định)</option>
+                <option value="emerald">Tông Xanh Ngọc Khoa</option>
+                <option value="ocean">Tông Xanh Biển Chợ Rẫy</option>
+                <option value="sunset">Tông Hổ Phách Ấm</option>
+                <option value="royal">Tông Tím Nhạt Hoàng Gia</option>
+                <option value="custom">Tự phối màu riêng</option>
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">Nền ĐN: <input id="loginBgColorPicker" type="color" value="#e8b8b3" /></label>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;">Nút ĐN: <input id="loginBtnColorPicker" type="color" value="#1d63dc" /></label>
+              <label class="remember-row" style="margin-top:0;font-weight:600;"><input id="loginShowFloralCb" type="checkbox" checked /><span>🌸 Hoa đào</span></label>
+              <button id="resetLoginThemeBtn" type="button" class="btn btn-slate btn-sm">↺ Mặc định (Sakura)</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="collapsible-panel">
+          <summary><span>🔗 Kết nối máy chủ Google Sheets (URL Web App)</span></summary>
+          <div class="collapsible-body">
+            <div class="admin-row">
+              <input id="gasUrlInput" type="text" style="flex:1;min-width:220px;" />
+              <button id="saveGasBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Tải Sheet</button>
+            </div>
+          </div>
+        </details>
 
         <details id="adminQuotaAuditWrap" class="audit-log-details">
           <summary>📝 Nhật ký điều chỉnh định mức năm</summary>
@@ -1092,34 +1457,11 @@
         </details>
       </section>
 
-      <section id="myYearBanner" class="my-year-banner hidden">
-        <div><strong id="myYearTitle">Thống kê nghỉ phép cá nhân</strong></div>
-        <div class="my-year-stats">
-          <span class="stat-pill">Phép (P): <span id="myYearP">0</span>/<span id="myYearMaxP">20</span></span>
-          <span class="stat-pill">Bù (B): <span id="myYearB">0</span></span>
-          <span class="stat-pill" style="background:var(--teal-700);color:#fff;">Tổng năm: <span id="myYearTotal">0</span></span>
-        </div>
-      </section>
-
       <section id="kpiGridSection" class="kpi-grid">
         <div class="kpi-card"><div class="helper-text">Lượt nghỉ tháng</div><div id="kpiTotalRegs" class="kpi-value">0</div></div>
         <div class="kpi-card"><div class="helper-text">Chờ ĐDT duyệt</div><div id="kpiPendingOverride" class="kpi-value">0 đơn</div></div>
         <div class="kpi-card"><div class="helper-text">Tổng phép P năm</div><div id="kpiYearTotalP" class="kpi-value">0</div></div>
         <div class="kpi-card"><div class="helper-text">NV hết / sắp hết phép P</div><div id="kpiNearMaxStaff" class="kpi-value">0 NV</div></div>
-      </section>
-
-      <section id="managerPanel" class="admin-bar hidden">
-        <div class="admin-top">
-          <div>
-            <h2>Bảng điều khiển ĐDT / Admin</h2>
-            <p class="helper-text" style="margin-top:2px;">Định mức phép (P) năm riêng từng nhân viên được chỉnh trực tiếp tại <strong>Tab Danh sách nhân viên</strong> (Admin &amp; ĐDT) hoặc <strong>Tab Quản trị</strong> (Admin).</p>
-          </div>
-          <div class="date-controls">
-            <button id="backupRestoreMenuBtn" type="button" class="btn btn-primary btn-sm">💾 Sao lưu &amp; Khôi phục</button>
-            <button id="clearMonthBtn" type="button" class="btn btn-rose btn-sm hidden">Xóa tháng</button>
-          </div>
-        </div>
-        <div class="admin-row"><input id="gasUrlInput" type="text" /><button id="saveGasBtn" type="button" class="btn btn-primary btn-sm">Lưu &amp; Tải Sheet</button></div>
       </section>
     </main>
   </div>
@@ -1267,7 +1609,7 @@
         staffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
         attStaffList: TEMPLATE_DEC_SEED.map(x => x.name), attStaffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
         headNurses: [DEFAULT_HEAD_NURSE], staffPasswords: {}, bioStatus: {}, gasUrl: DEFAULT_GAS_URL,
-        holidaysByDate: {}, registrations: [], assignments: {},
+        holidaysByDate: {}, registrations: [], assignments: {}, dutySwaps: [], compLeaveLogs: [],
         attendance: { "2026-12": Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, Object.assign({}, x.marks)])) },
         checkedAttStaff: [], currentUser: null, sessionToken: "", selectedDates: [],
         listScope: "year", listPosterStaff: "", activeTab: "register", notifications: [], messages: [], onlineCount: 0, onlineUsers: [],
@@ -1282,13 +1624,10 @@
         const btn = document.getElementById("enablePushBtn");
         if (!btn) return;
         if (isSubscribed) {
-          btn.textContent = "🔔 Push: Bật";
-          btn.style.background = "rgba(16,185,129,0.28)";
-          btn.style.borderColor = "rgba(167,243,208,0.6)";
+          btn.classList.add("hidden");
         } else {
-          btn.textContent = "🔔 Bật Push";
-          btn.style.background = "rgba(255,255,255,0.14)";
-          btn.style.borderColor = "rgba(255,255,255,0.28)";
+          btn.classList.remove("hidden");
+          btn.textContent = "🔔 Push";
         }
       }
 
@@ -1610,6 +1949,11 @@
         if (fgHex) fgHex.textContent = cfg.textColor;
         const opVal = document.getElementById("marqueeBgOpacityVal");
         if (opVal) opVal.textContent = String(cfg.bgOpacity);
+        const mqTag = document.getElementById("adminMarqueeStatusTag");
+        if (mqTag) {
+          mqTag.textContent = cfg.enabled ? "Đang bật" : "Đang tắt";
+          mqTag.className = cfg.enabled ? "tag tag-green" : "tag tag-slate";
+        }
         const mount = document.getElementById("marqueePreviewMount");
         if (!mount) return;
         if (!cfg.text.trim()) {
@@ -2170,17 +2514,30 @@
         const curCode = (state.staffCodes && state.staffCodes[uName]) ? String(state.staffCodes[uName]) : "";
         const safeAv = isSafeImageSrc_(state.myAvatar);
         const avHtml = safeAv ? '<img src="' + esc(safeAv) + '" alt="' + esc(uName) + '" />' : esc(getUserInitials_(uName));
+        const unreadMailCount = (state.messages || []).filter(m => m && !m.isRead).length;
         const bodyHtml =
-          '<div style="display:flex;align-items:center;gap:14px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--slate-200);">' +
+          '<div style="display:flex;align-items:center;gap:14px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--bd-subtle);">' +
             '<div id="profileAvPreview" class="profile-avatar-preview' + (state.myAvatarShape === "rounded" ? " avatar-rounded" : "") + '">' + avHtml + '</div>' +
             '<div style="min-width:0;">' +
-              '<div style="font-size:16px;font-weight:800;color:var(--slate-900);">' + esc(uName) + '</div>' +
-              '<div class="helper-text" style="margin-top:2px;">' + esc(roleLabel) + '</div>' +
+              '<div style="font-size:16px;font-weight:800;color:var(--fg-primary);">' + esc(uName) + '</div>' +
+              '<div class="helper-text" style="margin-top:2px;">' + esc(roleLabel) + (curCode ? (' • MSNV: ' + esc(curCode)) : '') + '</div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">' +
-                '<button type="button" id="profUploadAvBtn" class="btn btn-primary btn-xs">🖼 Đổi logo cá nhân</button>' +
+                '<button type="button" id="profUploadAvBtn" class="btn btn-primary btn-xs">🖼 Đổi ảnh đại diện</button>' +
                 '<button type="button" id="profToggleShapeBtn" class="btn btn-slate btn-xs">' + (state.myAvatarShape === "rounded" ? "Khung: Vuông" : "Khung: Tròn") + '</button>' +
                 (safeAv ? '<button type="button" id="profResetAvBtn" class="btn btn-rose btn-xs">↺ Mặc định</button>' : '') +
               '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" id="profOpenMailBtn" class="prof-mail-btn">' +
+            '<span>💬 Hộp thư nội bộ</span>' +
+            (unreadMailCount > 0 ? '<span class="comm-badge">' + unreadMailCount + '</span>' : '<span class="helper-text" style="margin:0;">Mở ›</span>') +
+          '</button>' +
+          '<div class="field" style="margin-bottom:12px;">' +
+            '<label style="margin-bottom:6px;">🎨 Giao diện hiển thị (lưu riêng trên thiết bị này)</label>' +
+            '<div class="theme-modal-seg">' +
+              '<button type="button" class="theme-seg-btn' + (uiThemeMode_ === "light" ? " active" : "") + '" data-modal-ui-theme="light">☀ Sáng</button>' +
+              '<button type="button" class="theme-seg-btn' + (uiThemeMode_ === "dark" ? " active" : "") + '" data-modal-ui-theme="dark">🌙 Tối</button>' +
+              '<button type="button" class="theme-seg-btn' + (uiThemeMode_ === "auto" ? " active" : "") + '" data-modal-ui-theme="auto">💻 Tự động</button>' +
             '</div>' +
           '</div>' +
           '<div class="field" style="margin-bottom:12px;">' +
@@ -2196,6 +2553,8 @@
             '<button type="button" id="profLogoutBtn" class="btn btn-rose-solid btn-full">🚪 Đăng xuất tài khoản</button>' +
           '</div>';
         openModal("👤 Tài khoản cá nhân", bodyHtml, [{ label: "Đóng", className: "btn btn-slate" }]);
+        const mailProfBtn = document.getElementById("profOpenMailBtn");
+        if (mailProfBtn) mailProfBtn.addEventListener("click", () => { closeModal(); openMailModal(); });
         const upBtn = document.getElementById("profUploadAvBtn");
         if (upBtn) upBtn.addEventListener("click", () => {
           const inp = document.getElementById("myAvatarFileInput");
@@ -2264,7 +2623,8 @@
           staffLeaveQuotasByYear: state.staffLeaveQuotasByYear,
           positions: state.positions, staffList: state.staffList, staffCodes: state.staffCodes, staffTitles: state.staffTitles,
           attStaffList: state.attStaffList, attStaffTitles: state.attStaffTitles,
-          holidaysByDate: state.holidaysByDate, registrations: state.registrations, assignments: state.assignments, attendance: state.attendance
+          holidaysByDate: state.holidaysByDate, registrations: state.registrations, assignments: state.assignments, attendance: state.attendance,
+          dutySwaps: state.dutySwaps, compLeaveLogs: state.compLeaveLogs
         };
         if (isAdminUser() || !state.currentUser) {
           base.marqueeConfig = normalizeMarqueeConfig_(state.marqueeConfig);
@@ -2341,6 +2701,8 @@
         if (p.holidaysByDate) state.holidaysByDate = Object.assign({}, p.holidaysByDate);
         if (Array.isArray(p.registrations)) state.registrations = p.registrations.slice();
         if (p.assignments) state.assignments = Object.assign({}, p.assignments);
+        if (Array.isArray(p.dutySwaps)) state.dutySwaps = p.dutySwaps.slice();
+        if (Array.isArray(p.compLeaveLogs)) state.compLeaveLogs = p.compLeaveLogs.slice();
         if (p.attendance && typeof p.attendance === "object" && !Array.isArray(p.attendance)) state.attendance = Object.assign({}, p.attendance);
         renderAppLogos();
       }
@@ -3132,7 +3494,749 @@
           g.appendChild(btn);
         }
       }
-      function renderSelectedDatesPreview() { const w = document.getElementById("multiDateChips"); w.innerHTML = ""; state.selectedDates.forEach(dk => { const sp = document.createElement("span"); sp.className = "tag tag-pos"; sp.textContent = formatDisplayDate(dk); w.appendChild(sp); }); document.getElementById("multiDateCount").textContent = String(state.selectedDates.length); }
+
+      function callV68Api_(authAction, body) {
+        return gasPost_(Object.assign({ authAction: authAction, sessionToken: state.sessionToken || "" }, body || {}));
+      }
+
+      /* ==================== V6.8: ĐỔI TRỰC (3 KIỂU), SỔ NGÀY BÙ & CẢNH BÁO TRỰC NỐI DÙNG CHUNG ==================== */
+      function getYearCompStatsForStaff_(name, yr) {
+        const yrPrefix = String(yr != null ? yr : state.year) + "-";
+        const earned = round1((state.compLeaveLogs || []).filter(c => c && c.staff === name && c.workDate && String(c.workDate).startsWith(yrPrefix)).reduce((s, c) => s + (Number(c.days) || 0), 0));
+        const used = getYearStatsForStaff(name, Number(yr != null ? yr : state.year)).b;
+        return { earned: earned, used: used, remaining: round1(earned - used) };
+      }
+
+      function hasNightDutyOnDate_(staffName, dk) {
+        if (!staffName || !dk) return false;
+        const arr = (state.assignments && state.assignments[dk] && Array.isArray(state.assignments[dk][POS_TRUC_16H])) ? state.assignments[dk][POS_TRUC_16H] : [];
+        if (arr.some(it => it && it.staff === staffName)) return true;
+        const p = String(dk).split("-");
+        if (p.length === 3) {
+          const bKey = p[0] + "-" + p[1], dStr = String(Number(p[2]));
+          const v = state.attendance && state.attendance[bKey] && state.attendance[bKey][staffName] && state.attendance[bKey][staffName][dStr];
+          if (is16hStamp_(v)) return true;
+        }
+        return false;
+      }
+
+      function isStaffRaTrucOnDate_(staffName, dk) {
+        if (!staffName || !dk) return false;
+        const arr = (state.assignments && state.assignments[dk] && Array.isArray(state.assignments[dk][POS_RA_TRUC])) ? state.assignments[dk][POS_RA_TRUC] : [];
+        if (arr.some(it => it && it.staff === staffName)) return true;
+        const prevDk = getDateOffsetKey_(dk, -1);
+        return prevDk ? hasNightDutyOnDate_(staffName, prevDk) : false;
+      }
+
+      function getStaffLeaveOnDate_(staffName, dk) {
+        if (!staffName || !dk) return null;
+        return (state.registrations || []).find(r => r && r.staff === staffName && r.date === dk && r.status !== "Từ chối") || null;
+      }
+
+      // Hàm cảnh báo trực nối 2 đêm liên tiếp DÙNG CHUNG cho cả Popup Trực 16H & Popup Đổi trực
+      function getConsecutiveDutyStaff_(dateKey, staffListArr) {
+        if (!dateKey || !Array.isArray(staffListArr)) return [];
+        const prevDk = getDateOffsetKey_(dateKey, -1);
+        const nextDk = getDateOffsetKey_(dateKey, 1);
+        const out = [];
+        staffListArr.forEach(n => {
+          if (!n) return;
+          const reasons = [];
+          if (isStaffRaTrucOnDate_(n, dateKey)) reasons.push("đang Ra Trực ngày " + formatDisplayDate(dateKey) + " (trực đêm " + formatDisplayDate(prevDk) + ")");
+          if (nextDk && hasNightDutyOnDate_(n, nextDk)) reasons.push("có lịch Trực 16H đêm hôm sau (" + formatDisplayDate(nextDk) + ")");
+          if (reasons.length) out.push({ staff: n, reason: reasons.join(" & ") });
+        });
+        return out;
+      }
+
+      function getUpcomingNightDatesForStaff_(staffName) {
+        if (!staffName) return [];
+        const found = new Set();
+        const monthsToScan = [
+          { y: state.year, m: state.month },
+          (() => { const dt = new Date(state.year, state.month, 1); return { y: dt.getFullYear(), m: dt.getMonth() + 1 }; })()
+        ];
+        monthsToScan.forEach(({ y, m }) => {
+          const days = new Date(y, m, 0).getDate();
+          for (let d = 1; d <= days; d++) {
+            const dk = formatDateKey(y, m, d);
+            if (hasNightDutyOnDate_(staffName, dk)) found.add(dk);
+          }
+        });
+        return Array.from(found).sort().slice(0, 10);
+      }
+
+      function evaluateDutySwapConflicts_(cfg) {
+        const warns = [];
+        if (!cfg || !cfg.staffA || !cfg.staffB || !cfg.dateA) return warns;
+        const sA = cfg.staffA, sB = cfg.staffB, dA = cfg.dateA, dB = cfg.dateB;
+        if (sA === sB) { warns.push("Hai nhân viên đổi trực không được trùng nhau."); return warns; }
+
+        const checkNightReceiver = (receiver, dk, ignoreDateIfCross) => {
+          if (!receiver || !dk) return;
+          if (hasNightDutyOnDate_(receiver, dk)) {
+            warns.push("⚠️ " + receiver + " đã có lịch Trực 16H vào ngày " + formatDisplayDate(dk) + ".");
+          }
+          const lv = getStaffLeaveOnDate_(receiver, dk);
+          if (lv) warns.push("⚠️ " + receiver + " đang có đơn " + (lv.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)") + " ngày " + formatDisplayDate(dk) + ".");
+          const prevDk = getDateOffsetKey_(dk, -1), nextDk = getDateOffsetKey_(dk, 1);
+          if (prevDk && prevDk !== ignoreDateIfCross && hasNightDutyOnDate_(receiver, prevDk)) {
+            warns.push("⚠️ Trực nối 2 đêm liên tiếp: " + receiver + " vừa trực đêm " + formatDisplayDate(prevDk) + " (Ra Trực ngày " + formatDisplayDate(dk) + ").");
+          }
+          if (nextDk && nextDk !== ignoreDateIfCross && hasNightDutyOnDate_(receiver, nextDk)) {
+            warns.push("⚠️ Trực nối 2 đêm liên tiếp: " + receiver + " có lịch trực ngay đêm sau (" + formatDisplayDate(nextDk) + ").");
+          }
+        };
+
+        const checkDayReceiver = (receiver, dk) => {
+          if (!receiver || !dk) return;
+          const lv = getStaffLeaveOnDate_(receiver, dk);
+          if (lv) warns.push("⚠️ " + receiver + " đang có đơn " + (lv.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)") + " ngày " + formatDisplayDate(dk) + ".");
+        };
+
+        if (cfg.swapType === "cross") {
+          if (!hasNightDutyOnDate_(sA, dA)) warns.push("ℹ️ Lưu ý: Hệ thống chưa thấy " + sA + " trong lịch Trực 16H ngày " + formatDisplayDate(dA) + ".");
+          if (dB && !hasNightDutyOnDate_(sB, dB)) warns.push("ℹ️ Lưu ý: Hệ thống chưa thấy " + sB + " trong lịch Trực 16H ngày " + formatDisplayDate(dB) + ".");
+          checkNightReceiver(sB, dA, dB);
+          if (dB) checkNightReceiver(sA, dB, dA);
+        } else if (cfg.swapType === "two_days") {
+          if (!hasNightDutyOnDate_(sB, dA)) warns.push("ℹ️ Lưu ý: Hệ thống chưa thấy " + sB + " trong lịch Trực 16H ngày " + formatDisplayDate(dA) + ".");
+          checkNightReceiver(sA, dA, "");
+          checkDayReceiver(sB, dA);
+          const dNext = getNextDateKey(dA);
+          if (dNext) checkDayReceiver(sB, dNext);
+        } else if (cfg.swapType === "one_way") {
+          if (cfg.oneWayScope === "day") {
+            checkDayReceiver(sA, dA);
+          } else {
+            if (!hasNightDutyOnDate_(sB, dA)) warns.push("ℹ️ Lưu ý: Hệ thống chưa thấy " + sB + " trong lịch Trực 16H ngày " + formatDisplayDate(dA) + ".");
+            checkNightReceiver(sA, dA, "");
+          }
+        }
+        return warns;
+      }
+
+      function swapTypeLabelClient_(sw) {
+        if (!sw) return "Đổi trực";
+        if (sw.swapType === "cross") return "🔁 Đổi chéo 2 chiều";
+        if (sw.swapType === "two_days") return "🌙➡️☀️ Đổi trực lấy 2 ngày làm";
+        if (sw.swapType === "one_way") return sw.oneWayScope === "day" ? "☀️ Làm hành chính 1 chiều" : "🌙 Trực đêm 1 chiều";
+        return "Đổi trực";
+      }
+
+      function swapStatusMetaClient_(st) {
+        if (st === "pending_peer") return { text: "Chờ đồng nghiệp XN", cls: "tag-amber" };
+        if (st === "pending_manager") return { text: "Chờ ĐDT duyệt", cls: "tag-blue" };
+        if (st === "approved") return { text: "Đã duyệt", cls: "tag-green" };
+        if (st === "reverted") return { text: "Đã thu hồi", cls: "tag-amber" };
+        if (st === "rejected") return { text: "Từ chối", cls: "tag-rose" };
+        if (st === "cancelled") return { text: "Đã hủy", cls: "tag-slate" };
+        return { text: String(st || ""), cls: "tag-slate" };
+      }
+
+      function getActionableSwapCount_() {
+        if (!state.currentUser) return 0;
+        const me = state.currentUser.name, isMgr = isManagerUser();
+        return (state.dutySwaps || []).filter(sw => {
+          if (!sw) return false;
+          if (sw.status === "pending_peer" && sw.peerTarget === me) return true;
+          if (isMgr && sw.status === "pending_manager") return true;
+          return false;
+        }).length;
+      }
+
+      function updateDutySwapBadges_() {
+        const cnt = getActionableSwapCount_();
+        ["dutySwapBadge", "attDutySwapBadge"].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = String(cnt);
+          el.classList.toggle("hidden", cnt === 0);
+        });
+      }
+
+      function renderAssignSwapReminders_() {
+        const box = document.getElementById("assignSwapReminderBox");
+        if (!box) return;
+        const dk = state.workDate;
+        const items = [];
+        (state.dutySwaps || []).forEach(sw => {
+          if (!sw || sw.status !== "approved") return;
+          if (sw.swapType === "two_days") {
+            const dNext = getNextDateKey(sw.dateA);
+            if (dk === sw.dateA) {
+              items.push("🔁 <strong>Đổi trực lấy 2 ngày làm (" + formatDisplayDate(sw.dateA) + "):</strong> <strong>" + esc(sw.staffA) + "</strong> trực đêm 16H thay <strong>" + esc(sw.staffB) + "</strong> • <strong>" + esc(sw.staffB) + "</strong> đi làm ban ngày thay <strong>" + esc(sw.staffA) + "</strong> (Ngày trực).");
+            } else if (dk === dNext) {
+              items.push("🔁 <strong>Đổi trực lấy 2 ngày làm (từ ca trực " + formatDisplayDate(sw.dateA) + "):</strong> <strong>" + esc(sw.staffB) + "</strong> đi làm ban ngày thay <strong>" + esc(sw.staffA) + "</strong> (Ngày ra trực — không xếp " + esc(sw.staffB) + " vào Ra Trực).");
+            }
+          } else if (sw.swapType === "one_way" && sw.oneWayScope === "day" && dk === sw.dateA) {
+            items.push("🔁 <strong>Làm thay 1 chiều (" + formatDisplayDate(sw.dateA) + "):</strong> <strong>" + esc(sw.staffA) + "</strong> làm hành chính ban ngày thay <strong>" + esc(sw.staffB) + "</strong>.");
+          }
+        });
+        if (!items.length) { box.innerHTML = ""; box.classList.add("hidden"); return; }
+        box.innerHTML = items.map(x => "<div>" + x + "</div>").join("");
+        box.classList.remove("hidden");
+      }
+
+      function updateCompLeaveHintInRegister_() {
+        const el = document.getElementById("compLeaveBalanceHint");
+        const typeEl = document.getElementById("leaveTypeSelect");
+        if (!el || !typeEl) return;
+        const staff = getActiveRegStaffName_();
+        if (!staff || typeEl.value !== "NB") {
+          el.classList.add("hidden");
+          el.innerHTML = "";
+          return;
+        }
+        const st = getYearCompStatsForStaff_(staff, state.year);
+        const sessEl = document.getElementById("leaveSessionSelect");
+        const unitW = (sessEl && (sessEl.value === "AM" || sessEl.value === "PM")) ? 0.5 : 1;
+        const addB = round1((state.selectedDates || []).length * unitW);
+        const afterRem = round1(st.remaining - addB);
+        if (afterRem < 0) {
+          el.className = "comp-warn-inline";
+          el.innerHTML = "⚠️ Quỹ bù năm " + state.year + " của <strong>" + esc(staff) + "</strong>: đã cộng <strong>" + st.earned + "</strong> • đã nghỉ <strong>" + st.used + "</strong> • còn <strong>" + st.remaining + "</strong> ngày (chọn thêm " + addB + " sẽ âm " + Math.abs(afterRem) + " ngày — <em>không khóa cứng, vẫn gửi ĐDT duyệt được</em>).";
+        } else {
+          el.className = "comp-ok-inline";
+          el.innerHTML = "ℹ️ Quỹ bù năm " + state.year + " của <strong>" + esc(staff) + "</strong>: Quỹ <strong>" + st.earned + "</strong> • Đã nghỉ B: <strong>" + st.used + "</strong> • Còn lại: <strong>" + st.remaining + " ngày</strong>.";
+        }
+        el.classList.remove("hidden");
+      }
+
+      function openDutySwapModal_(initialTab) {
+        if (!state.currentUser) return;
+        const isMgr = isManagerUser();
+        const me = state.currentUser.name;
+        let activeTab = initialTab || (getActionableSwapCount_() > 0 ? "list" : "create");
+        let swapType = "cross";
+        let listFilter = "all";
+
+        const defaultStaffA = (!isMgr && state.staffList.indexOf(me) !== -1) ? me : (state.staffList[0] || "");
+        const defaultStaffB = state.staffList.find(n => n !== defaultStaffA) || "";
+
+        const bodyHtml =
+          '<div class="v68-subtabs">' +
+            '<button type="button" id="swTabCreateBtn" class="v68-subtab-btn">➕ Tạo phiếu đổi trực</button>' +
+            '<button type="button" id="swTabListBtn" class="v68-subtab-btn">📋 Danh sách phiếu <span id="swTabListBadge" class="comm-badge hidden">0</span></button>' +
+          '</div>' +
+          '<div id="swPaneCreate">' +
+            '<div class="swap-mode-grid">' +
+              '<button type="button" class="swap-mode-btn active" data-sw-mode="cross"><span>🔁 Đổi chéo 2 chiều</span><small>A trực cho B &amp; ngược lại</small></button>' +
+              '<button type="button" class="swap-mode-btn" data-sw-mode="two_days"><span>🌙➡️☀️ Đổi lấy 2 ngày làm</span><small>A trực đêm X; B làm 2 ngày X &amp; X+1</small></button>' +
+              '<button type="button" class="swap-mode-btn" data-sw-mode="one_way"><span>➡️ Đổi 1 chiều</span><small>A làm/trực thay B</small></button>' +
+            '</div>' +
+            '<div id="swModeExplain" class="info-banner" style="margin-bottom:10px;"></div>' +
+            '<div id="swOneWayScopeWrap" class="field hidden"><label for="swOneWayScope">Phạm vi đổi 1 chiều</label><select id="swOneWayScope"><option value="night" selected>Trực đêm 16H (tự chuyển Ra Trực hôm sau &amp; *16 chấm công)</option><option value="day">Làm hành chính ban ngày (chỉ đổi vị trí ban ngày)</option></select></div>' +
+            '<div class="form-row-2col">' +
+              '<div class="field"><label id="swLblA" for="swStaffA">Nhân viên A</label><select id="swStaffA"></select></div>' +
+              '<div class="field"><label id="swLblB" for="swStaffB">Nhân viên B</label><select id="swStaffB"></select></div>' +
+            '</div>' +
+            '<div style="display:flex;justify-content:flex-end;margin:-6px 0 10px;"><button type="button" id="swFlipAbBtn" class="btn btn-slate btn-xs">⇄ Hoán đổi vai A ↔ B</button></div>' +
+            '<div class="form-row-2col">' +
+              '<div class="field"><label id="swLblDateA" for="swDateA">Ngày trực của A</label><input id="swDateA" type="date" value="' + esc(state.workDate) + '" /><div id="swChipsA" class="swap-date-chips"></div></div>' +
+              '<div id="swDateBWrap" class="field"><label id="swLblDateB" for="swDateB">Ngày trực của B</label><input id="swDateB" type="date" value="' + esc(getDateOffsetKey_(state.workDate, 1) || state.workDate) + '" /><div id="swChipsB" class="swap-date-chips"></div></div>' +
+            '</div>' +
+            '<div id="swAutoCompWrap" class="field hidden"><label class="remember-row" style="margin-top:0;"><input id="swAutoCompCb" type="checkbox" /><span>➕ Tự động cộng +1.0 ngày bù cho nhân viên A sau khi ĐDT duyệt</span></label></div>' +
+            '<div class="field"><label for="swReasonInp">Lý do đổi trực</label><textarea id="swReasonInp" rows="2" placeholder="Ví dụ: Bận việc gia đình, đổi ca trực..."></textarea></div>' +
+            '<div id="swConflictBox" class="swap-conflict-box hidden"></div>' +
+            (isMgr ? '<div class="override-box" style="margin-bottom:10px;"><label class="remember-row" style="margin-top:0;font-weight:700;"><input id="swInstantApproveCb" type="checkbox" /><span>✓ Duyệt &amp; tự động cập nhật 3 nơi ngay (ĐDT/Admin)</span></label></div>' : '') +
+            '<button type="button" id="swSubmitBtn" class="btn btn-primary btn-full">📤 Gửi phiếu đổi trực</button>' +
+          '</div>' +
+          '<div id="swPaneList" class="hidden">' +
+            '<div class="form-row-2col" style="margin-bottom:8px;">' +
+              '<select id="swListFilterSel"><option value="all">Tất cả trạng thái</option><option value="actionable">Cần xử lý ngay</option><option value="approved">Đã duyệt</option><option value="closed">Từ chối / Đã hủy</option></select>' +
+              '<input id="swListSearchInp" type="text" placeholder="🔍 Tìm tên NV hoặc ngày..." />' +
+            '</div>' +
+            '<div id="swListWrap" class="comm-list" style="max-height:48vh;"></div>' +
+          '</div>';
+
+        openModal("🔁 Đổi trực nhân viên (3 kiểu)", bodyHtml, [{ label: "Đóng", className: "btn btn-slate" }]);
+
+        const selA = document.getElementById("swStaffA");
+        const selB = document.getElementById("swStaffB");
+        const optsHtml = state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+        selA.innerHTML = optsHtml; selB.innerHTML = optsHtml;
+        selA.value = defaultStaffA; selB.value = defaultStaffB;
+
+        let staffSelfSide = "A";
+        const enforceStaffSelfConstraint = () => {
+          if (isMgr) return;
+          if (staffSelfSide === "A") {
+            selA.value = me; selA.disabled = true; selB.disabled = false;
+            if (selB.value === me) { const other = state.staffList.find(n => n !== me); if (other) selB.value = other; }
+          } else {
+            selB.value = me; selB.disabled = true; selA.disabled = false;
+            if (selA.value === me) { const other = state.staffList.find(n => n !== me); if (other) selA.value = other; }
+          }
+        };
+        enforceStaffSelfConstraint();
+
+        const refreshModeUI = () => {
+          document.querySelectorAll("[data-sw-mode]").forEach(b => b.classList.toggle("active", b.dataset.swMode === swapType));
+          const lblA = document.getElementById("swLblA"), lblB = document.getElementById("swLblB");
+          const lblDA = document.getElementById("swLblDateA"), lblDB = document.getElementById("swLblDateB");
+          const wrapDB = document.getElementById("swDateBWrap"), wrapScope = document.getElementById("swOneWayScopeWrap");
+          const wrapComp = document.getElementById("swAutoCompWrap"), exp = document.getElementById("swModeExplain");
+          const scopeVal = (document.getElementById("swOneWayScope") && document.getElementById("swOneWayScope").value) || "night";
+
+          wrapDB.classList.toggle("hidden", swapType !== "cross");
+          wrapScope.classList.toggle("hidden", swapType !== "one_way");
+          wrapComp.classList.toggle("hidden", swapType !== "one_way");
+
+          if (swapType === "cross") {
+            lblA.textContent = "Nhân viên A (nhường ngày A, trực ngày B)";
+            lblB.textContent = "Nhân viên B (nhường ngày B, trực ngày A)";
+            lblDA.textContent = "Ngày trực của A (B trực thay)";
+            lblDB.textContent = "Ngày trực của B (A trực thay)";
+            exp.innerHTML = "<strong>Đổi chéo 2 chiều:</strong> Khi ĐDT duyệt, hệ thống tự hoán đổi <strong>Trực 16H</strong>, <strong>Ra Trực</strong> ngày hôm sau và ký hiệu <strong>*16</strong> (T16/C16/L16) trên Bảng chấm công cho cả 2 ngày.";
+          } else if (swapType === "two_days") {
+            lblA.textContent = "Nhân viên A (nhận trực đêm ngày X)";
+            lblB.textContent = "Nhân viên B (làm 2 ngày X & X+1 thay A)";
+            lblDA.textContent = "Ngày trực đêm (ngày X)";
+            exp.innerHTML = "<strong>Đổi trực lấy 2 ngày làm:</strong> <strong>A</strong> nhận trực đêm 16H ngày X (và Ra Trực X+1); <strong>B</strong> không vào Ra Trực mà đi làm hành chính thay <strong>A</strong> cả <strong>2 ngày (X &amp; X+1)</strong>.";
+          } else {
+            lblA.textContent = scopeVal === "day" ? "Nhân viên A (người làm hành chính thay)" : "Nhân viên A (người trực đêm 16H thay)";
+            lblB.textContent = "Nhân viên B (người được làm/trực thay)";
+            lblDA.textContent = scopeVal === "day" ? "Ngày làm thay (ban ngày)" : "Ngày trực đêm 16H";
+            exp.innerHTML = scopeVal === "day"
+              ? "<strong>Đổi 1 chiều (ban ngày):</strong> <strong>A</strong> làm hành chính thay <strong>B</strong> ngày X (chuyển vị trí ban ngày nếu đã chia phòng &amp; hiện nhắc nhở trên Sơ đồ vị trí)."
+              : "<strong>Đổi 1 chiều (trực đêm 16H):</strong> <strong>A</strong> nhận ca Trực 16H ngày X thay <strong>B</strong> (tự chuyển Ra Trực ngày X+1 &amp; *16 trên bảng chấm công).";
+          }
+          refreshChipsAndConflicts();
+        };
+
+        const refreshChipsAndConflicts = () => {
+          const sA = selA.value, sB = selB.value;
+          const dAEl = document.getElementById("swDateA"), dBEl = document.getElementById("swDateB");
+          const chipsA = document.getElementById("swChipsA"), chipsB = document.getElementById("swChipsB");
+          const scopeVal = (document.getElementById("swOneWayScope") && document.getElementById("swOneWayScope").value) || "night";
+
+          const ownerOfDateA = (swapType === "cross") ? sA : sB;
+          const datesForA = (swapType === "one_way" && scopeVal === "day") ? [] : getUpcomingNightDatesForStaff_(ownerOfDateA);
+          chipsA.innerHTML = datesForA.length
+            ? '<span class="helper-text" style="margin:0;font-size:10.5px;">Lịch trực ' + esc(ownerOfDateA.split(" ").slice(-2).join(" ")) + ':</span>' + datesForA.map(dk => '<button type="button" class="swap-date-chip" data-pick-da="' + dk + '">' + formatDisplayDate(dk).slice(0, 5) + '</button>').join("")
+            : '';
+          chipsA.querySelectorAll("[data-pick-da]").forEach(b => b.addEventListener("click", () => { dAEl.value = b.dataset.pickDa; refreshChipsAndConflicts(); }));
+
+          if (swapType === "cross") {
+            const datesForB = getUpcomingNightDatesForStaff_(sB);
+            chipsB.innerHTML = datesForB.length
+              ? '<span class="helper-text" style="margin:0;font-size:10.5px;">Lịch trực ' + esc(sB.split(" ").slice(-2).join(" ")) + ':</span>' + datesForB.map(dk => '<button type="button" class="swap-date-chip" data-pick-db="' + dk + '">' + formatDisplayDate(dk).slice(0, 5) + '</button>').join("")
+              : '';
+            chipsB.querySelectorAll("[data-pick-db]").forEach(b => b.addEventListener("click", () => { dBEl.value = b.dataset.pickDb; refreshChipsAndConflicts(); }));
+          } else {
+            chipsB.innerHTML = "";
+          }
+
+          const warns = evaluateDutySwapConflicts_({
+            swapType: swapType, oneWayScope: scopeVal,
+            staffA: sA, staffB: sB,
+            dateA: dAEl.value, dateB: dBEl.value
+          });
+          const cBox = document.getElementById("swConflictBox");
+          if (warns.length) {
+            cBox.innerHTML = warns.map(w => '<div>' + esc(w) + '</div>').join("");
+            cBox.classList.remove("hidden");
+          } else {
+            cBox.innerHTML = "";
+            cBox.classList.add("hidden");
+          }
+        };
+
+        const renderSwapList = () => {
+          const wrap = document.getElementById("swListWrap");
+          const q = (document.getElementById("swListSearchInp") && document.getElementById("swListSearchInp").value) || "";
+          const cnt = getActionableSwapCount_();
+          const bdg = document.getElementById("swTabListBadge");
+          if (bdg) { bdg.textContent = String(cnt); bdg.classList.toggle("hidden", cnt === 0); }
+
+          const rows = (state.dutySwaps || []).slice().reverse().filter(sw => {
+            if (!sw) return false;
+            if (listFilter === "actionable") {
+              const isAct = (sw.status === "pending_peer" && sw.peerTarget === me) || (isMgr && sw.status === "pending_manager");
+              if (!isAct) return false;
+            } else if (listFilter === "approved") {
+              if (sw.status !== "approved") return false;
+            } else if (listFilter === "closed") {
+              if (sw.status !== "rejected" && sw.status !== "cancelled") return false;
+            }
+            if (q && !(matchesStaffQuery(sw.staffA, q) || matchesStaffQuery(sw.staffB, q) || formatDisplayDate(sw.dateA).includes(q) || formatDisplayDate(sw.dateB).includes(q))) return false;
+            return true;
+          });
+
+          if (!rows.length) {
+            wrap.innerHTML = '<div class="helper-text" style="text-align:center;padding:16px;">Chưa có phiếu đổi trực phù hợp.</div>';
+            return;
+          }
+
+          wrap.innerHTML = rows.map(sw => {
+            const st = swapStatusMetaClient_(sw.status);
+            let detailHtml = "";
+            if (sw.swapType === "cross") {
+              detailHtml = '<strong>' + esc(sw.staffA) + '</strong> (nhường ' + formatDisplayDate(sw.dateA) + ') ⇄ <strong>' + esc(sw.staffB) + '</strong> (nhường ' + formatDisplayDate(sw.dateB) + ')';
+            } else if (sw.swapType === "two_days") {
+              detailHtml = '<strong>' + esc(sw.staffA) + '</strong> trực đêm <strong>' + formatDisplayDate(sw.dateA) + '</strong> • <strong>' + esc(sw.staffB) + '</strong> làm 2 ngày <strong>' + formatDisplayDate(sw.dateA) + ' &amp; ' + formatDisplayDate(getNextDateKey(sw.dateA)) + '</strong>';
+            } else {
+              detailHtml = '<strong>' + esc(sw.staffA) + '</strong> ' + (sw.oneWayScope === "day" ? 'làm hành chính' : 'trực đêm 16H') + ' thay <strong>' + esc(sw.staffB) + '</strong> ngày <strong>' + formatDisplayDate(sw.dateA) + '</strong>' + (sw.autoAddCompLeave ? ' <span class="tag tag-blue">+1.0 ngày bù</span>' : '');
+            }
+
+            const warns = (sw.status === "pending_peer" || sw.status === "pending_manager") ? evaluateDutySwapConflicts_(sw) : [];
+            const warnHtml = warns.length ? ('<div class="swap-conflict-box" style="margin:2px 0 0;padding:6px 8px;font-size:11.5px;">' + warns.map(w => '<div>' + esc(w) + '</div>').join("") + '</div>') : "";
+
+            const btns = [];
+            if (sw.status === "pending_peer" && (sw.peerTarget === me || isMgr)) {
+              btns.push('<button type="button" class="btn btn-primary btn-xs" data-sw-act="peer_accept" data-sw-id="' + esc(sw.id) + '">✓ Đồng ý đổi trực</button>');
+              btns.push('<button type="button" class="btn btn-rose btn-xs" data-sw-act="peer_reject" data-sw-id="' + esc(sw.id) + '">✕ Từ chối</button>');
+            }
+            if (isMgr && (sw.status === "pending_manager" || sw.status === "pending_peer")) {
+              btns.push('<button type="button" class="btn btn-indigo btn-xs" data-sw-act="manager_approve" data-sw-id="' + esc(sw.id) + '">✅ ĐDT Duyệt &amp; Đồng bộ 3 nơi</button>');
+              if (sw.status === "pending_manager") btns.push('<button type="button" class="btn btn-rose btn-xs" data-sw-act="manager_reject" data-sw-id="' + esc(sw.id) + '">✕ ĐDT Từ chối</button>');
+            }
+            if ((sw.status === "pending_peer" || sw.status === "pending_manager") && (sw.createdBy === me || isMgr)) {
+              btns.push('<button type="button" class="btn btn-slate btn-xs" data-sw-act="cancel" data-sw-id="' + esc(sw.id) + '">Hủy phiếu</button>');
+            }
+            if (isMgr && sw.status === "approved") {
+              btns.push('<button type="button" class="btn btn-amber btn-xs" data-sw-act="revert" data-sw-id="' + esc(sw.id) + '">↩ Thu hồi đổi trực</button>');
+            }
+            if (isMgr) {
+              btns.push('<button type="button" class="btn btn-rose btn-xs" data-sw-act="delete" data-sw-id="' + esc(sw.id) + '">🗑 Xóa</button>');
+            }
+
+            const trail = ['Tạo bởi ' + esc(sw.createdBy || "") + ' (' + esc(sw.createdAt || "") + ')'];
+            if (sw.peerConfirmedBy) trail.push('XN: ' + esc(sw.peerConfirmedBy));
+            if (sw.approvedBy) trail.push('Duyệt: ' + esc(sw.approvedBy));
+            if (sw.rejectNote) trail.push('Ghi chú: ' + esc(sw.rejectNote));
+
+            return '<div class="swap-card">' +
+              '<div class="swap-card-head"><span class="tag tag-pos" style="margin-left:0;">' + esc(swapTypeLabelClient_(sw)) + '</span><span class="tag ' + st.cls + '">' + esc(st.text) + '</span></div>' +
+              '<div>' + detailHtml + '</div>' +
+              (sw.reason ? '<div class="helper-text" style="margin:0;">Lý do: ' + esc(sw.reason) + '</div>' : '') +
+              '<div class="helper-text" style="margin:0;font-size:11px;">' + trail.join(" • ") + '</div>' +
+              warnHtml +
+              (btns.length ? '<div class="swap-card-actions">' + btns.join("") + '</div>' : '') +
+            '</div>';
+          }).join("");
+
+          wrap.querySelectorAll("[data-sw-act]").forEach(btn => btn.addEventListener("click", () => {
+            const act = btn.dataset.swAct, id = btn.dataset.swId;
+            if (act === "delete" && !window.confirm("Xóa phiếu đổi trực này khỏi lịch sử?")) return;
+            if (act === "revert" && !window.confirm("Thu hồi phiếu đổi trực đã duyệt? Hệ thống sẽ hoàn tác Trực 16H, Ra Trực, chấm công & ngày bù liên quan.")) return;
+            btn.disabled = true;
+            callV68Api_("respond_duty_swap", { swapId: id, decision: act, note: "" }).then(r => {
+              btn.disabled = false;
+              if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+              if (!r || !r.ok) { showToast((r && r.error) || "Xử lý phiếu đổi trực thất bại.", true); return; }
+              if (r.data) applyParsedState(r.data);
+              renderAll(); loadComms(false);
+              const msgMap = {
+                peer_accept: "Đã xác nhận đồng ý — phiếu đã gửi lên ĐDT duyệt!",
+                peer_reject: "Đã từ chối yêu cầu đổi trực.",
+                manager_approve: "✅ Đã duyệt đổi trực & tự động cập nhật Phân công, Ra Trực & Chấm công!",
+                manager_reject: "Đã từ chối phiếu đổi trực.",
+                revert: "↩ Đã thu hồi phiếu đổi trực & hoàn tác các thay đổi liên quan!",
+                cancel: "Đã hủy phiếu đổi trực.",
+                delete: "Đã xóa phiếu đổi trực."
+              };
+              showToast(msgMap[act] || "Đã cập nhật phiếu đổi trực!");
+              renderSwapList();
+            });
+          }));
+        };
+
+        const switchSwTab = t => {
+          activeTab = t;
+          document.getElementById("swTabCreateBtn").classList.toggle("active", t === "create");
+          document.getElementById("swTabListBtn").classList.toggle("active", t === "list");
+          document.getElementById("swPaneCreate").classList.toggle("hidden", t !== "create");
+          document.getElementById("swPaneList").classList.toggle("hidden", t !== "list");
+          if (t === "list") renderSwapList();
+        };
+
+        document.getElementById("swTabCreateBtn").addEventListener("click", () => switchSwTab("create"));
+        document.getElementById("swTabListBtn").addEventListener("click", () => switchSwTab("list"));
+        document.querySelectorAll("[data-sw-mode]").forEach(b => b.addEventListener("click", () => { swapType = b.dataset.swMode; refreshModeUI(); }));
+        document.getElementById("swOneWayScope").addEventListener("change", refreshModeUI);
+        selA.addEventListener("change", refreshChipsAndConflicts);
+        selB.addEventListener("change", refreshChipsAndConflicts);
+        document.getElementById("swDateA").addEventListener("change", refreshChipsAndConflicts);
+        document.getElementById("swDateB").addEventListener("change", refreshChipsAndConflicts);
+        document.getElementById("swFlipAbBtn").addEventListener("click", () => {
+          const a = selA.value, b = selB.value;
+          if (!isMgr) { staffSelfSide = (staffSelfSide === "A" ? "B" : "A"); }
+          selA.value = b; selB.value = a;
+          enforceStaffSelfConstraint();
+          refreshChipsAndConflicts();
+        });
+        document.getElementById("swListFilterSel").addEventListener("change", e => { listFilter = e.target.value; renderSwapList(); });
+        document.getElementById("swListSearchInp").addEventListener("input", renderSwapList);
+
+        document.getElementById("swSubmitBtn").addEventListener("click", () => {
+          const btn = document.getElementById("swSubmitBtn");
+          const sA = selA.value, sB = selB.value;
+          const dA = document.getElementById("swDateA").value, dB = document.getElementById("swDateB").value;
+          const scopeVal = document.getElementById("swOneWayScope").value || "night";
+          const reason = (document.getElementById("swReasonInp").value || "").trim();
+          const autoComp = !!(document.getElementById("swAutoCompCb") && document.getElementById("swAutoCompCb").checked);
+          const instantApprove = !!(isMgr && document.getElementById("swInstantApproveCb") && document.getElementById("swInstantApproveCb").checked);
+
+          if (!sA || !sB || sA === sB) { showToast("Chọn 2 nhân viên khác nhau để đổi trực.", true); return; }
+          if (!dA) { showToast("Vui lòng chọn ngày đổi trực.", true); return; }
+          if (swapType === "cross" && (!dB || dA === dB)) { showToast("Đổi chéo 2 chiều cần 2 ngày khác nhau.", true); return; }
+
+          btn.disabled = true;
+          callV68Api_("create_duty_swap", {
+            payload: {
+              swapType: swapType, oneWayScope: scopeVal,
+              staffA: sA, staffB: sB, dateA: dA, dateB: swapType === "cross" ? dB : "",
+              reason: reason, autoAddCompLeave: autoComp, instantApprove: instantApprove
+            }
+          }).then(r => {
+            btn.disabled = false;
+            if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+            if (!r || !r.ok) { showToast((r && r.error) || "Không tạo được phiếu đổi trực.", true); return; }
+            if (r.data) applyParsedState(r.data);
+            document.getElementById("swReasonInp").value = "";
+            renderAll(); loadComms(false);
+            showToast(instantApprove ? "✅ Đã duyệt & cập nhật đổi trực 3 nơi!" : (isMgr ? "Đã tạo phiếu đổi trực (chờ duyệt)." : "Đã gửi phiếu đổi trực tới " + (sA === me ? sB : sA) + " xác nhận!"));
+            switchSwTab("list");
+          });
+        });
+
+        refreshModeUI();
+        renderSwapList();
+        switchSwTab(activeTab);
+      }
+
+      function openCompLeaveModal_(initialTab) {
+        if (!state.currentUser) return;
+        const isMgr = isManagerUser();
+        const me = state.currentUser.name;
+        const defaultTarget = (!isAdminUser() && state.staffList.indexOf(me) !== -1) ? me : (state.staffList[0] || "");
+        let activeTab = (isMgr && initialTab === "manage") ? "manage" : "add";
+        let mgrYearScope = String(state.year);
+
+        const bodyHtml =
+          (isMgr
+            ? '<div class="v68-subtabs">' +
+                '<button type="button" id="clTabAddBtn" class="v68-subtab-btn">➕ Khai báo ngày bù</button>' +
+                '<button type="button" id="clTabMgrBtn" class="v68-subtab-btn">📊 Sổ bù toàn khoa (ĐDT/Admin)</button>' +
+              '</div>'
+            : '') +
+          '<div id="clPaneAdd">' +
+            '<div id="clSummaryGrid" class="comp-summary-grid"></div>' +
+            (isMgr ? '<div class="field"><label for="clStaffSel">Nhân viên được cộng ngày bù</label><select id="clStaffSel"></select></div>' : '') +
+            '<div class="form-row-2col">' +
+              '<div class="field"><label for="clDateInp">Ngày phát sinh công bù <span class="req">*</span></label><input id="clDateInp" type="date" value="' + esc(todayKey) + '" /></div>' +
+              '<div class="field"><label for="clDaysInp">Số ngày bù cộng thêm <span class="req">*</span></label><input id="clDaysInp" type="number" min="0.5" max="30" step="0.5" value="1" /><div class="comp-quick-chips"><button type="button" class="comp-quick-btn" data-cl-q="0.5">+0.5</button><button type="button" class="comp-quick-btn" data-cl-q="1">+1.0</button><button type="button" class="comp-quick-btn" data-cl-q="1.5">+1.5</button><button type="button" class="comp-quick-btn" data-cl-q="2">+2.0</button></div></div>' +
+            '</div>' +
+            '<div class="field"><label for="clReasonInp">Lý do có ngày bù <span class="req">*</span></label><textarea id="clReasonInp" rows="2" placeholder="Trình bày rõ lý do phát sinh ngày bù..."></textarea>' +
+              '<div class="comp-quick-chips">' +
+                '<button type="button" class="comp-quick-btn" data-cl-rs="Trực tăng cường lễ / Tết">Trực tăng cường lễ</button>' +
+                '<button type="button" class="comp-quick-btn" data-cl-rs="Hỗ trợ mổ / công việc ngoài giờ">Hỗ trợ ngoài giờ</button>' +
+                '<button type="button" class="comp-quick-btn" data-cl-rs="Đi công tác / tập huấn ngày nghỉ">Tập huấn ngày nghỉ</button>' +
+                '<button type="button" class="comp-quick-btn" data-cl-rs="Làm thay ca hành chính">Làm thay ca</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="info-banner" style="margin-bottom:10px;">Ngày bù được <strong>cộng ngay lập tức</strong> và gửi thông báo lên <strong>ĐDT / Admin</strong> để hậu kiểm (ĐDT có thể điều chỉnh nếu cần). Không khóa cứng khi đăng ký nghỉ bù.</div>' +
+            '<button type="button" id="clSaveBtn" class="btn btn-primary btn-full">💾 Lưu &amp; Cộng ngay ngày bù</button>' +
+            '<div style="margin-top:12px;"><strong style="font-size:13px;">📜 Lịch sử ngày bù của <span id="clMyHistoryName"></span> (Năm ' + state.year + ')</strong><div id="clMyHistoryList" class="comm-list" style="max-height:28vh;"></div></div>' +
+          '</div>' +
+          (isMgr
+            ? '<div id="clPaneMgr" class="hidden">' +
+                '<div class="form-row-2col" style="margin-bottom:8px;">' +
+                  '<select id="clMgrScopeSel"><option value="' + state.year + '" selected>Năm ' + state.year + '</option><option value="ALL">Tất cả các năm</option></select>' +
+                  '<input id="clMgrSearchInp" type="text" placeholder="🔍 Tìm tên NV hoặc lý do..." />' +
+                '</div>' +
+                '<div id="clMgrListWrap" class="comm-list" style="max-height:48vh;"></div>' +
+              '</div>'
+            : '');
+
+        openModal("➕ Cập nhật ngày bù", bodyHtml, [{ label: "Đóng", className: "btn btn-slate" }]);
+
+        const staffSel = document.getElementById("clStaffSel");
+        if (staffSel) {
+          staffSel.innerHTML = state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+          staffSel.value = defaultTarget;
+        }
+        const getTargetStaff = () => (staffSel ? staffSel.value : defaultTarget);
+
+        const renderPersonalComp = () => {
+          const who = getTargetStaff();
+          const st = getYearCompStatsForStaff_(who, state.year);
+          const grid = document.getElementById("clSummaryGrid");
+          if (grid) {
+            grid.innerHTML =
+              '<div class="comp-stat-box"><div class="lbl">Quỹ bù năm ' + state.year + '</div><div class="val" style="color:var(--blue-700);">' + st.earned + '</div></div>' +
+              '<div class="comp-stat-box"><div class="lbl">Đã nghỉ B (' + state.year + ')</div><div class="val">' + st.used + '</div></div>' +
+              '<div class="comp-stat-box"><div class="lbl">Còn lại</div><div class="val" style="color:' + (st.remaining < 0 ? 'var(--amber-700)' : 'var(--emerald-700)') + ';">' + st.remaining + '</div></div>';
+          }
+          const nmEl = document.getElementById("clMyHistoryName");
+          if (nmEl) nmEl.textContent = who;
+          const listEl = document.getElementById("clMyHistoryList");
+          const yrPfx = state.year + "-";
+          const logs = (state.compLeaveLogs || []).filter(c => c && c.staff === who && c.workDate && String(c.workDate).startsWith(yrPfx)).slice().reverse();
+          if (!logs.length) {
+            listEl.innerHTML = '<div class="helper-text">Chưa có lượt khai báo ngày bù nào trong năm ' + state.year + '.</div>';
+            return;
+          }
+          listEl.innerHTML = logs.map(c =>
+            '<div class="comm-item">' +
+              '<div class="comm-item-head"><span class="comm-item-title">+' + esc(c.days) + ' ngày • ' + formatDisplayDate(c.workDate) + '</span><span class="comm-item-meta">' + esc(c.createdAt || "") + '</span></div>' +
+              '<div class="comm-item-body">' + esc(c.reason || "") + '</div>' +
+              (c.adjustedBy ? '<div class="helper-text" style="color:var(--amber-700);">✎ Đã điều chỉnh bởi ' + esc(c.adjustedBy) + ' (' + esc(c.adjustedAt || "") + ', gốc: ' + esc(c.originalDays != null ? c.originalDays : c.days) + ' ngày)</div>' : '') +
+            '</div>'
+          ).join("");
+        };
+
+        const openAdjustCompEntryModal = entry => {
+          if (!isMgr || !entry) return;
+          const bHtml =
+            '<p style="margin-bottom:8px;">Nhân viên: <strong>' + esc(entry.staff) + '</strong> (khai báo gốc: <strong>' + esc(entry.originalDays != null ? entry.originalDays : entry.days) + ' ngày</strong>)</p>' +
+            '<div class="form-row-2col">' +
+              '<div class="field"><label>Ngày phát sinh</label><input id="adjClDate" type="date" value="' + esc(entry.workDate) + '" /></div>' +
+              '<div class="field"><label>Số ngày bù mới (0–30)</label><input id="adjClDays" type="number" min="0" max="30" step="0.5" value="' + esc(entry.days) + '" /></div>' +
+            '</div>' +
+            '<div class="field"><label>Lý do / Ghi chú điều chỉnh</label><textarea id="adjClReason" rows="2">' + esc(entry.reason || "") + '</textarea></div>';
+          openModal("✎ Điều chỉnh ngày bù — " + entry.staff, bHtml, [
+            { label: "Quay lại", className: "btn btn-slate", onClick: () => { setTimeout(() => openCompLeaveModal_("manage"), 20); return false; } },
+            {
+              label: "💾 Lưu điều chỉnh",
+              className: "btn btn-primary",
+              onClick: btn => {
+                const nd = Number(document.getElementById("adjClDays").value);
+                const nr = (document.getElementById("adjClReason").value || "").trim();
+                const dt = document.getElementById("adjClDate").value;
+                if (isNaN(nd) || nd < 0 || nd > 30) { showToast("Số ngày bù phải từ 0 đến 30.", true); return true; }
+                if (!nr) { showToast("Lý do không được để trống.", true); return true; }
+                btn.disabled = true;
+                callV68Api_("update_comp_leave", { logId: entry.id, action: "edit", newDays: nd, newReason: nr, newDate: dt }).then(r => {
+                  btn.disabled = false;
+                  if (r && r.authRequired) { showToast(r.error || "Hết phiên.", true); logout(); return; }
+                  if (!r || !r.ok) { showToast((r && r.error) || "Điều chỉnh thất bại.", true); return; }
+                  if (r.data) applyParsedState(r.data);
+                  renderAll(); loadComms(false);
+                  showToast("Đã điều chỉnh ngày bù cho " + entry.staff + " thành " + nd + " ngày!");
+                  openCompLeaveModal_("manage");
+                });
+                return true;
+              }
+            }
+          ]);
+        };
+
+        const renderMgrCompList = () => {
+          if (!isMgr) return;
+          const wrap = document.getElementById("clMgrListWrap");
+          if (!wrap) return;
+          const q = (document.getElementById("clMgrSearchInp") && document.getElementById("clMgrSearchInp").value) || "";
+          const rows = (state.compLeaveLogs || []).slice().reverse().filter(c => {
+            if (!c) return false;
+            if (mgrYearScope !== "ALL" && (!c.workDate || !String(c.workDate).startsWith(mgrYearScope + "-"))) return false;
+            if (q && !(matchesStaffQuery(c.staff, q) || normalizeVN(c.reason || "").includes(normalizeVN(q)) || formatDisplayDate(c.workDate).includes(q))) return false;
+            return true;
+          });
+          if (!rows.length) { wrap.innerHTML = '<div class="helper-text" style="text-align:center;padding:14px;">Chưa có bản ghi ngày bù nào.</div>'; return; }
+          wrap.innerHTML = rows.map(c =>
+            '<div class="swap-card">' +
+              '<div class="swap-card-head"><strong>' + esc(c.staff) + ' <span class="tag tag-blue">+' + esc(c.days) + ' ngày</span></strong><span class="helper-text" style="margin:0;">' + formatDisplayDate(c.workDate) + '</span></div>' +
+              '<div>' + esc(c.reason || "") + '</div>' +
+              '<div class="helper-text" style="margin:0;font-size:11px;">Khai báo bởi ' + esc(c.createdBy || "") + ' (' + esc(c.createdAt || "") + ')' + (c.adjustedBy ? (' • ✎ Chỉnh bởi ' + esc(c.adjustedBy) + ' (gốc: ' + esc(c.originalDays != null ? c.originalDays : c.days) + ')') : '') + '</div>' +
+              '<div class="swap-card-actions">' +
+                '<button type="button" class="btn btn-amber btn-xs" data-cl-edit="' + esc(c.id) + '">✎ Điều chỉnh số ngày</button>' +
+                '<button type="button" class="btn btn-rose btn-xs" data-cl-del="' + esc(c.id) + '">🗑 Xóa mục này</button>' +
+              '</div>' +
+            '</div>'
+          ).join("");
+          wrap.querySelectorAll("[data-cl-edit]").forEach(b => b.addEventListener("click", () => {
+            const ent = (state.compLeaveLogs || []).find(x => x && x.id === b.dataset.clEdit);
+            if (ent) openAdjustCompEntryModal(ent);
+          }));
+          wrap.querySelectorAll("[data-cl-del]").forEach(b => b.addEventListener("click", () => {
+            if (!window.confirm("Xóa mục ngày bù này khỏi quỹ bù của nhân viên?")) return;
+            b.disabled = true;
+            callV68Api_("update_comp_leave", { logId: b.dataset.clDel, action: "delete" }).then(r => {
+              b.disabled = false;
+              if (r && r.authRequired) { showToast(r.error || "Hết phiên.", true); logout(); return; }
+              if (!r || !r.ok) { showToast((r && r.error) || "Xóa thất bại.", true); return; }
+              if (r.data) applyParsedState(r.data);
+              renderAll(); loadComms(false);
+              showToast("Đã xóa mục ngày bù.");
+              renderMgrCompList(); renderPersonalComp();
+            });
+          }));
+        };
+
+        const switchClTab = t => {
+          activeTab = t;
+          if (isMgr) {
+            document.getElementById("clTabAddBtn").classList.toggle("active", t === "add");
+            document.getElementById("clTabMgrBtn").classList.toggle("active", t === "manage");
+            document.getElementById("clPaneAdd").classList.toggle("hidden", t !== "add");
+            document.getElementById("clPaneMgr").classList.toggle("hidden", t !== "manage");
+            if (t === "manage") renderMgrCompList();
+          }
+        };
+
+        if (isMgr) {
+          document.getElementById("clTabAddBtn").addEventListener("click", () => switchClTab("add"));
+          document.getElementById("clTabMgrBtn").addEventListener("click", () => switchClTab("manage"));
+          document.getElementById("clMgrScopeSel").addEventListener("change", e => { mgrYearScope = e.target.value; renderMgrCompList(); });
+          document.getElementById("clMgrSearchInp").addEventListener("input", renderMgrCompList);
+        }
+        if (staffSel) staffSel.addEventListener("change", renderPersonalComp);
+        document.querySelectorAll("[data-cl-q]").forEach(b => b.addEventListener("click", () => {
+          const inp = document.getElementById("clDaysInp"); if (inp) inp.value = b.dataset.clQ;
+        }));
+        document.querySelectorAll("[data-cl-rs]").forEach(b => b.addEventListener("click", () => {
+          const inp = document.getElementById("clReasonInp"); if (inp) inp.value = b.dataset.clRs;
+        }));
+
+        document.getElementById("clSaveBtn").addEventListener("click", () => {
+          const btn = document.getElementById("clSaveBtn");
+          const who = getTargetStaff();
+          const dt = document.getElementById("clDateInp").value;
+          const daysVal = round1(Number(document.getElementById("clDaysInp").value));
+          const reason = (document.getElementById("clReasonInp").value || "").trim();
+          if (!who) { showToast("Vui lòng chọn nhân viên.", true); return; }
+          if (!dt) { showToast("Vui lòng chọn ngày phát sinh công bù.", true); return; }
+          if (isNaN(daysVal) || daysVal <= 0 || daysVal > 30) { showToast("Số ngày bù phải từ 0.5 đến 30 ngày.", true); return; }
+          if (!reason) { showToast("Vui lòng trình bày lý do có ngày bù.", true); return; }
+
+          btn.disabled = true;
+          callV68Api_("add_comp_leave", { payload: { staff: who, workDate: dt, days: daysVal, reason: reason } }).then(r => {
+            btn.disabled = false;
+            if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+            if (!r || !r.ok) { showToast((r && r.error) || "Không lưu được ngày bù.", true); return; }
+            if (r.data) applyParsedState(r.data);
+            document.getElementById("clReasonInp").value = "";
+            renderAll(); loadComms(false);
+            showToast("✅ Đã cộng +" + daysVal + " ngày bù cho " + who + " & thông báo lên ĐDT!");
+            renderPersonalComp();
+            if (isMgr) renderMgrCompList();
+          });
+        });
+
+        renderPersonalComp();
+        switchClTab(activeTab);
+      }
+
+      function renderSelectedDatesPreview() {
+        const w = document.getElementById("multiDateChips"); w.innerHTML = "";
+        state.selectedDates.forEach(dk => { const sp = document.createElement("span"); sp.className = "tag tag-pos"; sp.textContent = formatDisplayDate(dk); w.appendChild(sp); });
+        document.getElementById("multiDateCount").textContent = String(state.selectedDates.length);
+        const btn = document.getElementById("submitRegBtn");
+        if (btn) {
+          const cnt = state.selectedDates.length;
+          if (!cnt) { btn.textContent = "Xác nhận đăng ký nghỉ phép"; }
+          else {
+            const tp = (document.getElementById("leaveTypeSelect") && document.getElementById("leaveTypeSelect").value === "NB") ? "Nghỉ bù B" : "Phép P";
+            const sv = (document.getElementById("leaveSessionSelect") && document.getElementById("leaveSessionSelect").value) || "FULL";
+            const sTxt = sv === "AM" ? "Sáng 0.5" : (sv === "PM" ? "Chiều 0.5" : "Cả ngày");
+            btn.textContent = "Xác nhận đăng ký (" + cnt + " ngày • " + tp + " • " + sTxt + ")";
+          }
+        }
+        updateCompLeaveHintInRegister_();
+      }
       function renderDayDetail(dk) {
         const regs = state.registrations.filter(r => r.date === dk && r.status !== "Từ chối").sort((a, b) => (a.createdAt || "").localeCompare(b.createdAt || ""));
         const sumW = round1(regs.reduce((s, r) => s + getRegWeight(r), 0));
@@ -3612,6 +4716,9 @@
         const twoPosToggleHtml = (cfg.allowTwoPositions && cfg.hideAlreadyAssigned)
           ? '<label class="pop-two-pos-toggle"><input id="popTwoPosToggle" type="checkbox" /><span>2 vị trí</span></label>'
           : '';
+        const raTrucToggleHtml = (posName === POS_TRUC_16H)
+          ? '<label class="pop-ratruc-toggle" title="Tạm hiện nhân viên đang Ra Trực hôm nay để xếp trực nối 2 đêm liên tiếp"><input id="popShowRaTrucToggle" type="checkbox" /><span>+ Hiện NV Ra Trực</span></label>'
+          : '';
 
         const bodyHtml =
           '<div class="helper-text" style="margin-bottom:8px;font-size:13px;">' + esc(recentHeading) + ': <strong>' + esc(recentLabel) + '</strong></div>' +
@@ -3619,6 +4726,7 @@
           '<div id="popSelectedChips" class="pop-selected-bar"></div>' +
           '<div class="pop-filter-row">' +
             '<input id="popStaffSearch" type="text" placeholder="🔍 Tìm nhanh họ tên (không dấu) hoặc MSNV..." style="flex:1;min-width:190px;" />' +
+            raTrucToggleHtml +
             twoPosToggleHtml +
           '</div>' +
           '<div id="popModeHint" class="helper-text" style="margin:-2px 0 8px;"></div>' +
@@ -3634,36 +4742,51 @@
               if (!isManagerUser()) return true;
               const picked = Array.from(selectedSet);
               const note = (document.getElementById("popNote").value || "").trim();
-              const prevAssignJson = JSON.stringify(state.assignments), prevAttJson = JSON.stringify(state.attendance);
               const targetWorkDate = state.workDate;
-              const prevDraft = (posName === POS_TRUC_16H && state.truc16DraftByDate) ? state.truc16DraftByDate[targetWorkDate] : null;
-              const nowIso = new Date().toISOString();
-              if (posName === POS_TRUC_16H) {
-                syncDutyTwoWayFull(targetWorkDate, picked, note);
-                if (state.truc16DraftByDate) delete state.truc16DraftByDate[targetWorkDate];
-              } else {
-                if (!state.assignments[targetWorkDate]) state.assignments[targetWorkDate] = {};
-                state.assignments[targetWorkDate][posName] = picked.map(n => ({ staff: n, note, updatedAt: prevTsMap[n] || nowIso }));
-              }
-              renderAll();
-              saveState({
-                onOk: () => {
+              const commitPosSave = () => {
+                const prevAssignJson = JSON.stringify(state.assignments), prevAttJson = JSON.stringify(state.attendance);
+                const prevDraft = (posName === POS_TRUC_16H && state.truc16DraftByDate) ? state.truc16DraftByDate[targetWorkDate] : null;
+                const nowIso = new Date().toISOString();
+                if (posName === POS_TRUC_16H) {
+                  syncDutyTwoWayFull(targetWorkDate, picked, note);
+                  if (state.truc16DraftByDate) delete state.truc16DraftByDate[targetWorkDate];
+                } else {
+                  if (!state.assignments[targetWorkDate]) state.assignments[targetWorkDate] = {};
+                  state.assignments[targetWorkDate][posName] = picked.map(n => ({ staff: n, note, updatedAt: prevTsMap[n] || nowIso }));
+                }
+                renderAll();
+                saveState({
+                  onOk: () => {
                   if (picked.length && state.sessionToken) {
                     gasPost_({ authAction: "notify_position", sessionToken: state.sessionToken, workDate: targetWorkDate, posName, staffNames: picked, note }).then(r => {
                       if (r && r.ok) loadComms(false);
                       else if (r && r.error) showToast(r.error, true);
                     });
                   }
-                  showToast("Đã lưu " + posName + (picked.length ? " & gửi thông báo!" : "!"));
-                },
-                onFail: res => {
-                  if (!(res && res.conflict)) {
-                    try { state.assignments = JSON.parse(prevAssignJson); state.attendance = JSON.parse(prevAttJson); } catch (e) {}
-                    if (prevDraft && state.truc16DraftByDate) state.truc16DraftByDate[targetWorkDate] = prevDraft;
-                    renderAll();
+                    showToast("Đã lưu " + posName + (picked.length ? " & gửi thông báo!" : "!"));
+                  },
+                  onFail: res => {
+                    if (!(res && res.conflict)) {
+                      try { state.assignments = JSON.parse(prevAssignJson); state.attendance = JSON.parse(prevAttJson); } catch (e) {}
+                      if (prevDraft && state.truc16DraftByDate) state.truc16DraftByDate[targetWorkDate] = prevDraft;
+                      renderAll();
+                    }
                   }
+                });
+              };
+              if (posName === POS_TRUC_16H) {
+                const prevDutySet = new Set(curItems.map(x => x.staff));
+                const consecList = getConsecutiveDutyStaff_(targetWorkDate, picked).filter(x => !prevDutySet.has(x.staff));
+                if (consecList.length) {
+                  const listHtml = consecList.map(c => '<li><strong>' + esc(c.staff) + '</strong>: ' + esc(c.reason) + '</li>').join("");
+                  openModal("⚠️ Xác nhận xếp trực nối 2 đêm liên tiếp", '<div class="swap-conflict-box" style="margin-bottom:8px;"><strong>Cảnh báo trực sát đêm (' + formatDisplayDate(targetWorkDate) + '):</strong><ul style="padding-left:18px;margin-top:4px;">' + listHtml + '</ul></div><p>Bạn vẫn muốn xếp nhân viên trên vào ca <strong>Trực 16H</strong> ngày <strong>' + formatDisplayDate(targetWorkDate) + '</strong>?</p>', [
+                    { label: "Quay lại", className: "btn btn-slate", onClick: () => { setTimeout(() => openPositionPopup(posName), 20); return false; } },
+                    { label: "✓ Vẫn xếp trực nối", className: "btn btn-amber", onClick: () => { commitPosSave(); return false; } }
+                  ]);
+                  return true;
                 }
-              });
+              }
+              commitPosSave();
               return false;
             }
           }
@@ -3691,6 +4814,7 @@
           const hint = document.getElementById("popModeHint");
           const q = (document.getElementById("popStaffSearch") && document.getElementById("popStaffSearch").value) || "";
           const twoPosMode = !!(cfg.allowTwoPositions && cfg.hideAlreadyAssigned && document.getElementById("popTwoPosToggle") && document.getElementById("popTwoPosToggle").checked);
+          const showRaTrucMode = !!(posName === POS_TRUC_16H && document.getElementById("popShowRaTrucToggle") && document.getElementById("popShowRaTrucToggle").checked);
           if (!grid) return;
 
           const baseIndexMap = {};
@@ -3704,8 +4828,9 @@
               if (lv.isHalf && cfg.hideHalfDayLeave) return false;
               if (!lv.isHalf && cfg.hideFullDayLeave) return false;
             }
-            if (cfg.hideRaTruc && posName !== POS_RA_TRUC && raTrucSet.has(n)) return false;
-            const others = effectiveOtherPosMap[n] || [];
+            if (cfg.hideRaTruc && !showRaTrucMode && posName !== POS_RA_TRUC && raTrucSet.has(n)) return false;
+            const rawOthers = effectiveOtherPosMap[n] || [];
+            const others = showRaTrucMode ? rawOthers.filter(p => p !== POS_RA_TRUC) : rawOthers;
             if (cfg.hideAlreadyAssigned) {
               if (!twoPosMode) return others.length === 0;
               return others.length === 1;
@@ -3731,11 +4856,11 @@
             if (cfg.hideFullDayLeave && cfg.hideHalfDayLeave) hiddenNotes.push("NV nghỉ phép/bù (kể cả 0.5)");
             else if (cfg.hideFullDayLeave) hiddenNotes.push("NV nghỉ cả ngày 1.0");
             else if (cfg.hideHalfDayLeave) hiddenNotes.push("NV nghỉ 0.5 ngày");
-            if (cfg.hideRaTruc && posName !== POS_RA_TRUC) hiddenNotes.push("NV Ra Trực");
+            if (cfg.hideRaTruc && !showRaTrucMode && posName !== POS_RA_TRUC) hiddenNotes.push("NV Ra Trực");
             if (!cfg.hideAlreadyAssigned) {
               hint.textContent = "Đang hiện toàn bộ NV khả dụng (" + candidates.length + " người)" + (hiddenNotes.length ? (" • Đang ẩn: " + hiddenNotes.join(", ")) : "") + ".";
             } else if (!twoPosMode) {
-              hint.textContent = "Đang hiện NV chưa phân công (" + candidates.length + " người)" + (cfg.pinStarSuggestions ? " • Ghim ★ trên đầu" : "") + (cfg.separateTruc16FromDay ? " • Tách riêng Trực 16H" : "") + (hiddenNotes.length ? (" • Tự ẩn: " + hiddenNotes.join(", ")) : "") + ".";
+              hint.textContent = "Đang hiện NV chưa phân công (" + candidates.length + " người)" + (showRaTrucMode ? " • Đang hiện NV Ra Trực (trực nối)" : "") + (cfg.pinStarSuggestions ? " • Ghim ★ trên đầu" : "") + (cfg.separateTruc16FromDay ? " • Tách riêng Trực 16H" : "") + (hiddenNotes.length ? (" • Tự ẩn: " + hiddenNotes.join(", ")) : "") + ".";
             } else {
               hint.textContent = "Chế độ 2 vị trí: chỉ hiện NV đang giữ đúng 1 vị trí (" + candidates.length + " người)" + (cfg.pinStarSuggestions ? ", ghim ★ lên đầu" : "") + " và xếp người vừa chọn gần nhất lên trên.";
             }
@@ -3749,7 +4874,7 @@
             const isRecent = cfg.pinStarSuggestions && recent.has(n);
             const badges = [];
             if (leaveInfoMap[n]) badges.push('<span class="tag tag-rose" style="font-size:10px;margin-left:2px;">' + esc(leaveInfoMap[n].label) + '</span>');
-            if (posName !== POS_RA_TRUC && raTrucSet.has(n)) badges.push('<span class="tag tag-blue" style="font-size:10px;margin-left:2px;">Ra Trực</span>');
+            if (posName !== POS_RA_TRUC && raTrucSet.has(n)) badges.push(posName === POS_TRUC_16H ? '<span class="tag tag-rose" style="font-size:10px;margin-left:2px;">⚠️ Ra Trực (trực nối)</span>' : '<span class="tag tag-blue" style="font-size:10px;margin-left:2px;">Ra Trực</span>');
             const otherNames = (allOtherPosMap[n] || []).filter(p => p !== POS_RA_TRUC);
             if (otherNames.length) badges.push('<span class="tag tag-amber" style="font-size:10px;margin-left:2px;">' + esc(otherNames.join(", ")) + '</span>');
             return '<label class="staff-check-item" data-pop-staff="' + esc(n) + '"' + (isRecent ? ' style="background:#f0fdf4;border-color:#86efac;"' : '') + '><input type="checkbox" class="pop-cb" value="' + esc(n) + '"' + (selectedSet.has(n) ? " checked" : "") + ' /><span>' + (isRecent ? "★ " : "") + esc(n) + badges.join("") + '</span></label>';
@@ -3768,9 +4893,12 @@
         if (sInp) sInp.addEventListener("input", renderPopGrid_);
         const tCb = document.getElementById("popTwoPosToggle");
         if (tCb) tCb.addEventListener("change", renderPopGrid_);
+        const rtCb = document.getElementById("popShowRaTrucToggle");
+        if (rtCb) rtCb.addEventListener("change", renderPopGrid_);
       }
 
       function renderPositionsBoard() {
+        renderAssignSwapReminders_();
         const board = document.getElementById("positionsBoard"), dayMap = state.assignments[state.workDate] || {};
         const draftTruc = (isManagerUser() && state.truc16DraftByDate) ? state.truc16DraftByDate[state.workDate] : null;
         board.innerHTML = state.positions.map(pos => {
@@ -3838,7 +4966,7 @@
       function exportLeaveSummaryExcel() {
         if (!isManagerUser()) { showToast("Chỉ ĐDT/Admin mới xuất được báo cáo phép.", true); return; }
         const mPrefix = getMonthBucketKey(state.year, state.month) + "-";
-        let sumMP = 0, sumMB = 0, sumMTot = 0, sumYP = 0, sumMaxP = 0, sumYRem = 0, sumYB = 0;
+        let sumMP = 0, sumMB = 0, sumMTot = 0, sumYP = 0, sumMaxP = 0, sumYRem = 0, sumCompEarn = 0, sumYB = 0, sumCompRem = 0;
         const rowsHtml = state.staffList.map((name, i) => {
           const mine = state.registrations.filter(r => r && r.staff === name && r.status !== "Từ chối");
           const mRegs = mine.filter(r => r.date && r.date.startsWith(mPrefix)).sort((a, b) => a.date.localeCompare(b.date));
@@ -3846,10 +4974,12 @@
           const mB = round1(mRegs.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0));
           const mTot = round1(mP + mB);
           const yStats = getYearStatsForStaff(name, state.year);
+          const compSt = getYearCompStatsForStaff_(name, state.year);
           const maxP = getStaffMaxAnnualLeaveP(name, state.year);
           const remP = round1(maxP - yStats.p);
           sumMP += mP; sumMB += mB; sumMTot += mTot;
-          sumYP += yStats.p; sumMaxP += maxP; sumYRem += remP; sumYB += yStats.b;
+          sumYP += yStats.p; sumMaxP += maxP; sumYRem += remP;
+          sumCompEarn += compSt.earned; sumYB += yStats.b; sumCompRem += compSt.remaining;
           const detailMonth = mRegs.map(r =>
             formatDisplayDate(r.date) +
             " (" + (r.type === "P" ? "P" : "B") +
@@ -3867,20 +4997,22 @@
             '<td class="c"><b>' + yStats.p + "</b></td>" +
             '<td class="c">' + maxP + "</td>" +
             '<td class="c' + (remP < 0 ? " neg" : "") + '"><b>' + remP + "</b></td>" +
+            '<td class="c">' + compSt.earned + "</td>" +
             '<td class="c">' + yStats.b + "</td>" +
+            '<td class="c' + (compSt.remaining < 0 ? " neg" : "") + '"><b>' + compSt.remaining + "</b></td>" +
             '<td class="l">' + excelSafeText_(detailMonth) + "</td>" +
           "</tr>";
         }).join("");
 
         const bodyHtml =
           "<table>" +
-          '<tr><td colspan="12" class="title">BÁO CÁO TỔNG HỢP NGHỈ PHÉP — THÁNG ' + pad2(state.month) + "/" + state.year + " &amp; NĂM " + state.year + "</td></tr>" +
-          '<tr><td colspan="12" class="sub">Bệnh viện Chợ Rẫy • Khoa Ngoại tiết niệu • Xuất lúc: ' + esc(nowVnDisplay_()) + "</td></tr>" +
+          '<tr><td colspan="14" class="title">BÁO CÁO TỔNG HỢP NGHỈ PHÉP &amp; NGÀY BÙ — THÁNG ' + pad2(state.month) + "/" + state.year + " &amp; NĂM " + state.year + "</td></tr>" +
+          '<tr><td colspan="14" class="sub">Bệnh viện Chợ Rẫy • Khoa Ngoại tiết niệu • Xuất lúc: ' + esc(nowVnDisplay_()) + "</td></tr>" +
           "<tr>" +
             "<th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Chức danh</th>" +
             "<th>Phép (P) tháng</th><th>Bù (B) tháng</th><th>Tổng tháng</th>" +
             "<th>Phép (P) cả năm</th><th>Định mức P/năm</th><th>Phép (P) còn lại</th>" +
-            "<th>Bù (B) cả năm</th><th>Chi tiết ngày nghỉ trong tháng</th>" +
+            "<th>Quỹ bù (năm)</th><th>Bù (B) đã nghỉ</th><th>Bù còn lại</th><th>Chi tiết ngày nghỉ trong tháng</th>" +
           "</tr>" +
           rowsHtml +
           '<tr class="sum">' +
@@ -3891,10 +5023,12 @@
             '<td class="c">' + round1(sumYP) + "</td>" +
             '<td class="c">' + round1(sumMaxP) + "</td>" +
             '<td class="c">' + round1(sumYRem) + "</td>" +
+            '<td class="c">' + round1(sumCompEarn) + "</td>" +
             '<td class="c">' + round1(sumYB) + "</td>" +
+            '<td class="c">' + round1(sumCompRem) + "</td>" +
             "<td></td>" +
           "</tr>" +
-          '<tr><td colspan="12" class="note">Ghi chú: Đã loại trừ các đơn "Từ chối". Dấu (*) cạnh ngày nghỉ là đơn đang chờ duyệt; S0.5 = Sáng nửa ngày, C0.5 = Chiều nửa ngày.</td></tr>' +
+          '<tr><td colspan="14" class="note">Ghi chú: Đã loại trừ các đơn "Từ chối". Dấu (*) cạnh ngày nghỉ là đơn đang chờ duyệt; S0.5 = Sáng nửa ngày, C0.5 = Chiều nửa ngày.</td></tr>' +
           "</table>";
 
         downloadExcelFile_("TongHopPhep_T" + pad2(state.month) + "_" + state.year + ".xls", bodyHtml);
@@ -4231,7 +5365,7 @@
         tb.innerHTML = state.staffList.filter(n => matchesStaffQuery(n, q, state.staffTitles)).map((name, i) => {
           const realIdx = state.staffList.indexOf(name);
           const dispStt = realIdx >= 0 ? (realIdx + 1) : (i + 1);
-          const mine = state.registrations.filter(r => r && r.staff === name && r.status !== "Từ chối"), mRegs = mine.filter(r => r.date && r.date.startsWith(mPrefix)), yStats = getYearStatsForStaff(name, state.year), maxP = getStaffMaxAnnualLeaveP(name, state.year), isHead = state.headNurses.indexOf(name) !== -1, hasPwd = !!state.staffPasswords[name];
+          const mine = state.registrations.filter(r => r && r.staff === name && r.status !== "Từ chối"), mRegs = mine.filter(r => r.date && r.date.startsWith(mPrefix)), yStats = getYearStatsForStaff(name, state.year), compSt = getYearCompStatsForStaff_(name, state.year), maxP = getStaffMaxAnnualLeaveP(name, state.year), isHead = state.headNurses.indexOf(name) !== -1, hasPwd = !!state.staffPasswords[name];
           const quotaCell = canMgr
             ? '<td class="text-center"><div style="display:inline-flex;align-items:center;gap:4px;"><input type="number" min="0" max="60" step="0.5" class="inline-num" style="width:56px;padding:3px 5px;" data-sum-quota-inp="' + esc(name) + '" value="' + maxP + '" /><button type="button" class="btn btn-primary btn-xs" data-sum-save-quota="' + esc(name) + '">Lưu</button></div></td>'
             : '';
@@ -4250,7 +5384,7 @@
                 '</span>' +
               '</div>'
             : String(dispStt);
-          return '<tr><td class="text-center">' + sttCellHtml + '</td>' + codeCell + '<td><strong>' + esc(name) + '</strong>' + (isHead ? ' <span class="tag tag-amber">ĐDT</span>' : '') + '</td><td>' + esc(getStaffTitle_(name)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type === "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center"><b>' + round1(mRegs.reduce((s, r) => s + getRegWeight(r), 0)) + '</b></td><td class="text-center"><b>' + yStats.p + '/' + maxP + '</b></td>' + quotaCell + '<td>' + (mRegs.map(r => formatDisplayDate(r.date)).join(", ") || "—") + '</td>' + (canMgr ? '<td class="text-right">' + editBtnHtml + ((isAdminUser() || !isHead) ? ((hasPwd ? '<button type="button" class="btn btn-amber btn-xs" data-rst-n="' + esc(name) + '">Đặt lại MK</button> ' : '') + '<button type="button" class="btn btn-rose btn-xs" data-del-n="' + esc(name) + '">Xóa</button>') : (!canEditProf ? '<span class="helper-text">Chỉ Admin</span>' : '')) + '</td>' : '') + '</tr>';
+          return '<tr><td class="text-center">' + sttCellHtml + '</td>' + codeCell + '<td><strong>' + esc(name) + '</strong>' + (isHead ? ' <span class="tag tag-amber">ĐDT</span>' : '') + '</td><td>' + esc(getStaffTitle_(name)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type === "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center">' + round1(mRegs.filter(r => r.type !== "P").reduce((s, r) => s + getRegWeight(r), 0)) + '</td><td class="text-center"><b>' + round1(mRegs.reduce((s, r) => s + getRegWeight(r), 0)) + '</b></td><td class="text-center"><b>' + yStats.p + '/' + maxP + '</b></td><td class="text-center"><span class="tag ' + (compSt.remaining < 0 ? 'tag-amber' : (compSt.earned > 0 ? 'tag-blue' : 'tag-slate')) + '" title="Quỹ bù năm ' + state.year + ': ' + compSt.earned + ' • Đã nghỉ B: ' + compSt.used + '">Quỹ ' + compSt.earned + ' / Còn ' + compSt.remaining + '</span></td>' + quotaCell + '<td>' + (mRegs.map(r => formatDisplayDate(r.date)).join(", ") || "—") + '</td>' + (canMgr ? '<td class="text-right">' + editBtnHtml + ((isAdminUser() || !isHead) ? ((hasPwd ? '<button type="button" class="btn btn-amber btn-xs" data-rst-n="' + esc(name) + '">Đặt lại MK</button> ' : '') + '<button type="button" class="btn btn-rose btn-xs" data-del-n="' + esc(name) + '">Xóa</button>') : (!canEditProf ? '<span class="helper-text">Chỉ Admin</span>' : '')) + '</td>' : '') + '</tr>';
         }).join("");
         if (canReorderWard) {
           tb.querySelectorAll("[data-sum-mv-up]").forEach(b => b.addEventListener("click", () => { const i = state.staffList.indexOf(b.dataset.sumMvUp); if (i > 0) moveWardStaffOrder_(b.dataset.sumMvUp, i - 1); }));
@@ -4664,7 +5798,30 @@
         if (!isManagerUser()) return;
         openModal("💾 Sao lưu & Khôi phục JSON cục bộ", '<div class="menu-grid"><button type="button" id="btnExportJsonLocal" class="btn btn-primary btn-full">⬇ Tải file JSON (.json)</button><label class="btn btn-slate btn-full" style="cursor:pointer;">⬆ Nạp file JSON khôi phục<input id="importJsonFileInput" type="file" accept="application/json,.json" class="hidden" /></label></div>', [{ label: "Đóng", className: "btn btn-slate" }]);
         document.getElementById("btnExportJsonLocal").addEventListener("click", () => { const blob = new Blob([JSON.stringify(getSerializableState(), null, 2)], { type: "application/json;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "Backup_NgoaiTietNieu_" + todayKey + ".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1500); showToast("Đã tải JSON."); });
-        document.getElementById("importJsonFileInput").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { applyParsedState(JSON.parse(String(ev.target.result || "{}"))); populateSelectors(); syncMarqueeAdminForm_(); saveState(); renderAll(); closeModal(); showToast("Đã khôi phục JSON."); } catch (err) { showToast("JSON không hợp lệ.", true); } }; r.readAsText(f, "utf-8"); });
+        document.getElementById("importJsonFileInput").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => {
+          let snap = null;
+          try { snap = JSON.parse(String(ev.target.result || "{}")); }
+          catch (err) { showToast("JSON không hợp lệ.", true); return; }
+          if (!snap || typeof snap !== "object" || Array.isArray(snap)) {
+            showToast("Cấu trúc file JSON không hợp lệ.", true); return;
+          }
+          showToast("Đang khôi phục JSON lên máy chủ...");
+          gasPost_({ authAction: "restore_local_json", sessionToken: state.sessionToken || "", snapshot: snap }).then(res => {
+            if (res && res.authRequired) { showToast(res.error || "Phiên hết hạn.", true); logout(); return; }
+            if (!res || !res.ok) { showToast((res && res.error) || "Khôi phục JSON thất bại.", true); return; }
+            if (res.data) applyParsedState(res.data);
+            populateSelectors(); syncMarqueeAdminForm_(); renderAll(); closeModal();
+            showToast("Đã khôi phục JSON đồng bộ toàn hệ thống!");
+          });
+        }; r.readAsText(f, "utf-8"); });
+      }
+      function openClearMonthConfirmModal_() {
+        if (!isAdminUser()) return;
+        const mTxt = pad2(state.month) + "/" + state.year;
+        openModal("Xác nhận xóa tháng " + mTxt, "<p>Xóa toàn bộ đơn đăng ký nghỉ phép trong tháng <strong>" + mTxt + "</strong>?</p>", [
+          { label: "Hủy", className: "btn btn-slate" },
+          { label: "Xóa tháng", className: "btn btn-rose-solid", onClick: () => { const p = getMonthBucketKey(state.year, state.month) + "-"; state.registrations = state.registrations.filter(r => !r.date || !r.date.startsWith(p)); saveState(); renderAll(); return false; } }
+        ]);
       }
 
       function updateLeaveQuotaHint_() {
@@ -4691,14 +5848,16 @@
         document.getElementById("managerStaffTools").classList.toggle("hidden", !isMgr);
         document.getElementById("staffSearchWrap").classList.toggle("hidden", !isMgr);
         document.getElementById("adminOverrideWrap").classList.toggle("hidden", !isMgr);
-        document.getElementById("clearMonthBtn").classList.toggle("hidden", !isAdminUser());
+        const cmBtnRole = document.getElementById("clearMonthBtn"); if (cmBtnRole) cmBtnRole.classList.toggle("hidden", !isAdminUser());
         const gasInp = document.getElementById("gasUrlInput"); if (gasInp) gasInp.disabled = !isAdminUser();
-        document.getElementById("managerPanel").classList.toggle("hidden", !isMgr);
+        const mgrPanel = document.getElementById("managerPanel"); if (mgrPanel) mgrPanel.classList.toggle("hidden", !isMgr);
         document.getElementById("myYearBanner").classList.toggle("hidden", isAdminUser());
         const saveAssignTopBtn = document.getElementById("saveAssignTopBtn");
         if (saveAssignTopBtn) saveAssignTopBtn.classList.toggle("hidden", !isMgr);
         const loadTruc16CycleBtn = document.getElementById("loadTruc16CycleBtn");
         if (loadTruc16CycleBtn) loadTruc16CycleBtn.classList.toggle("hidden", !isMgr);
+        const posManageDet = document.getElementById("posManageDetails");
+        if (posManageDet) posManageDet.classList.toggle("hidden", !isMgr);
         const posManageRow = document.getElementById("posManageRow");
         if (posManageRow) posManageRow.classList.toggle("hidden", !isMgr);
         const clearDayAssignBtn = document.getElementById("clearDayAssignBtn");
@@ -4713,6 +5872,8 @@
         if (expListExcelBtn) expListExcelBtn.classList.toggle("hidden", !isMgr);
         const expSummaryExcelBtn = document.getElementById("exportSummaryExcelBtn");
         if (expSummaryExcelBtn) expSummaryExcelBtn.classList.toggle("hidden", !isMgr);
+        const sumCompBtn = document.getElementById("summaryCompLeaveBtn");
+        if (sumCompBtn) sumCompBtn.classList.toggle("hidden", !isMgr);
         const togSumBtn = document.getElementById("toggleSummaryForStaffBtn");
         if (togSumBtn) {
           togSumBtn.classList.toggle("hidden", !isAdminUser());
@@ -4741,7 +5902,10 @@
           document.getElementById("myYearTitle").textContent = "Nghỉ năm " + state.year + " (" + state.currentUser.name + ")";
           document.getElementById("myYearP").textContent = String(st.p);
           document.getElementById("myYearMaxP").textContent = String(myMaxP);
+          const cSt = getYearCompStatsForStaff_(state.currentUser.name, state.year);
           document.getElementById("myYearB").textContent = String(st.b);
+          const cEarnEl = document.getElementById("myYearCompEarned"); if (cEarnEl) cEarnEl.textContent = String(cSt.earned);
+          const cRemEl = document.getElementById("myYearCompRem"); if (cRemEl) cRemEl.textContent = String(cSt.remaining);
           document.getElementById("myYearTotal").textContent = String(st.total);
         }
         renderMarqueeDisplay_();
@@ -4767,11 +5931,13 @@
         state.activeTab = t;
         ["register", "list", "assign", "attendance", "summary", "admin"].forEach(x => document.getElementById("tab-" + x).classList.toggle("hidden", x !== t));
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+        const kpiSec = document.getElementById("kpiGridSection");
+        if (kpiSec) kpiSec.classList.toggle("hidden", !(t === "register" || t === "list"));
         placeDateControlsForTab_(t);
         renderMarqueeDisplay_();
       }
       function renderAll() {
-        renderAppLogos(); renderRoleUI(); renderCalendar(); renderRegTable(); renderPositionsBoard(); renderAttendanceTable(); renderSummaryTableFull(); renderAdminStaffTableFull(); renderMarqueeDisplay_(); updateCommsBadges();
+        renderAppLogos(); renderRoleUI(); renderCalendar(); renderRegTable(); renderPositionsBoard(); renderAttendanceTable(); renderSummaryTableFull(); renderAdminStaffTableFull(); renderMarqueeDisplay_(); updateCommsBadges(); updateDutySwapBadges_(); updateCompLeaveHintInRegister_();
         const hdrSub = document.getElementById("headerStaffCount");
         if (hdrSub) hdrSub.textContent = "Khoa Ngoại Tiết Niệu";
         renderUserProfileHeader_();
@@ -4863,7 +6029,7 @@
         oneSignalLogoutUser_();
         const tok = state.sessionToken || "";
         state.sessionToken = ""; state.currentUser = null; state.selectedDates = [];
-        state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0; state.bioStatus = {}; state.myAvatar = ""; state.myAvatarShape = "circle"; state.truc16DraftByDate = {};
+        state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0; state.bioStatus = {}; state.myAvatar = ""; state.myAvatarShape = "circle"; state.truc16DraftByDate = {}; state.dutySwaps = []; state.compLeaveLogs = [];
         clearTimeout(welcomeTimer_);
         const wBan = document.getElementById("welcomeBanner"); if (wBan) wBan.classList.add("hidden");
         const staffPwdInp = document.getElementById("loginStaffPassword"); if (staffPwdInp) staffPwdInp.value = "";
@@ -4889,7 +6055,7 @@
         restoreLastLoginName_(true);
         updateLoginStaffPasswordUI();
         loadPublicBoot_();
-        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.7)";
+        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8)";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
         document.getElementById("loginTabStaff").addEventListener("click", () => { setLoginTabMode_("staff"); updateBioLoginButtons_(); });
@@ -4985,7 +6151,14 @@
         if (pushBtn) pushBtn.addEventListener("click", requestOneSignalPermission_);
         document.getElementById("openOnlineBtn").addEventListener("click", openOnlineModal);
         document.getElementById("openNotifBtn").addEventListener("click", openNotifModal);
-        document.getElementById("openMailBtn").addEventListener("click", openMailModal);
+        const openMailEl = document.getElementById("openMailBtn"); if (openMailEl) openMailEl.addEventListener("click", openMailModal);
+        const lvTypeEl = document.getElementById("leaveTypeSelect"); if (lvTypeEl) lvTypeEl.addEventListener("change", renderSelectedDatesPreview);
+        const lvSessEl = document.getElementById("leaveSessionSelect"); if (lvSessEl) lvSessEl.addEventListener("change", renderSelectedDatesPreview);
+        const openSwBtn = document.getElementById("openDutySwapBtn"); if (openSwBtn) openSwBtn.addEventListener("click", () => openDutySwapModal_());
+        const attSwBtn = document.getElementById("attDutySwapShortcutBtn"); if (attSwBtn) attSwBtn.addEventListener("click", () => openDutySwapModal_("list"));
+        const openClBtn = document.getElementById("openCompLeaveBtn"); if (openClBtn) openClBtn.addEventListener("click", () => openCompLeaveModal_("add"));
+        const banClBtn = document.getElementById("bannerCompLeaveBtn"); if (banClBtn) banClBtn.addEventListener("click", () => openCompLeaveModal_("add"));
+        const sumClBtn = document.getElementById("summaryCompLeaveBtn"); if (sumClBtn) sumClBtn.addEventListener("click", () => openCompLeaveModal_("manage"));
         document.getElementById("openAiBtn").addEventListener("click", openGeminiModal);
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
@@ -4997,7 +6170,7 @@
         document.getElementById("refreshDataBtn").addEventListener("click", () => { loadFromSheet(true); loadComms(false); });
 
         document.getElementById("manageHolidaysBtn").addEventListener("click", openManageHolidaysModal_);
-        document.getElementById("backupRestoreMenuBtn").addEventListener("click", openBackupRestoreModal_);
+        const bkMenuEl = document.getElementById("backupRestoreMenuBtn"); if (bkMenuEl) bkMenuEl.addEventListener("click", openBackupRestoreModal_);
 
         const togSumBtn = document.getElementById("toggleSummaryForStaffBtn");
         if (togSumBtn) togSumBtn.addEventListener("click", () => {
@@ -5112,7 +6285,13 @@
             onOk: () => {
               if (submitBtn) submitBtn.disabled = false;
               const rInp = document.getElementById("reasonInput"); if (rInp) rInp.value = "";
-              showToast("Đã gửi đăng ký nghỉ phép!");
+              if (type === "NB") {
+                const cStAfter = getYearCompStatsForStaff_(staff, state.year);
+                if (cStAfter.remaining < 0) showToast("Đã gửi đăng ký nghỉ bù! (Lưu ý: vượt quỹ bù " + Math.abs(cStAfter.remaining) + " ngày — ĐDT sẽ xem xét)");
+                else showToast("Đã gửi đăng ký nghỉ bù! (Quỹ bù còn lại: " + cStAfter.remaining + " ngày)");
+              } else {
+                showToast("Đã gửi đăng ký nghỉ phép!");
+              }
             },
             onFail: res => {
               if (submitBtn) submitBtn.disabled = false;
@@ -5296,7 +6475,7 @@
           const hasLocalBio = !!(ownKey && getLocalBioCredId_(ownKey));
           const bioLabel = hasLocalBio ? "👆 Quản lý / Tắt Vân tay &amp; Khuôn mặt" : "👆 Bật mở khóa Vân tay / Khuôn mặt";
           const mgrToolsHtml = isManagerUser()
-            ? '<button type="button" id="mPdf" class="btn btn-primary btn-full">🖨 In PDF A4 (mẫu cc.pdf)</button><button type="button" id="mCsv" class="btn btn-slate btn-full">📄 Xuất CSV chấm công</button><button type="button" id="mXls" class="btn btn-slate btn-full">📊 Xuất Excel (.xls) chấm công</button><button type="button" id="mBkDrive" class="btn btn-slate btn-full">☁ Sao lưu Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Drive</button>'
+            ? '<button type="button" id="mPdf" class="btn btn-primary btn-full">🖨 In PDF A4 (mẫu cc.pdf)</button><button type="button" id="mCsv" class="btn btn-slate btn-full">📄 Xuất CSV chấm công</button><button type="button" id="mXls" class="btn btn-slate btn-full">📊 Xuất Excel (.xls) chấm công</button><button type="button" id="mBkDrive" class="btn btn-slate btn-full">☁ Sao lưu Drive (60 ngày)</button><button type="button" id="mRsDrive" class="btn btn-slate btn-full">☁ Khôi phục Drive</button><button type="button" id="mBkJsonLocal" class="btn btn-slate btn-full">💾 Sao lưu &amp; Khôi phục JSON cục bộ</button>' + (isAdminUser() ? '<button type="button" id="mClearMonth" class="btn btn-rose btn-full">🗑 Xóa đơn nghỉ phép tháng đang xem</button>' : '')
             : "";
           openModal("⚙ Tiện ích", '<div class="menu-grid"><div class="field" style="margin-bottom:4px;"><label style="margin-bottom:6px;">🎨 Giao diện hiển thị (lưu riêng trên máy này)</label><div class="theme-modal-seg"><button type="button" class="theme-seg-btn' + (uiThemeMode_ === "light" ? " active" : "") + '" data-modal-ui-theme="light">☀ Sáng</button><button type="button" class="theme-seg-btn' + (uiThemeMode_ === "dark" ? " active" : "") + '" data-modal-ui-theme="dark">🌙 Tối</button><button type="button" class="theme-seg-btn' + (uiThemeMode_ === "auto" ? " active" : "") + '" data-modal-ui-theme="auto">💻 Tự động</button></div></div><button type="button" id="mUserProfile" class="btn btn-primary btn-full">👤 Hồ sơ cá nhân (Logo &amp; MSNV)</button><button type="button" id="mBioToggle" class="btn btn-indigo btn-full">' + bioLabel + '</button><button type="button" id="mEnablePush" class="btn btn-primary btn-full">🔔 Bật thông báo đẩy (OneSignal)</button><button type="button" id="mChangePwd" class="btn btn-amber btn-full">🔑 Đổi mật khẩu tài khoản</button>' + mgrToolsHtml + '<button type="button" id="mReload" class="btn btn-slate btn-full">🔄 Tải lại Sheet</button></div>', [{ label: "Đóng", className: "btn btn-slate" }]);
         });
@@ -5368,6 +6547,8 @@
               ]);
             });
           }
+          else if (e.target.id === "mBkJsonLocal") { closeModal(); openBackupRestoreModal_(); }
+          else if (e.target.id === "mClearMonth") { closeModal(); openClearMonthConfirmModal_(); }
           else if (e.target.id === "mReload") { closeModal(); loadFromSheet(true); }
         });
 
@@ -5457,14 +6638,7 @@
             } }
           ]);
         });
-        document.getElementById("clearMonthBtn").addEventListener("click", () => {
-          if (!isAdminUser()) return;
-          const mTxt = pad2(state.month) + "/" + state.year;
-          openModal("Xác nhận xóa tháng " + mTxt, "<p>Xóa toàn bộ đơn đăng ký nghỉ phép trong tháng <strong>" + mTxt + "</strong>?</p>", [
-            { label: "Hủy", className: "btn btn-slate" },
-            { label: "Xóa tháng", className: "btn btn-rose-solid", onClick: () => { const p = getMonthBucketKey(state.year, state.month) + "-"; state.registrations = state.registrations.filter(r => !r.date || !r.date.startsWith(p)); saveState(); renderAll(); return false; } }
-          ]);
-        });
+        const cmBtnEl = document.getElementById("clearMonthBtn"); if (cmBtnEl) cmBtnEl.addEventListener("click", openClearMonthConfirmModal_);
         const saveAssignTopBtn = document.getElementById("saveAssignTopBtn");
         if (saveAssignTopBtn) saveAssignTopBtn.addEventListener("click", () => {
           if (!isManagerUser()) return;
