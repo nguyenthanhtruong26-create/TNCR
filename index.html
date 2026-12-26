@@ -591,6 +591,39 @@
       html[data-theme="dark"], html[data-theme="dark"] body { background: #fff !important; color: #000 !important; color-scheme: light !important; }
       .login-theme-float, .theme-seg { display: none !important; }
     }
+
+    /* ==================== V6.7: READONLY POS CARD, POSITION REORDER MODAL & LOGIN LAST-USER HINT ==================== */
+    .pos-card.pos-card-readonly { cursor: default; }
+    .last-login-hint {
+      text-align: center; font-size: 12px; font-weight: 600; color: var(--fg-secondary);
+      background: rgba(15, 118, 110, 0.08); border: 1px solid rgba(15, 118, 110, 0.22);
+      border-radius: 9px; padding: 5px 10px; margin: -4px 0 12px;
+    }
+    html[data-theme="dark"] .last-login-hint {
+      background: rgba(20, 184, 166, 0.14); border-color: rgba(45, 212, 191, 0.30); color: #99f6e4;
+    }
+    .pos-reorder-list { display: grid; gap: 6px; max-height: 52vh; overflow-y: auto; padding-right: 2px; margin-top: 8px; }
+    .pos-reorder-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; background: var(--bg-subtle); border: 1px solid var(--bd-card);
+    }
+    .pos-reorder-item.is-core-pos { border-color: var(--amber-400); background: var(--amber-50); }
+    .pos-reorder-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .pos-reorder-idx {
+      min-width: 26px; height: 24px; border-radius: 7px; font-size: 11.5px; font-weight: 800;
+      background: var(--pos-bg); color: var(--pos-fg); border: 1px solid var(--pos-bd);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pos-reorder-name { font-size: 13.5px; font-weight: 700; color: var(--fg-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pos-reorder-grp { font-size: 10.5px; font-weight: 600; padding: 2px 6px; border-radius: 6px; background: var(--slate-200); color: var(--slate-700); flex-shrink: 0; }
+    .pos-reorder-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pos-reorder-btn {
+      width: 28px; height: 26px; border-radius: 7px; font-size: 11px; font-weight: 800;
+      background: var(--bg-card); color: var(--fg-primary); border: 1px solid var(--bd-card);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .pos-reorder-btn:hover:not(:disabled) { background: var(--teal-700); color: #fff; border-color: var(--teal-700); }
+    .pos-reorder-btn:disabled { opacity: 0.32; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -617,6 +650,7 @@
         <button id="loginTabStaff" type="button" class="login-tab-btn active">Nhân viên / ĐDT</button>
         <button id="loginTabAdmin" type="button" class="login-tab-btn">Admin</button>
       </div>
+      <div id="lastLoginHint" class="last-login-hint hidden"></div>
       <div id="staffLoginPane">
         <div class="field">
           <div class="login-inp-wrap">
@@ -793,7 +827,7 @@
 
       <section id="tab-assign" class="hidden stack">
         <div class="card toolbar">
-          <div><h2 style="font-size:16px;font-weight:700;">Sơ đồ vị trí việc làm</h2><p class="helper-text">Nhấn vị trí để mở popup (tự gửi thông báo App + Telegram khi lưu) • Đồng bộ 2 chiều <strong>Trực 16H ↔ Ra Trực ↔ Chấm công (*16)</strong>.</p></div>
+          <div><h2 style="font-size:16px;font-weight:700;">Sơ đồ vị trí việc làm</h2><p id="assignHeaderSub" class="helper-text">Chế độ xem lịch phân công vị trí làm việc trong ngày.</p></div>
           <div class="date-controls">
             <button id="prevWorkDateBtn" type="button" class="btn btn-slate btn-sm">◀ Hôm qua</button>
             <input id="assignWorkDateInput" type="date" style="width:auto;" />
@@ -803,16 +837,17 @@
         </div>
         <div class="card">
           <div class="toolbar" style="margin-bottom:10px;">
-            <div class="pos-manage-row">
+            <div id="posManageRow" class="pos-manage-row hidden">
               <input id="newPositionNameInput" type="text" placeholder="Tên vị trí mới..." />
               <button id="addPositionBtn" type="button" class="btn btn-primary btn-sm">+ Thêm vị trí</button>
               <select id="removePositionSelect" class="inline-select"></select>
               <button id="removePositionBtn" type="button" class="btn btn-rose btn-sm">− Bớt vị trí</button>
+              <button id="reorderPositionsBtn" type="button" class="btn btn-indigo btn-sm">↕ Sắp xếp vị trí</button>
             </div>
             <div class="date-controls">
               <button id="loadTruc16CycleBtn" type="button" class="btn btn-amber btn-sm hidden">🔄 Nạp tua Trực 16H (cách 5 ngày)</button>
               <button id="exportAssignPosterBtn" type="button" class="btn btn-blue btn-sm">🖼 Xuất Ảnh Phân Công</button>
-              <button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm">Xóa phân công ngày</button>
+              <button id="clearDayAssignBtn" type="button" class="btn btn-rose btn-sm hidden">Xóa phân công ngày</button>
             </div>
           </div>
           <div id="positionsBoard" class="positions-board"></div>
@@ -1759,12 +1794,42 @@
         }, 3000);
       }
 
-      function restoreLastLoginName_() {
+      function setLoginTabMode_(mode) {
+        const isAdm = (mode === "admin");
+        const tStaff = document.getElementById("loginTabStaff");
+        const tAdm = document.getElementById("loginTabAdmin");
+        const pStaff = document.getElementById("staffLoginPane");
+        const pAdm = document.getElementById("adminLoginPane");
+        if (tStaff) tStaff.classList.toggle("active", !isAdm);
+        if (tAdm) tAdm.classList.toggle("active", isAdm);
+        if (pStaff) pStaff.classList.toggle("hidden", isAdm);
+        if (pAdm) pAdm.classList.toggle("hidden", !isAdm);
+      }
+
+      function renderLastLoginHint_() {
+        const el = document.getElementById("lastLoginHint");
+        if (!el) return;
+        const prefs = loadLoginPrefs();
+        const lastLabel = prefs.lastLoginMode === "admin" ? "Admin" : (prefs.lastStaffName || "");
+        if (!lastLabel) { el.classList.add("hidden"); el.innerHTML = ""; return; }
+        el.innerHTML = '🕒 Đăng nhập gần nhất: <strong>' + esc(lastLabel) + '</strong>';
+        el.classList.remove("hidden");
+      }
+
+      function restoreLastLoginName_(applyTabMode) {
         const prefs = loadLoginPrefs();
         const sel = document.getElementById("loginStaffSelect");
-        if (!sel) return;
-        const target = prefs.lastStaffName || (state.currentUser && state.currentUser.role === "staff" ? state.currentUser.name : "");
-        if (target && state.staffList.indexOf(target) !== -1) sel.value = target;
+        if (sel) {
+          const target = prefs.lastStaffName || (state.currentUser && state.currentUser.role !== "admin" ? state.currentUser.name : "");
+          if (target) {
+            const hasOpt = Array.from(sel.options || []).some(o => o.value === target);
+            if (hasOpt) sel.value = target;
+          }
+        }
+        if (applyTabMode) {
+          setLoginTabMode_(prefs.lastLoginMode === "admin" ? "admin" : "staff");
+        }
+        renderLastLoginHint_();
       }
 
       let aiSpeechRec_ = null, aiSpeechListening_ = false, aiSpeaking_ = false, commsPollTimer = null, toastTimer = null;
@@ -2372,7 +2437,6 @@
 
       function updateLoginStaffPasswordUI() {
         const sel = document.getElementById("loginStaffSelect"), name = sel ? sel.value : "";
-        if (name) saveLoginPrefs({ lastStaffName: name, lastLoginMode: "staff" });
         const hasPwd = !!(name && state.staffPasswords && state.staffPasswords[name]);
         const pwdField = document.getElementById("staffPasswordField"); if (pwdField) pwdField.classList.remove("hidden");
         document.getElementById("firstLoginNotice").classList.toggle("hidden", hasPwd || !name);
@@ -3316,7 +3380,130 @@
         applyDraft();
       }
 
+      function classifyPositionForSort_(posName) {
+        const raw = String(posName || "").trim();
+        const norm = normalizeVN(raw);
+        if (raw === POS_TRUC_16H || norm === "truc 16h") return { group: 4, sub: 1, num: 0, label: "Trực đêm" };
+        if (raw === POS_RA_TRUC || norm === "ra truc") return { group: 4, sub: 2, num: 0, label: "Ra trực" };
+        if (norm === "khac") return { group: 5, sub: 1, num: 0, label: "Dự phòng" };
+
+        const roomMatch = norm.match(/^phong\s*(\d+)/);
+        if (roomMatch) return { group: 1, sub: 1, num: Number(roomMatch[1]) || 0, label: "Phòng bệnh" };
+
+        const boxMatch = norm.match(/^box\s*(\d+)/);
+        if (boxMatch) return { group: 2, sub: 1, num: Number(boxMatch[1]) || 0, label: "Khu Box" };
+
+        const priorityOrder = [
+          "hanh chinh",
+          "vong ngoai",
+          "nc-nb",
+          "so thuoc",
+          "phong kham",
+          "phong soi",
+          "phong mo"
+        ];
+        const pIdx = priorityOrder.indexOf(norm);
+        if (pIdx !== -1) return { group: 3, sub: pIdx + 1, num: 0, label: "Chức năng" };
+        return { group: 3, sub: 100, num: 0, label: "Chức năng" };
+      }
+
+      function sortPositionsScientifically_(list) {
+        const arr = Array.isArray(list) ? list.slice() : [];
+        return arr.sort((a, b) => {
+          const ca = classifyPositionForSort_(a);
+          const cb = classifyPositionForSort_(b);
+          if (ca.group !== cb.group) return ca.group - cb.group;
+          if (ca.sub !== cb.sub) return ca.sub - cb.sub;
+          if (ca.num !== cb.num) return ca.num - cb.num;
+          return String(a).localeCompare(String(b), "vi", { numeric: true });
+        });
+      }
+
+      function openReorderPositionsModal_() {
+        if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới có quyền sắp xếp vị trí.", true); return; }
+        if (!Array.isArray(state.positions) || state.positions.length <= 1) {
+          showToast("Cần ít nhất 2 vị trí để sắp xếp.", true);
+          return;
+        }
+        let draft = state.positions.slice();
+        const bodyHtml =
+          '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">' +
+            '<span class="helper-text" style="margin:0;">Thứ tự mới áp dụng đồng bộ cho <strong>Sơ đồ vị trí</strong> &amp; <strong>Ảnh xuất 4 cột</strong>.</span>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              '<button type="button" id="posAutoSortBtn" class="btn btn-indigo btn-xs">✨ Sắp xếp khoa học (Phòng → Box → Chức năng → Trực)</button>' +
+              '<button type="button" id="posResetDraftBtn" class="btn btn-slate btn-xs">↺ Hoàn tác</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="posReorderListWrap" class="pos-reorder-list"></div>';
+
+        const renderList = () => {
+          const wrap = document.getElementById("posReorderListWrap");
+          if (!wrap) return;
+          wrap.innerHTML = draft.map((p, idx) => {
+            const info = classifyPositionForSort_(p);
+            const isCore = (p === POS_TRUC_16H || p === POS_RA_TRUC);
+            return '<div class="pos-reorder-item' + (isCore ? ' is-core-pos' : '') + '">' +
+              '<div class="pos-reorder-left">' +
+                '<span class="pos-reorder-idx">' + (idx + 1) + '</span>' +
+                '<span class="pos-reorder-name">' + esc(p) + '</span>' +
+                '<span class="pos-reorder-grp">' + esc(info.label) + '</span>' +
+              '</div>' +
+              '<div class="pos-reorder-actions">' +
+                '<button type="button" class="pos-reorder-btn" data-pos-mv="top" data-pos-i="' + idx + '" title="Lên đầu"' + (idx === 0 ? ' disabled' : '') + '>⏫</button>' +
+                '<button type="button" class="pos-reorder-btn" data-pos-mv="up" data-pos-i="' + idx + '" title="Lên 1 bậc"' + (idx === 0 ? ' disabled' : '') + '>▲</button>' +
+                '<button type="button" class="pos-reorder-btn" data-pos-mv="dn" data-pos-i="' + idx + '" title="Xuống 1 bậc"' + (idx === draft.length - 1 ? ' disabled' : '') + '>▼</button>' +
+                '<button type="button" class="pos-reorder-btn" data-pos-mv="bot" data-pos-i="' + idx + '" title="Xuống cuối"' + (idx === draft.length - 1 ? ' disabled' : '') + '>⏬</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+          wrap.querySelectorAll("[data-pos-mv]").forEach(btn => btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.posI);
+            const dir = btn.dataset.posMv;
+            const target = dir === "top" ? 0 : (dir === "up" ? idx - 1 : (dir === "dn" ? idx + 1 : draft.length - 1));
+            if (moveListItem_(draft, idx, target)) renderList();
+          }));
+        };
+
+        openModal("↕ Sắp xếp vị trí việc làm (" + draft.length + " vị trí)", bodyHtml, [
+          { label: "Hủy", className: "btn btn-slate" },
+          {
+            label: "💾 Lưu thứ tự vị trí",
+            className: "btn btn-primary",
+            onClick: btn => {
+              const prevPos = state.positions.slice();
+              const changed = JSON.stringify(prevPos) !== JSON.stringify(draft);
+              if (!changed) { showToast("Thứ tự vị trí không thay đổi."); return false; }
+              state.positions = draft.slice();
+              renderPositionsBoard();
+              if (btn) btn.disabled = true;
+              saveState({
+                onOk: () => { if (btn) btn.disabled = false; showToast("Đã lưu thứ tự vị trí việc làm!"); },
+                onFail: res => {
+                  if (btn) btn.disabled = false;
+                  if (!(res && res.conflict)) { state.positions = prevPos; renderPositionsBoard(); }
+                }
+              });
+              return false;
+            }
+          }
+        ]);
+
+        renderList();
+        const autoBtn = document.getElementById("posAutoSortBtn");
+        if (autoBtn) autoBtn.addEventListener("click", () => {
+          draft = sortPositionsScientifically_(draft);
+          renderList();
+          showToast("Đã sắp xếp theo chuẩn: Phòng → Box → Chức năng → Trực 16H / Ra Trực → Khác. Nhấn Lưu để áp dụng.");
+        });
+        const rstBtn = document.getElementById("posResetDraftBtn");
+        if (rstBtn) rstBtn.addEventListener("click", () => {
+          draft = state.positions.slice();
+          renderList();
+        });
+      }
+
       function openPositionPopup(posName) {
+        if (!isManagerUser()) return;
         const cfg = normalizeAssignPopupConfig_(state.assignPopupConfig);
         const hiddenSet = new Set(sanitizeAssignHiddenStaff_(state.assignHiddenStaff));
         const curMap = state.assignments[state.workDate] || {};
@@ -3603,7 +3790,8 @@
                 '<button type="button" class="btn btn-rose btn-xs" data-discard-truc16="1">✕ Bỏ nháp</button>' +
               '</div></div>';
           }
-          return '<div class="pos-card" data-open-pos="' + esc(pos) + '"><div class="pos-card-head"><span>' + esc(pos) + '</span><span class="tag tag-pos">' + items.length + ' NV</span></div><div>' + (items.length ? items.map(it => '<span class="pos-assign-pill">' + esc(it.staff) + '</span>').join("") : '<span class="helper-text">Nhấn để chọn NV</span>') + '</div>' + (note ? '<div class="pos-note-sub">Ghi chú: ' + esc(note) + '</div>' : '') + '</div>';
+          const isMgrCard = isManagerUser();
+          return '<div class="pos-card' + (isMgrCard ? '' : ' pos-card-readonly') + '" data-open-pos="' + esc(pos) + '"><div class="pos-card-head"><span>' + esc(pos) + '</span><span class="tag tag-pos">' + items.length + ' NV</span></div><div>' + (items.length ? items.map(it => '<span class="pos-assign-pill">' + esc(it.staff) + '</span>').join("") : '<span class="helper-text">' + (isMgrCard ? 'Nhấn để chọn NV' : 'Chưa phân công') + '</span>') + '</div>' + (note ? '<div class="pos-note-sub">Ghi chú: ' + esc(note) + '</div>' : '') + '</div>';
         }).join("");
         if (isManagerUser()) {
           board.querySelectorAll("[data-open-pos]").forEach(c => c.addEventListener("click", () => openPositionPopup(c.dataset.openPos)));
@@ -4511,6 +4699,16 @@
         if (saveAssignTopBtn) saveAssignTopBtn.classList.toggle("hidden", !isMgr);
         const loadTruc16CycleBtn = document.getElementById("loadTruc16CycleBtn");
         if (loadTruc16CycleBtn) loadTruc16CycleBtn.classList.toggle("hidden", !isMgr);
+        const posManageRow = document.getElementById("posManageRow");
+        if (posManageRow) posManageRow.classList.toggle("hidden", !isMgr);
+        const clearDayAssignBtn = document.getElementById("clearDayAssignBtn");
+        if (clearDayAssignBtn) clearDayAssignBtn.classList.toggle("hidden", !isMgr);
+        const assignSub = document.getElementById("assignHeaderSub");
+        if (assignSub) {
+          assignSub.innerHTML = isMgr
+            ? 'Nhấn vị trí để mở popup (tự gửi thông báo App + Telegram khi lưu) • Đồng bộ 2 chiều <strong>Trực 16H ↔ Ra Trực ↔ Chấm công (*16)</strong>.'
+            : 'Chế độ xem lịch phân công vị trí làm việc trong ngày • Nhấn <strong>🖼 Xuất Ảnh Phân Công</strong> để lưu ảnh lịch.';
+        }
         const expListExcelBtn = document.getElementById("exportListExcelBtn");
         if (expListExcelBtn) expListExcelBtn.classList.toggle("hidden", !isMgr);
         const expSummaryExcelBtn = document.getElementById("exportSummaryExcelBtn");
@@ -4602,7 +4800,14 @@
         const years = [];
         for (let y = minY; y <= maxY; y++) years.push(y);
         document.getElementById("yearSelect").innerHTML = years.map(y => '<option value="' + y + '"' + (state.year === y ? " selected" : "") + '>Năm ' + y + '</option>').join("");
-        document.getElementById("loginStaffSelect").innerHTML = state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+        const loginSel = document.getElementById("loginStaffSelect");
+        if (loginSel) {
+          const prevLoginSel = loginSel.value;
+          const savedLast = loadLoginPrefs().lastStaffName;
+          loginSel.innerHTML = state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+          if (savedLast && state.staffList.indexOf(savedLast) !== -1) loginSel.value = savedLast;
+          else if (prevLoginSel && state.staffList.indexOf(prevLoginSel) !== -1) loginSel.value = prevLoginSel;
+        }
         const pSel = document.getElementById("listPosterStaffSelect");
         if (pSel) { pSel.innerHTML = '<option value="">Xuất ảnh: Tất cả NV</option>' + state.staffList.map(n => '<option value="' + esc(n) + '"' + (state.listPosterStaff === n ? " selected" : "") + '>' + esc(n) + '</option>').join(""); }
         renderRoleUI();
@@ -4667,7 +4872,11 @@
         document.getElementById("appShell").classList.add("hidden");
         document.getElementById("loginScreen").classList.remove("hidden");
         renderMarqueeDisplay_(); updateCommsBadges();
-        restoreLastLoginName_(); updateLoginStaffPasswordUI();
+        const loginSearchEl = document.getElementById("loginStaffSearch");
+        if (loginSearchEl) loginSearchEl.value = "";
+        const loginSelOut = document.getElementById("loginStaffSelect");
+        if (loginSelOut) loginSelOut.innerHTML = state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("");
+        restoreLastLoginName_(true); updateLoginStaffPasswordUI();
         if (reasonMsg) showToast(reasonMsg, true);
       }
 
@@ -4677,14 +4886,14 @@
         initUiThemeController_();
         hydratePublicBootFromCache_();
         populateSelectors(); renderAppLogos(); syncMarqueeAdminForm_();
-        restoreLastLoginName_();
+        restoreLastLoginName_(true);
         updateLoginStaffPasswordUI();
         loadPublicBoot_();
-        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.6)";
+        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.7)";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
-        document.getElementById("loginTabStaff").addEventListener("click", () => { document.getElementById("loginTabStaff").classList.add("active"); document.getElementById("loginTabAdmin").classList.remove("active"); document.getElementById("staffLoginPane").classList.remove("hidden"); document.getElementById("adminLoginPane").classList.add("hidden"); updateBioLoginButtons_(); });
-        document.getElementById("loginTabAdmin").addEventListener("click", () => { document.getElementById("loginTabAdmin").classList.add("active"); document.getElementById("loginTabStaff").classList.remove("active"); document.getElementById("adminLoginPane").classList.remove("hidden"); document.getElementById("staffLoginPane").classList.add("hidden"); updateBioLoginButtons_(); });
+        document.getElementById("loginTabStaff").addEventListener("click", () => { setLoginTabMode_("staff"); updateBioLoginButtons_(); });
+        document.getElementById("loginTabAdmin").addEventListener("click", () => { setLoginTabMode_("admin"); updateBioLoginButtons_(); });
         document.getElementById("loginStaffSearch").addEventListener("input", e => { const q = e.target.value, sel = document.getElementById("loginStaffSelect"), prev = loadLoginPrefs().lastStaffName || sel.value; const list = state.staffList.filter(n => matchesStaffQuery(n, q)); sel.innerHTML = list.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join(""); if (prev && list.indexOf(prev) !== -1) sel.value = prev; updateLoginStaffPasswordUI(); });
         document.getElementById("loginStaffSelect").addEventListener("change", updateLoginStaffPasswordUI);
         document.getElementById("forgotStaffPwdBtn").addEventListener("click", openForgotStaffPwdModal_);
@@ -4693,11 +4902,11 @@
         const doStaffLogin = () => {
           const btn = document.getElementById("loginStaffBtn");
           const name = document.getElementById("loginStaffSelect").value, pwd = document.getElementById("loginStaffPassword").value.trim();
-          saveLoginPrefs({ lastStaffName: name, lastLoginMode: "staff" });
           btn.disabled = true;
           gasPost_({ authAction: "verify_staff", staffName: name, password: pwd }).then(d => {
             btn.disabled = false;
             if (d && d.ok) {
+              saveLoginPrefs({ lastStaffName: name, lastLoginMode: "staff" });
               state.sessionToken = d.sessionToken || "";
               state.currentUser = { name, role: (d.user && d.user.role) || "staff" };
               oneSignalLoginUser_(state.currentUser);
@@ -4720,11 +4929,11 @@
         const doAdminLogin = () => {
           const btn = document.getElementById("loginAdminBtn");
           const pwd = document.getElementById("loginAdminPassword").value.trim();
-          saveLoginPrefs({ lastLoginMode: "admin" });
           btn.disabled = true;
           gasPost_({ authAction: "verify_admin", password: pwd }).then(d => {
             btn.disabled = false;
             if (d && d.ok) {
+              saveLoginPrefs({ lastLoginMode: "admin" });
               state.sessionToken = d.sessionToken || "";
               state.currentUser = { name: "Admin", role: "admin" };
               oneSignalLoginUser_(state.currentUser);
@@ -4969,13 +5178,47 @@
         const exportSummaryExcelBtn = document.getElementById("exportSummaryExcelBtn");
         if (exportSummaryExcelBtn) exportSummaryExcelBtn.addEventListener("click", exportLeaveSummaryExcel);
         document.getElementById("addStaffBtn").addEventListener("click", addStaffMemberFull_);
-        document.getElementById("addPositionBtn").addEventListener("click", () => { const n = document.getElementById("newPositionNameInput").value.trim(); if (n && state.positions.indexOf(n) === -1) { state.positions.push(n); document.getElementById("newPositionNameInput").value = ""; saveState(); renderPositionsBoard(); } });
+        document.getElementById("addPositionBtn").addEventListener("click", () => {
+          if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới có quyền thêm vị trí.", true); return; }
+          const inp = document.getElementById("newPositionNameInput");
+          const n = (inp && inp.value || "").trim().replace(/\s+/g, " ");
+          if (!n) { showToast("Vui lòng nhập tên vị trí mới.", true); return; }
+          if (state.positions.some(x => normalizeVN(x) === normalizeVN(n))) { showToast("Vị trí '" + n + "' đã tồn tại.", true); return; }
+          const prevPos = state.positions.slice();
+          state.positions.push(n);
+          if (inp) inp.value = "";
+          renderPositionsBoard();
+          saveState({
+            onOk: () => showToast("Đã thêm vị trí: " + n),
+            onFail: res => { if (!(res && res.conflict)) { state.positions = prevPos; renderPositionsBoard(); } }
+          });
+        });
         document.getElementById("removePositionBtn").addEventListener("click", () => {
+          if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới có quyền bớt vị trí.", true); return; }
           const p = document.getElementById("removePositionSelect").value;
           if (!p) return;
           if (p === POS_TRUC_16H || p === POS_RA_TRUC) { showToast("Không thể xóa vị trí lõi hệ thống (" + p + ").", true); return; }
-          if (state.positions.length > 1) { state.positions = state.positions.filter(x => x !== p); saveState(); renderPositionsBoard(); showToast("Đã bớt vị trí " + p + "."); }
+          if (state.positions.length <= 1) { showToast("Phải giữ lại ít nhất 1 vị trí.", true); return; }
+          openModal("Xác nhận bớt vị trí", "<p>Bạn có chắc muốn bớt vị trí <strong>" + esc(p) + "</strong> khỏi sơ đồ phân công không?</p>", [
+            { label: "Hủy", className: "btn btn-slate" },
+            {
+              label: "− Bớt vị trí",
+              className: "btn btn-rose-solid",
+              onClick: () => {
+                const prevPos = state.positions.slice();
+                state.positions = state.positions.filter(x => x !== p);
+                renderPositionsBoard();
+                saveState({
+                  onOk: () => showToast("Đã bớt vị trí " + p + "."),
+                  onFail: res => { if (!(res && res.conflict)) { state.positions = prevPos; renderPositionsBoard(); } }
+                });
+                return false;
+              }
+            }
+          ]);
         });
+        const reorderPosBtn = document.getElementById("reorderPositionsBtn");
+        if (reorderPosBtn) reorderPosBtn.addEventListener("click", openReorderPositionsModal_);
         document.getElementById("addAttStaffBtn").addEventListener("click", () => {
           const nEl = document.getElementById("addAttStaffName"), tEl = document.getElementById("addAttStaffTitle");
           const n = (nEl.value || "").trim().replace(/\s+/g, " "), t = (tEl.value || "").trim() || "Điều dưỡng hạng III";
