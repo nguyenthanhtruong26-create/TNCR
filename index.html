@@ -1046,6 +1046,28 @@
       #appHeader .header-icon-btn { width: 34px; height: 32px; }
     }
 
+
+    /* V6.8.5: Toggle/Segmented buttons (Phép/Bù & 01 Ngày/0.5 Ngày) + Bottom Action Sheet chọn buổi */
+    .reg-seg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .reg-seg-group label { display: block; font-size: 12px; font-weight: 600; color: var(--slate-700); margin-bottom: 5px; }
+    .reg-seg-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; background: var(--bg-subtle); border: 1px solid var(--bd-card); padding: 4px; border-radius: 11px; }
+    .reg-seg-btn { padding: 8px 6px; border-radius: 8px; font-size: 13px; font-weight: 700; background: transparent; color: var(--fg-secondary); min-height: 36px; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+    .reg-seg-btn:hover { background: rgba(15, 118, 110, 0.08); color: var(--fg-primary); }
+    .reg-seg-btn.active { background: var(--teal-700); color: #ffffff; box-shadow: 0 2px 5px rgba(15, 118, 110, 0.25); }
+    html[data-theme="dark"] .reg-seg-btn.active { background: #14b8a6; color: #042f2e; }
+    .halfday-sheet-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.52); z-index: 85; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+    .halfday-sheet-box { width: 100%; max-width: 520px; background: var(--bg-card); border-top: 1px solid var(--bd-card); border-radius: 22px 22px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 30px rgba(15,23,42,0.28); animation: sheetSlideUp 0.2s ease-out; display: grid; gap: 10px; }
+    @keyframes sheetSlideUp { from { transform: translateY(100%); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+    .halfday-sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: var(--slate-300); margin: 0 auto 2px; }
+    .halfday-sheet-title { font-size: 16px; font-weight: 800; color: var(--fg-primary); text-align: center; }
+    .halfday-sheet-sub { font-size: 12.5px; color: var(--fg-secondary); text-align: center; margin-top: -6px; }
+    .halfday-opt-btn { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--bd-card); background: var(--bg-subtle); color: var(--fg-primary); text-align: left; display: flex; flex-direction: column; gap: 2px; }
+    .halfday-opt-btn strong { font-size: 14.5px; }
+    .halfday-opt-btn span { font-size: 12px; color: var(--fg-secondary); font-weight: 500; }
+    .halfday-opt-btn.active { border-color: var(--teal-600); background: var(--teal-50); color: var(--teal-900); }
+    html[data-theme="dark"] .halfday-opt-btn.active { border-color: #2dd4bf; background: #143638; color: #ccfbf1; }
+    @media (min-width: 640px) { .halfday-sheet-overlay { align-items: center; padding: 16px; } .halfday-sheet-box { border-radius: 18px; border: 1px solid var(--bd-card); } }
+
 </style>
 </head>
 <body>
@@ -1171,7 +1193,7 @@
           <span class="stat-pill">Phép (P): <span id="myYearP">0</span>/<span id="myYearMaxP">20</span></span>
           <span class="stat-pill">Bù (B): <span id="myYearB">0</span> / Quỹ <span id="myYearCompEarned">0</span> (Còn <strong id="myYearCompRem">0</strong>)</span>
           <span class="stat-pill" style="background:var(--teal-700);color:#fff;">Tổng năm: <span id="myYearTotal">0</span></span>
-          <button id="bannerCompLeaveBtn" type="button" class="btn btn-amber btn-xs" style="border-radius:999px;">➕ Khai báo bù</button>
+          <button id="bannerCompLeaveBtn" type="button" class="btn btn-amber btn-xs" style="border-radius:999px;">+ Cập nhật ngày bù</button>
         </div>
       </section>
 
@@ -1204,15 +1226,28 @@
               <h2 style="font-size:16px;font-weight:700;">Phiếu đăng ký nghỉ phép / bù</h2>
               <p class="helper-text">Chọn nhiều ngày trên lịch • Định mức năm <strong id="maxAnnualLeaveHintYear">2026</strong>: <strong id="maxAnnualLeaveHint">20</strong> ngày phép (P) / năm (khóa cứng P, không khóa cứng B).</p>
             </div>
-            <button id="openCompLeaveBtn" type="button" class="btn btn-amber btn-sm">➕ Cập nhật ngày bù</button>
           </div>
           <form id="leaveForm" novalidate>
             <div id="staffSearchWrap" class="field hidden"><label for="staffSearch">Tìm nhanh nhân viên</label><input id="staffSearch" type="text" placeholder="Gõ tên không dấu hoặc MSNV..." /></div>
             <div class="field"><label for="staffSelect">Họ và tên nhân viên <span class="req">*</span></label><select id="staffSelect"></select></div>
-            <div class="form-row-2col">
-              <div class="field"><label for="leaveTypeSelect">Loại nghỉ <span class="req">*</span></label><select id="leaveTypeSelect"><option value="P">Nghỉ phép (P)</option><option value="NB">Nghỉ bù (B)</option></select></div>
-              <div class="field"><label for="leaveSessionSelect">Thời gian nghỉ <span class="req">*</span></label><select id="leaveSessionSelect"><option value="FULL" selected>Cả ngày (1.0)</option><option value="AM">Sáng (0.5)</option><option value="PM">Chiều (0.5)</option></select></div>
+            <div class="reg-seg-grid">
+              <div class="reg-seg-group">
+                <label>Loại nghỉ <span class="req">*</span></label>
+                <div class="reg-seg-bar" role="group" aria-label="Loại nghỉ">
+                  <button type="button" class="reg-seg-btn active" data-seg-type="P">Phép</button>
+                  <button type="button" class="reg-seg-btn" data-seg-type="NB">Bù</button>
+                </div>
+              </div>
+              <div class="reg-seg-group">
+                <label>Thời gian <span class="req">*</span></label>
+                <div class="reg-seg-bar" role="group" aria-label="Thời gian nghỉ">
+                  <button type="button" class="reg-seg-btn active" data-seg-sess="FULL">01 Ngày</button>
+                  <button type="button" class="reg-seg-btn" data-seg-sess="AM_PM">0.5 Ngày</button>
+                </div>
+              </div>
             </div>
+            <select id="leaveTypeSelect" class="hidden" aria-hidden="true"><option value="P">Nghỉ phép (P)</option><option value="NB">Nghỉ bù (B)</option></select>
+            <select id="leaveSessionSelect" class="hidden" aria-hidden="true"><option value="FULL" selected>Cả ngày (1.0)</option><option value="AM">Sáng (0.5)</option><option value="PM">Chiều (0.5)</option></select>
             <div id="compLeaveBalanceHint" class="hidden"></div>
             <div class="field"><label>Các ngày đã chọn (<span id="multiDateCount">0</span>)</label><div id="multiDateChips" class="pos-chip-grid"></div></div>
             <div class="field"><label for="reasonInput">Lý do / Ghi chú</label><textarea id="reasonInput" rows="2" placeholder="Nhập lý do ngắn (nếu có)..."></textarea></div>
@@ -1592,6 +1627,19 @@
   </div>
   <div id="welcomeBanner" class="welcome-banner hidden" role="status"></div>
   <div id="v68ConfirmOverlay" class="v68-confirm-overlay hidden"><div class="v68-confirm-box"><div id="v68ConfirmTitle" class="v68-confirm-title"></div><div id="v68ConfirmBody" class="v68-confirm-body"></div><div id="v68ConfirmActions" class="v68-confirm-actions"></div></div></div>
+  <div id="halfDaySheetOverlay" class="halfday-sheet-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="halfDaySheetTitle">
+    <div class="halfday-sheet-box">
+      <div class="halfday-sheet-handle" aria-hidden="true"></div>
+      <div id="halfDaySheetTitle" class="halfday-sheet-title">Chọn buổi nghỉ (0.5 Ngày)</div>
+      <div class="halfday-sheet-sub">Chọn buổi Sáng hoặc Chiều rồi nhấn Xác nhận</div>
+      <button type="button" id="halfDayOptAM" class="halfday-opt-btn active"><strong>0.5 Sáng</strong><span>Nghỉ buổi sáng (07:30 – 11:30)</span></button>
+      <button type="button" id="halfDayOptPM" class="halfday-opt-btn"><strong>0.5 Chiều</strong><span>Nghỉ buổi chiều (13:30 – 17:00)</span></button>
+      <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:8px;margin-top:4px;">
+        <button type="button" id="halfDayCancelBtn" class="btn btn-slate btn-full">Đóng / Hủy</button>
+        <button type="button" id="halfDayConfirmBtn" class="btn btn-primary btn-full">✓ Xác nhận</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast hidden"></div>
 <script>
     (function () {
@@ -4434,6 +4482,77 @@
         switchClTab(activeTab);
       }
 
+      function initRegisterSegmentedUI_() {
+        const typeSel = document.getElementById("leaveTypeSelect");
+        const sessSel = document.getElementById("leaveSessionSelect");
+        const ov = document.getElementById("halfDaySheetOverlay");
+        const optAM = document.getElementById("halfDayOptAM");
+        const optPM = document.getElementById("halfDayOptPM");
+        const cancelBtn = document.getElementById("halfDayCancelBtn");
+        const confirmBtn = document.getElementById("halfDayConfirmBtn");
+        if (!typeSel || !sessSel) return;
+        let pendingHalf = (sessSel.value === "PM") ? "PM" : "AM";
+
+        const syncHalfSheetHighlight = () => {
+          if (optAM) optAM.classList.toggle("active", pendingHalf === "AM");
+          if (optPM) optPM.classList.toggle("active", pendingHalf === "PM");
+        };
+
+        const syncSegUi = () => {
+          document.querySelectorAll("[data-seg-type]").forEach(b => {
+            const act = (b.dataset.segType === typeSel.value);
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-pressed", act ? "true" : "false");
+          });
+          const isHalf = (sessSel.value === "AM" || sessSel.value === "PM");
+          document.querySelectorAll("[data-seg-sess]").forEach(b => {
+            const act = (b.dataset.segSess === "AM_PM") ? isHalf : !isHalf;
+            b.classList.toggle("active", act);
+            b.setAttribute("aria-pressed", act ? "true" : "false");
+            if (b.dataset.segSess === "AM_PM") {
+              b.textContent = isHalf ? (sessSel.value === "AM" ? "0.5 Sáng" : "0.5 Chiều") : "0.5 Ngày";
+            }
+          });
+          renderSelectedDatesPreview();
+        };
+
+        const openHalfSheet = () => {
+          pendingHalf = (sessSel.value === "PM") ? "PM" : "AM";
+          syncHalfSheetHighlight();
+          if (ov) ov.classList.remove("hidden");
+        };
+
+        const closeHalfSheet = (revertIfUnset) => {
+          if (ov) ov.classList.add("hidden");
+          if (revertIfUnset && sessSel.value !== "AM" && sessSel.value !== "PM") {
+            sessSel.value = "FULL";
+          }
+          syncSegUi();
+        };
+
+        document.querySelectorAll("[data-seg-type]").forEach(b => b.addEventListener("click", () => {
+          typeSel.value = b.dataset.segType;
+          syncSegUi();
+        }));
+        document.querySelectorAll("[data-seg-sess]").forEach(b => b.addEventListener("click", () => {
+          if (b.dataset.segSess === "FULL") {
+            sessSel.value = "FULL";
+            syncSegUi();
+          } else {
+            openHalfSheet();
+          }
+        }));
+        if (optAM) optAM.addEventListener("click", () => { pendingHalf = "AM"; syncHalfSheetHighlight(); });
+        if (optPM) optPM.addEventListener("click", () => { pendingHalf = "PM"; syncHalfSheetHighlight(); });
+        if (cancelBtn) cancelBtn.addEventListener("click", () => closeHalfSheet(true));
+        if (confirmBtn) confirmBtn.addEventListener("click", () => {
+          sessSel.value = pendingHalf;
+          closeHalfSheet(false);
+        });
+        if (ov) ov.addEventListener("click", e => { if (e.target === ov) closeHalfSheet(true); });
+        syncSegUi();
+      }
+
       function renderSelectedDatesPreview() {
         const w = document.getElementById("multiDateChips"); w.innerHTML = "";
         state.selectedDates.forEach(dk => { const sp = document.createElement("span"); sp.className = "tag tag-pos"; sp.textContent = formatDisplayDate(dk); w.appendChild(sp); });
@@ -6326,7 +6445,7 @@
         restoreLastLoginName_(true);
         updateLoginStaffPasswordUI();
         loadPublicBoot_();
-        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8.4)";
+        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8.5)";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
         document.getElementById("loginTabStaff").addEventListener("click", () => { setLoginTabMode_("staff"); updateBioLoginButtons_(); });
@@ -6422,11 +6541,11 @@
         if (pushBtn) pushBtn.addEventListener("click", requestOneSignalPermission_);
         document.getElementById("openOnlineBtn").addEventListener("click", openOnlineModal);
         document.getElementById("openNotifBtn").addEventListener("click", openNotifModal);
+        initRegisterSegmentedUI_();
         const lvTypeEl = document.getElementById("leaveTypeSelect"); if (lvTypeEl) lvTypeEl.addEventListener("change", renderSelectedDatesPreview);
         const lvSessEl = document.getElementById("leaveSessionSelect"); if (lvSessEl) lvSessEl.addEventListener("change", renderSelectedDatesPreview);
         const openSwBtn = document.getElementById("openDutySwapBtn"); if (openSwBtn) openSwBtn.addEventListener("click", () => openDutySwapModal_());
         const attSwBtn = document.getElementById("attDutySwapShortcutBtn"); if (attSwBtn) attSwBtn.addEventListener("click", () => openDutySwapModal_("list"));
-        const openClBtn = document.getElementById("openCompLeaveBtn"); if (openClBtn) openClBtn.addEventListener("click", () => openCompLeaveModal_("add"));
         const banClBtn = document.getElementById("bannerCompLeaveBtn"); if (banClBtn) banClBtn.addEventListener("click", () => openCompLeaveModal_("add"));
         const sumClBtn = document.getElementById("summaryCompLeaveBtn"); if (sumClBtn) sumClBtn.addEventListener("click", () => openCompLeaveModal_("manage"));
         document.getElementById("openAiBtn").addEventListener("click", openGeminiModal);
