@@ -6407,6 +6407,56 @@ function submitAiLeaveProposal_() {
   });
 }
 
+let pendingAiProposal_ = null;
+
+function cancelAiLeaveProposal_() {
+  pendingAiProposal_ = null;
+  const box = document.getElementById("aiLeaveConfirmBox");
+  if (box) box.classList.add("hidden");
+}
+
+function submitAiLeaveProposal_() {
+  if (!pendingAiProposal_ || !state.sessionToken) return;
+  const btn = document.getElementById("btnAiConfirmLeave");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Đang lưu...";
+  }
+  gasPost_({
+    authAction: "confirm_ai_leave",
+    sessionToken: state.sessionToken,
+    proposal: pendingAiProposal_
+  }).then(res => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "✅ Xác nhận đăng ký";
+    }
+    if (res && res.authRequired) {
+      showToast(res.error || "Phiên đăng nhập đã hết hạn.", true);
+      logout();
+      return;
+    }
+    if (!res || !res.ok) {
+      showToast((res && res.error) || "Không thể lưu đơn đăng ký.", true);
+      return;
+    }
+    let msg = "Đã gửi " + (res.addedCount || 0) + " ngày nghỉ (trạng thái: Chờ duyệt).";
+    if (Array.isArray(res.warnings) && res.warnings.length) {
+      msg += " Lưu ý: " + res.warnings.join(" | ");
+    }
+    showToast(msg);
+    cancelAiLeaveProposal_();
+    loadFromSheet(false);
+    loadComms(false);
+  }).catch(() => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "✅ Xác nhận đăng ký";
+    }
+    showToast("Lỗi kết nối máy chủ khi lưu đơn.", true);
+  });
+}
+
 function openGeminiModal() {
   if (!state.currentUser) return;
   cleanupGeminiMedia_();
@@ -6431,9 +6481,9 @@ function openGeminiModal() {
       '</div>' +
       '<textarea id="aiResultOutput" rows="6" readonly></textarea>' +
     '</div>' +
-    '<div id="aiLeaveConfirmBox" class="hidden" style="margin-top:10px;padding:12px;border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;">' +
-      '<div style="font-weight:800;color:#0f4c45;margin-bottom:6px;">📋 Đề xuất đăng ký nghỉ phép từ AI</div>' +
-      '<div id="aiLeaveConfirmDetail" style="font-size:13px;color:#1e293b;line-height:1.55;"></div>' +
+    '<div id="aiLeaveConfirmBox" class="hidden" style="margin-top:10px;padding:12px;border:1.5px solid var(--teal-600);border-radius:12px;background:var(--teal-50);">' +
+      '<div style="font-weight:800;color:var(--pos-fg);margin-bottom:6px;">📋 Đề xuất đăng ký nghỉ phép từ AI</div>' +
+      '<div id="aiLeaveConfirmDetail" style="font-size:13px;color:var(--fg-primary);line-height:1.55;"></div>' +
       '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
         '<button type="button" id="btnAiConfirmLeave" class="btn btn-primary btn-sm">✅ Xác nhận đăng ký</button>' +
         '<button type="button" id="btnAiCancelLeave" class="btn btn-slate btn-sm">Hủy</button>' +
@@ -6485,6 +6535,9 @@ function openGeminiModal() {
               "<div>• <b>Lý do:</b> " + esc(p.reason || "Đăng ký qua Trợ lý AI") + "</div>";
             box.classList.remove("hidden");
           }
+        }).catch(() => {
+          btn.disabled = false;
+          showToast("Lỗi kết nối AI.", true);
         });
         return true;
       }
