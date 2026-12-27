@@ -6363,40 +6363,141 @@
       function closeModal() { cleanupGeminiMedia_(); const ov = document.getElementById("modalOverlay"); if (ov) ov.classList.add("hidden"); document.getElementById("modalBody").innerHTML = ""; document.getElementById("modalActions").innerHTML = ""; }
       function openModal(t, b, actions) { document.getElementById("modalTitle").textContent = t; document.getElementById("modalBody").innerHTML = b; const w = document.getElementById("modalActions"); w.innerHTML = ""; actions.forEach(a => { const btn = document.createElement("button"); btn.type = "button"; btn.textContent = a.label; btn.className = a.className || "btn btn-slate"; btn.addEventListener("click", () => { if (!(a.onClick ? a.onClick(btn) : false)) closeModal(); }); w.appendChild(btn); }); document.getElementById("modalOverlay").classList.remove("hidden"); }
 
-      function openGeminiModal() {
-        if (!state.currentUser) return;
+      let pendingAiProposal_ = null;
+
+function cancelAiLeaveProposal_() {
+  pendingAiProposal_ = null;
+  const box = document.getElementById("aiLeaveConfirmBox");
+  if (box) box.classList.add("hidden");
+}
+
+function submitAiLeaveProposal_() {
+  if (!pendingAiProposal_ || !state.sessionToken) return;
+  const btn = document.getElementById("btnAiConfirmLeave");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Đang lưu...";
+  }
+  gasPost_({
+    authAction: "confirm_ai_leave",
+    sessionToken: state.sessionToken,
+    proposal: pendingAiProposal_
+  }).then(res => {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "✅ Xác nhận đăng ký";
+    }
+    if (res && res.authRequired) {
+      showToast(res.error || "Phiên đăng nhập đã hết hạn.", true);
+      logout();
+      return;
+    }
+    if (!res || !res.ok) {
+      showToast((res && res.error) || "Không thể lưu đơn đăng ký.", true);
+      return;
+    }
+    let msg = "Đã gửi " + (res.addedCount || 0) + " ngày nghỉ (trạng thái: Chờ duyệt).";
+    if (Array.isArray(res.warnings) && res.warnings.length) {
+      msg += " Lưu ý: " + res.warnings.join(" | ");
+    }
+    showToast(msg);
+    cancelAiLeaveProposal_();
+    loadFromSheet(false);
+    loadComms(false);
+  });
+}
+
+function openGeminiModal() {
+  if (!state.currentUser) return;
+  cleanupGeminiMedia_();
+  pendingAiProposal_ = null;
+
+  const modalBodyHtml =
+    '<div class="field">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+        '<label>Yêu cầu</label>' +
+        '<button type="button" id="aiVoiceBtn" class="btn btn-slate btn-sm">🎤 Nói tiếng Việt</button>' +
+      '</div>' +
+      '<textarea id="aiPromptInput" rows="3" placeholder="Ví dụ: Tôi còn mấy ngày phép? Hoặc: Đăng ký nghỉ phép ngày 15/01/2027 lý do việc riêng"></textarea>' +
+      '<p id="aiVoiceStatus" class="helper-text">Hỗ trợ vi-VN (trên điện thoại dùng micro bàn phím).</p>' +
+    '</div>' +
+    '<div id="aiResultWrap" class="field hidden">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+        '<label>Kết quả</label>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" id="aiSpeakBtn" class="btn btn-slate btn-xs">🔊 Đọc</button>' +
+          (isManagerUser() ? '<button type="button" id="aiPushNotifBtn" class="btn btn-amber btn-xs">📢 Đưa sang Thông báo khoa</button>' : '') +
+        '</div>' +
+      '</div>' +
+      '<textarea id="aiResultOutput" rows="6" readonly></textarea>' +
+    '</div>' +
+    '<div id="aiLeaveConfirmBox" class="hidden" style="margin-top:10px;padding:12px;border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;">' +
+      '<div style="font-weight:800;color:#0f4c45;margin-bottom:6px;">📋 Đề xuất đăng ký nghỉ phép từ AI</div>' +
+      '<div id="aiLeaveConfirmDetail" style="font-size:13px;color:#1e293b;line-height:1.55;"></div>' +
+      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" id="btnAiConfirmLeave" class="btn btn-primary btn-sm">✅ Xác nhận đăng ký</button>' +
+        '<button type="button" id="btnAiCancelLeave" class="btn btn-slate btn-sm">Hủy</button>' +
+      '</div>' +
+    '</div>';
+
+  openModal("✨ Trợ lý AI Gemini", modalBodyHtml, [
+    { label: "Đóng", className: "btn btn-slate", onClick: () => { cleanupGeminiMedia_(); cancelAiLeaveProposal_(); return false; } },
+    {
+      label: "Gửi Gemini",
+      className: "btn btn-primary",
+      onClick: btn => {
         cleanupGeminiMedia_();
-        openModal("✨ Trợ lý AI Gemini", '<div class="field"><div style="display:flex;justify-content:space-between;align-items:center;"><label>Yêu cầu</label><button type="button" id="aiVoiceBtn" class="btn btn-slate btn-sm">🎤 Nói tiếng Việt</button></div><textarea id="aiPromptInput" rows="3"></textarea><p id="aiVoiceStatus" class="helper-text">Hỗ trợ vi-VN (trên điện thoại dùng micro bàn phím).</p></div><div id="aiResultWrap" class="field hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><label>Kết quả</label><div style="display:flex;gap:6px;"><button type="button" id="aiSpeakBtn" class="btn btn-slate btn-xs">🔊 Đọc</button>' + (isManagerUser() ? '<button type="button" id="aiPushNotifBtn" class="btn btn-amber btn-xs">📢 Đưa sang Thông báo khoa</button>' : '') + '</div></div><textarea id="aiResultOutput" rows="7" readonly></textarea></div>', [
-          { label: "Đóng", className: "btn btn-slate", onClick: () => { cleanupGeminiMedia_(); return false; } },
-          {
-            label: "Gửi Gemini",
-            className: "btn btn-primary",
-            onClick: btn => {
-              cleanupGeminiMedia_();
-              const prompt = document.getElementById("aiPromptInput").value.trim();
-              if (!prompt) return true;
-              btn.disabled = true;
-              gasPost_({
-                authAction: "ask_gemini",
-                sessionToken: state.sessionToken,
-                mode: "general",
-                prompt,
-                context: { month: getMonthBucketKey(state.year, state.month), workDate: state.workDate }
-              }).then(res => {
-                btn.disabled = false;
-                if (res && res.ok) {
-                  document.getElementById("aiResultWrap").classList.remove("hidden");
-                  document.getElementById("aiResultOutput").value = res.reply || "";
-                } else showToast((res && res.error) || "Lỗi AI", true);
-              });
-              return true;
-            }
+        cancelAiLeaveProposal_();
+        const prompt = document.getElementById("aiPromptInput").value.trim();
+        if (!prompt) return true;
+        btn.disabled = true;
+        gasPost_({
+          authAction: "ask_gemini",
+          sessionToken: state.sessionToken,
+          mode: "leave_assistant",
+          prompt: prompt,
+          context: {
+            year: state.year,
+            month: state.month,
+            workDate: state.workDate,
+            targetStaff: getActiveRegStaffName_()
           }
-        ]);
-        document.getElementById("aiVoiceBtn").addEventListener("click", toggleGeminiVoiceInput_);
-        document.getElementById("aiSpeakBtn").addEventListener("click", toggleGeminiSpeech_);
-        const pushBtn = document.getElementById("aiPushNotifBtn"); if (pushBtn) pushBtn.addEventListener("click", pushAiResultToDepartmentNotif_);
+        }).then(res => {
+          btn.disabled = false;
+          if (!res || !res.ok) {
+            showToast((res && res.error) || "Lỗi AI", true);
+            return;
+          }
+          document.getElementById("aiResultWrap").classList.remove("hidden");
+          document.getElementById("aiResultOutput").value = res.reply || "";
+
+          const box = document.getElementById("aiLeaveConfirmBox");
+          const detail = document.getElementById("aiLeaveConfirmDetail");
+          if (res.mode === "PROPOSE_LEAVE" && res.proposal && Array.isArray(res.proposal.dates) && res.proposal.dates.length) {
+            pendingAiProposal_ = res.proposal;
+            const p = res.proposal;
+            const typeLabel = p.type === "NB" ? "Nghỉ bù (B)" : "Nghỉ phép (P)";
+            const sessLabel = p.session === "AM" ? "Buổi sáng (0.5)" : (p.session === "PM" ? "Buổi chiều (0.5)" : "Cả ngày (1.0)");
+            detail.innerHTML =
+              "<div>• <b>Nhân viên:</b> " + esc(p.staff || (state.currentUser && state.currentUser.name) || "") + "</div>" +
+              "<div>• <b>Loại nghỉ:</b> " + esc(typeLabel) + " — " + esc(sessLabel) + "</div>" +
+              "<div>• <b>Ngày (Dương lịch):</b> " + esc(p.dates.map(formatDisplayDate).join(", ")) + "</div>" +
+              "<div>• <b>Lý do:</b> " + esc(p.reason || "Đăng ký qua Trợ lý AI") + "</div>";
+            box.classList.remove("hidden");
+          }
+        });
+        return true;
       }
+    }
+  ]);
+
+  document.getElementById("aiVoiceBtn").addEventListener("click", toggleGeminiVoiceInput_);
+  document.getElementById("aiSpeakBtn").addEventListener("click", toggleGeminiSpeech_);
+  document.getElementById("btnAiConfirmLeave").addEventListener("click", submitAiLeaveProposal_);
+  document.getElementById("btnAiCancelLeave").addEventListener("click", cancelAiLeaveProposal_);
+  const pushBtn = document.getElementById("aiPushNotifBtn");
+  if (pushBtn) pushBtn.addEventListener("click", pushAiResultToDepartmentNotif_);
+}
 
       function logout(reasonMsg) {
         const tok = state.sessionToken || "";
