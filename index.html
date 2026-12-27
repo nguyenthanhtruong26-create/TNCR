@@ -939,43 +939,111 @@
     .v68-confirm-body { font-size: 13.5px; color: var(--fg-secondary); max-height: 55vh; overflow-y: auto; }
     .v68-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
-    /* Header single-row balance on PC (>= 1024px) & non-blocking touch on Mobile */
-    header { position: sticky; top: 0; z-index: 45; width: 100%; }
-    header, header * { pointer-events: auto; }
+    /* V6.8.3: Header chuẩn 1 hàng trên PC ([Brand] — [Trạng thái & Nút nhanh] — [Avatar phải]) & 2 hàng thoáng trên iPhone PWA */
+    header#appHeader {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      width: 100%;
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    header#appHeader, header#appHeader * { pointer-events: auto; }
+    #appHeader .header-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 0 9px;
+      flex-wrap: nowrap;
+    }
+    #appHeader .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+    #appHeader .header-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      flex-wrap: nowrap;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    #appHeader .header-status-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+    }
+    #appHeader .header-status-group .badge-sync {
+      flex: 0 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 30px;
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+    }
+    #appHeader .header-quick-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      flex: 0 0 auto;
+    }
     @media (min-width: 1024px) {
       #appHeader .header-inner {
         flex-direction: row !important;
         align-items: center !important;
         justify-content: space-between !important;
         gap: 12px !important;
-        padding: 8px 0 !important;
+        padding: 9px 0 !important;
       }
-      #appHeader .header-top-row {
-        width: auto !important;
+      #appHeader .header-top-row,
+      #appHeader .header-bottom-row {
+        display: contents !important;
+      }
+      #appHeader .brand {
+        order: 1 !important;
         flex: 1 1 auto !important;
         min-width: 0 !important;
-        gap: 12px !important;
       }
-      #appHeader .header-bottom-row {
-        width: auto !important;
+      #appHeader .header-status-group {
+        order: 2 !important;
+        flex: 0 1 auto !important;
+        justify-content: flex-end;
+      }
+      #appHeader .header-quick-group {
+        order: 3 !important;
         flex: 0 0 auto !important;
-        padding-top: 0 !important;
-        border-top: none !important;
-        gap: 8px !important;
+        margin-left: 0 !important;
       }
       #appHeader .header-user-box {
-        max-width: 340px !important;
-        flex-shrink: 0 !important;
+        order: 4 !important;
+        max-width: 310px !important;
+        flex: 0 0 auto !important;
       }
     }
     @media (max-width: 639px) {
-      #appHeader .header-inner { gap: 5px !important; padding: 6px 0 !important; }
-      #appHeader .header-bottom-row { flex-wrap: nowrap !important; gap: 4px !important; }
-      #appHeader .header-status-group { flex: 1 1 auto !important; min-width: 0 !important; gap: 4px !important; }
-      #appHeader .header-quick-group { flex-shrink: 0 !important; gap: 4px !important; }
-      #appHeader .header-tools-btn .tools-lbl { display: none; }
-      #appHeader .header-tools-btn { width: 32px; padding: 0 !important; }
+      #appHeader .header-inner { gap: 5px; padding: 6px 0 7px; }
+      #appHeader .header-top-row .brand-logo { width: 34px; height: 34px; }
       #appHeader .header-user-box { max-width: 54% !important; }
+      #appHeader .header-status-group { gap: 4px; }
+      #appHeader .header-status-group .badge-sync { font-size: 10.5px; padding: 3px 7px; }
+      #appHeader .header-mini-btn { padding: 0 6px; font-size: 10.5px; }
+      #appHeader .header-tools-btn .tools-lbl { display: none; }
+      #appHeader .header-tools-btn { width: 34px; padding: 0 !important; }
+      #appHeader .header-icon-btn { width: 34px; height: 32px; }
     }
 
 </style>
@@ -1885,7 +1953,7 @@
       function syncHeaderHeightVar_() {
         const hdr = document.getElementById("appHeader");
         if (hdr && hdr.offsetHeight > 0) {
-          document.documentElement.style.setProperty("--app-header-h", hdr.offsetHeight + "px");
+          const hh = Math.min(180, Math.max(58, hdr.offsetHeight)); document.documentElement.style.setProperty("--app-header-h", hh + "px");
         }
       }
       function normalizeMarqueeConfig_(rawCfg) {
@@ -2087,7 +2155,7 @@
         });
         return found;
       }
-      function computeTruc16Cycle5Suggestion_(targetDateKey) {
+      function computeTruc16Cycle5Suggestion_(targetDateKey, forcePastCycle) {
         const cfg = normalizeAssignPopupConfig_(state.assignPopupConfig);
         const hiddenSet = new Set(sanitizeAssignHiddenStaff_(state.assignHiddenStaff));
         const validSet = new Set(state.staffList || []);
@@ -2102,12 +2170,14 @@
         });
 
         let sourceDateKey = "", sourceLabel = "", rawNames = [];
-        // Ưu tiên 1: nếu Bảng chấm công ngày đang xem đã chấm sẵn ký hiệu *16
-        const attToday = getTruc16FromAttendanceOnDate_(targetDateKey);
-        if (attToday.length) {
-          sourceDateKey = targetDateKey;
-          sourceLabel = "Bảng chấm công ngày " + formatDisplayDate(targetDateKey);
-          rawNames = attToday;
+        // Ưu tiên 1: nếu Bảng chấm công ngày đang xem đã chấm sẵn ký hiệu *16 (trừ khi chủ động yêu cầu lùi tua D-5)
+        if (!forcePastCycle) {
+          const attToday = getTruc16FromAttendanceOnDate_(targetDateKey);
+          if (attToday.length) {
+            sourceDateKey = targetDateKey;
+            sourceLabel = "Bảng chấm công ngày " + formatDisplayDate(targetDateKey);
+            rawNames = attToday;
+          }
         }
         // Ưu tiên 2: xoay vòng cách 5 ngày (D-5, D-10, D-15... tối đa 60 ngày trước)
         if (!rawNames.length) {
@@ -2226,6 +2296,7 @@
       let aiSpeechRec_ = null, aiSpeechListening_ = false, aiSpeaking_ = false, commsPollTimer = null, toastTimer = null;
       let lastActivityAt_ = Date.now(), lastActivityThrottle_ = 0, lastCommsFetchAt_ = 0, idleCheckTimer_ = null;
       let attSaveTimer_ = null, attDirtyPending_ = false;
+      let saveInFlight_ = false, pendingSaveQueue_ = [], assetsDirtySeq_ = 0;
 
       function touchUserActivity_() {
         const t = Date.now();
@@ -2664,7 +2735,8 @@
         applyLoginTheme();
         renderUserProfileHeader_();
       }
-      function getSerializableState() {
+      function getSerializableState(includeAssets) {
+        const withAssets = (includeAssets !== false);
         const base = {
           month: state.month, year: state.year,
           staffLeaveQuotasByYear: state.staffLeaveQuotasByYear,
@@ -2678,9 +2750,11 @@
           base.assignPopupConfig = normalizeAssignPopupConfig_(state.assignPopupConfig);
           base.assignHiddenStaff = sanitizeAssignHiddenStaff_(state.assignHiddenStaff);
           base.showSummaryToStaff = !!state.showSummaryToStaff;
-          base.customLogo = state.customLogo;
+          if (withAssets) {
+            base.customLogo = state.customLogo;
+            base.loginBgImage = state.loginBgImage;
+          }
           base.customLogoShape = state.customLogoShape;
-          base.loginBgImage = state.loginBgImage;
           base.loginTheme = state.loginTheme;
           base.loginBgColor = state.loginBgColor;
           base.loginBtnColor = state.loginBtnColor;
@@ -2757,28 +2831,58 @@
       function saveState(opts) {
         if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
         attDirtyPending_ = false;
-        const pay = getSerializableState();
-        if (isManagerUser()) { pay.expectedVersion = state.dataVersion; if (opts && opts.forceSyncAttSheet) pay.forceSyncAttSheet = true; }
+        const curOpts = opts || {};
         if (!state.sessionToken) return;
         const b = document.getElementById("syncStatusBadge");
+        if (saveInFlight_) {
+          pendingSaveQueue_.push(curOpts);
+          if (b) b.textContent = "Đang chờ lưu tiếp...";
+          return;
+        }
+        saveInFlight_ = true;
+        const sendAssets = !!(isAdminUser() && (assetsDirtySeq_ > 0 || curOpts.includeAssets));
+        const sentAssetsSeq = assetsDirtySeq_;
+        const pay = getSerializableState(sendAssets);
+        if (isAdminUser() && !sendAssets) pay.preserveAssets = true;
+        if (isManagerUser()) { pay.expectedVersion = state.dataVersion; if (curOpts.forceSyncAttSheet) pay.forceSyncAttSheet = true; }
         if (b) b.textContent = "Đang đồng bộ...";
+        const flushQueuedFail_ = failRes => {
+          const queued = pendingSaveQueue_.splice(0);
+          let handled = false;
+          if (typeof curOpts.onFail === "function") { curOpts.onFail(failRes); handled = true; }
+          queued.forEach(q => { if (q && typeof q.onFail === "function") { q.onFail(failRes); handled = true; } });
+          return handled;
+        };
+        const dispatchNextQueued_ = () => {
+          if (!pendingSaveQueue_.length || !state.sessionToken) return false;
+          const queued = pendingSaveQueue_.splice(0);
+          saveState({
+            forceSyncAttSheet: queued.some(q => q && q.forceSyncAttSheet),
+            includeAssets: queued.some(q => q && q.includeAssets),
+            onOk: r => queued.forEach(q => { if (q && typeof q.onOk === "function") q.onOk(r); }),
+            onFail: r => queued.forEach(q => { if (q && typeof q.onFail === "function") q.onFail(r); })
+          });
+          return true;
+        };
         gasPost_(Object.assign({}, pay, { sessionToken: state.sessionToken })).then(res => {
+          saveInFlight_ = false;
+          if (!state.sessionToken) { pendingSaveQueue_.length = 0; return; }
           if (!res || res.ok === false) {
             if (b) b.textContent = "Lỗi đồng bộ";
-            if (res && res.authRequired) { showToast(res.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+            if (res && res.authRequired) { flushQueuedFail_(res); showToast(res.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
             if (res && res.conflict) {
               if (res.data) { applyParsedState(res.data); populateSelectors(); syncMarqueeAdminForm_(); renderAll(); }
               else loadFromSheet(false);
               showToast(res.error || "Dữ liệu vừa được người khác cập nhật, đã tải lại.", true);
-              if (opts && typeof opts.onFail === "function") opts.onFail(res);
+              flushQueuedFail_(res);
               return;
             }
             if (res && res.duplicate) showDuplicateDatePopup_();
             showToast((res && res.error) || "Không lưu được lên Sheet.", true);
-            if (opts && typeof opts.onFail === "function") opts.onFail(res);
-            else loadFromSheet(false);
+            if (!flushQueuedFail_(res)) loadFromSheet(false);
             return;
           }
+          if (sendAssets && assetsDirtySeq_ === sentAssetsSeq) assetsDirtySeq_ = 0;
           if (res.dataVersion != null && !isNaN(Number(res.dataVersion))) state.dataVersion = Number(res.dataVersion);
           if (Array.isArray(res.quotaAuditLog)) {
             state.quotaAuditLog = res.quotaAuditLog.slice();
@@ -2790,8 +2894,8 @@
             if (res.warnings.some(w => String(w).indexOf(DUP_DATE_WARNING_TEXT) !== -1)) showDuplicateDatePopup_();
             openModal("⚠️ Lưu ý từ hệ thống", '<div class="comm-list">' + res.warnings.map(w => '<div class="comm-item" style="background:var(--amber-50);border-color:var(--amber-200);">' + esc(w) + '</div>').join("") + '</div>', [{ label: "Đã hiểu", className: "btn btn-primary" }]);
           }
-          if (b) b.textContent = "Đã đồng bộ Sheet";
-          if (opts && typeof opts.onOk === "function") opts.onOk(res);
+          if (typeof curOpts.onOk === "function") curOpts.onOk(res);
+          if (!dispatchNextQueued_() && b) b.textContent = "Đã đồng bộ Sheet";
         });
       }
 
@@ -2821,6 +2925,7 @@
           }
           if (d && !d.empty && !d.error && d.ok !== false) {
             try {
+              state.truc16DraftByDate = {};
               applyParsedState(d);
               populateSelectors();
               restoreLastLoginName_();
@@ -3543,7 +3648,11 @@
       }
 
       
-      function openV68Confirm_(title, bodyHtml, onConfirm, confirmLabel, cancelLabel) {
+      function closeV68Confirm_() {
+        const ov = document.getElementById("v68ConfirmOverlay");
+        if (ov) ov.classList.add("hidden");
+      }
+      function openV68Confirm_(title, bodyHtml, onConfirm, confirmLabel, cancelLabel, confirmBtnClass) {
         const ov = document.getElementById("v68ConfirmOverlay");
         if (!ov) { if (window.confirm(title) && typeof onConfirm === "function") onConfirm(); return; }
         document.getElementById("v68ConfirmTitle").innerHTML = title || "Xác nhận";
@@ -3552,12 +3661,17 @@
         act.innerHTML = "";
         const btnCancel = document.createElement("button");
         btnCancel.type = "button"; btnCancel.className = "btn btn-slate"; btnCancel.textContent = cancelLabel || "Quay lại";
-        btnCancel.addEventListener("click", () => ov.classList.add("hidden"));
+        btnCancel.addEventListener("click", closeV68Confirm_);
         const btnOk = document.createElement("button");
-        btnOk.type = "button"; btnOk.className = "btn btn-amber"; btnOk.textContent = confirmLabel || "Xác nhận";
-        btnOk.addEventListener("click", () => { ov.classList.add("hidden"); if (typeof onConfirm === "function") onConfirm(); });
+        btnOk.type = "button"; btnOk.className = confirmBtnClass || "btn btn-amber"; btnOk.textContent = confirmLabel || "Xác nhận";
+        btnOk.addEventListener("click", () => { closeV68Confirm_(); if (typeof onConfirm === "function") onConfirm(); });
         act.appendChild(btnCancel); act.appendChild(btnOk);
+        ov.onclick = e => { if (e.target === ov) closeV68Confirm_(); };
         ov.classList.remove("hidden");
+      }
+      function isHalfStepClient_(val, minVal, maxVal) {
+        const n = Number(val);
+        return isFinite(n) && n >= minVal && n <= maxVal && Math.abs(n * 2 - Math.round(n * 2)) < 1e-6;
       }
 
       function callV68Api_(authAction, body) {
@@ -3653,10 +3767,13 @@
           }
         };
 
-        const checkDayReceiver = (receiver, dk) => {
+        const checkDayReceiver = (receiver, dk, checkRaTruc) => {
           if (!receiver || !dk) return;
           const lv = getStaffLeaveOnDate_(receiver, dk);
           if (lv) warns.push("⚠️ " + receiver + " đang có đơn " + (lv.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)") + " ngày " + formatDisplayDate(dk) + ".");
+          if (checkRaTruc && isStaffRaTrucOnDate_(receiver, dk)) {
+            warns.push("⚠️ " + receiver + " đang ở trạng thái Ra Trực vào ngày " + formatDisplayDate(dk) + ".");
+          }
         };
 
         if (cfg.swapType === "cross") {
@@ -3667,12 +3784,12 @@
         } else if (cfg.swapType === "two_days") {
           if (!hasNightDutyOnDate_(sB, dA)) warns.push("ℹ️ Lưu ý: Hệ thống chưa thấy " + sB + " trong lịch Trực 16H ngày " + formatDisplayDate(dA) + ".");
           checkNightReceiver(sA, dA, "");
-          checkDayReceiver(sB, dA);
+          checkDayReceiver(sB, dA, true);
           const dNext = getNextDateKey(dA);
-          if (dNext) checkDayReceiver(sB, dNext);
+          if (dNext) checkDayReceiver(sB, dNext, false);
         } else if (cfg.swapType === "one_way") {
           if (cfg.oneWayScope === "day") {
-            checkDayReceiver(sA, dA);
+            checkDayReceiver(sA, dA, true);
           } else {
             if (!hasNightDutyOnDate_(sB, dA)) warns.push("ℹ️ Lưu ý: Hệ thống chưa thấy " + sB + " trong lịch Trực 16H ngày " + formatDisplayDate(dA) + ".");
             checkNightReceiver(sA, dA, "");
@@ -3695,6 +3812,7 @@
         if (st === "approved") return { text: "Đã duyệt", cls: "tag-green" };
         if (st === "rejected") return { text: "Từ chối", cls: "tag-rose" };
         if (st === "cancelled") return { text: "Đã hủy", cls: "tag-slate" };
+        if (st === "reverted") return { text: "Đã thu hồi", cls: "tag-slate" };
         return { text: String(st || ""), cls: "tag-slate" };
       }
 
@@ -3808,7 +3926,7 @@
           '</div>' +
           '<div id="swPaneList" class="hidden">' +
             '<div class="form-row-2col" style="margin-bottom:8px;">' +
-              '<select id="swListFilterSel"><option value="all">Tất cả trạng thái</option><option value="actionable">Cần xử lý ngay</option><option value="approved">Đã duyệt</option><option value="closed">Từ chối / Đã hủy</option></select>' +
+              '<select id="swListFilterSel"><option value="all">Tất cả trạng thái</option><option value="actionable">Cần xử lý ngay</option><option value="approved">Đã duyệt</option><option value="closed">Từ chối / Hủy / Thu hồi</option></select>' +
               '<input id="swListSearchInp" type="text" placeholder="🔍 Tìm tên NV hoặc ngày..." />' +
             '</div>' +
             '<div id="swListWrap" class="comm-list" style="max-height:48vh;"></div>' +
@@ -3922,7 +4040,7 @@
             } else if (listFilter === "approved") {
               if (sw.status !== "approved") return false;
             } else if (listFilter === "closed") {
-              if (sw.status !== "rejected" && sw.status !== "cancelled") return false;
+              if (sw.status !== "rejected" && sw.status !== "cancelled" && sw.status !== "reverted") return false;
             }
             if (q && !(matchesStaffQuery(sw.staffA, q) || matchesStaffQuery(sw.staffB, q) || formatDisplayDate(sw.dateA).includes(q) || formatDisplayDate(sw.dateB).includes(q))) return false;
             return true;
@@ -3959,13 +4077,16 @@
             if ((sw.status === "pending_peer" || sw.status === "pending_manager") && (sw.createdBy === me || isMgr)) {
               btns.push('<button type="button" class="btn btn-slate btn-xs" data-sw-act="cancel" data-sw-id="' + esc(sw.id) + '">Hủy phiếu</button>');
             }
-            if (isMgr) {
+            if (isMgr && sw.status === "approved") {
+              btns.push('<button type="button" class="btn btn-amber btn-xs" data-sw-act="revert" data-sw-id="' + esc(sw.id) + '">↩ Thu hồi đổi trực</button>');
+            } else if (isMgr) {
               btns.push('<button type="button" class="btn btn-rose btn-xs" data-sw-act="delete" data-sw-id="' + esc(sw.id) + '">🗑 Xóa</button>');
             }
 
             const trail = ['Tạo bởi ' + esc(sw.createdBy || "") + ' (' + esc(sw.createdAt || "") + ')'];
             if (sw.peerConfirmedBy) trail.push('XN: ' + esc(sw.peerConfirmedBy));
             if (sw.approvedBy) trail.push('Duyệt: ' + esc(sw.approvedBy));
+            if (sw.revertedBy) trail.push('Thu hồi: ' + esc(sw.revertedBy) + (sw.revertedAt ? (' (' + esc(sw.revertedAt) + ')') : ''));
             if (sw.rejectNote) trail.push('Ghi chú: ' + esc(sw.rejectNote));
 
             return '<div class="swap-card">' +
@@ -3980,25 +4101,46 @@
 
           wrap.querySelectorAll("[data-sw-act]").forEach(btn => btn.addEventListener("click", () => {
             const act = btn.dataset.swAct, id = btn.dataset.swId;
-            if (act === "delete" && !window.confirm("Xóa phiếu đổi trực này khỏi lịch sử?")) return;
-            btn.disabled = true;
-            callV68Api_("respond_duty_swap", { swapId: id, decision: act, note: "" }).then(r => {
-              btn.disabled = false;
-              if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
-              if (!r || !r.ok) { showToast((r && r.error) || "Xử lý phiếu đổi trực thất bại.", true); return; }
-              if (r.data) applyParsedState(r.data);
-              renderAll(); loadComms(false);
-              const msgMap = {
-                peer_accept: "Đã xác nhận đồng ý — phiếu đã gửi lên ĐDT duyệt!",
-                peer_reject: "Đã từ chối yêu cầu đổi trực.",
-                manager_approve: "✅ Đã duyệt đổi trực & tự động cập nhật Phân công, Ra Trực & Chấm công!",
-                manager_reject: "Đã từ chối phiếu đổi trực.",
-                cancel: "Đã hủy phiếu đổi trực.",
-                delete: "Đã xóa phiếu đổi trực."
-              };
-              showToast(msgMap[act] || "Đã cập nhật phiếu đổi trực!");
-              renderSwapList();
-            });
+            const swItem = (state.dutySwaps || []).find(x => x && x.id === id);
+            const runRespond = () => {
+              btn.disabled = true;
+              callV68Api_("respond_duty_swap", { swapId: id, decision: act, note: "" }).then(r => {
+                btn.disabled = false;
+                if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+                if (!r || !r.ok) { showToast((r && r.error) || "Xử lý phiếu đổi trực thất bại.", true); return; }
+                if (act === "manager_approve" || act === "revert") state.truc16DraftByDate = {};
+                if (r.data) applyParsedState(r.data);
+                renderAll(); loadComms(false);
+                const msgMap = {
+                  peer_accept: "Đã xác nhận đồng ý — phiếu đã gửi lên ĐDT duyệt!",
+                  peer_reject: "Đã từ chối yêu cầu đổi trực.",
+                  manager_approve: "✅ Đã duyệt đổi trực & tự động cập nhật Phân công, Ra Trực & Chấm công!",
+                  manager_reject: "Đã từ chối phiếu đổi trực.",
+                  revert: "↩ Đã thu hồi đổi trực & hoàn tác Phân công, Ra Trực, Chấm công!",
+                  cancel: "Đã hủy phiếu đổi trực.",
+                  delete: "Đã xóa phiếu đổi trực."
+                };
+                showToast(msgMap[act] || "Đã cập nhật phiếu đổi trực!");
+                renderSwapList();
+              });
+            };
+            if (act === "delete") {
+              openV68Confirm_("🗑 Xác nhận xóa phiếu đổi trực", "<p>Xóa phiếu đổi trực này khỏi lịch sử?</p>", runRespond, "🗑 Xóa phiếu", "Quay lại", "btn btn-rose-solid");
+              return;
+            }
+            if (act === "revert") {
+              openV68Confirm_("↩ Xác nhận thu hồi đổi trực", "<p>Thu hồi phiếu đổi trực đã duyệt này? Hệ thống sẽ tự động hoàn tác <strong>Trực 16H</strong>, <strong>Ra Trực</strong>, <strong>Chấm công (*16)</strong>, vị trí ban ngày đã chuyển và ngày bù tự cộng (nếu có).</p>", runRespond, "↩ Xác nhận thu hồi", "Quay lại", "btn btn-amber");
+              return;
+            }
+            if (act === "manager_approve" && swItem) {
+              const severeWarns = evaluateDutySwapConflicts_(swItem).filter(w => String(w).indexOf("⚠️") === 0);
+              if (severeWarns.length) {
+                const wHtml = '<div class="swap-conflict-box" style="margin-bottom:8px;">' + severeWarns.map(w => '<div>' + esc(w) + '</div>').join("") + '</div><p>Bạn vẫn muốn <strong>Duyệt &amp; Đồng bộ 3 nơi</strong> cho phiếu này?</p>';
+                openV68Confirm_("⚠️ Cảnh báo xung đột khi duyệt đổi trực", wHtml, runRespond, "✅ Vẫn duyệt &amp; Đồng bộ", "Quay lại", "btn btn-amber");
+                return;
+              }
+            }
+            runRespond();
           }));
         };
 
@@ -4042,23 +4184,32 @@
           if (!dA) { showToast("Vui lòng chọn ngày đổi trực.", true); return; }
           if (swapType === "cross" && (!dB || dA === dB)) { showToast("Đổi chéo 2 chiều cần 2 ngày khác nhau.", true); return; }
 
-          btn.disabled = true;
-          callV68Api_("create_duty_swap", {
-            payload: {
-              swapType: swapType, oneWayScope: scopeVal,
-              staffA: sA, staffB: sB, dateA: dA, dateB: swapType === "cross" ? dB : "",
-              reason: reason, autoAddCompLeave: autoComp, instantApprove: instantApprove
-            }
-          }).then(r => {
-            btn.disabled = false;
-            if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
-            if (!r || !r.ok) { showToast((r && r.error) || "Không tạo được phiếu đổi trực.", true); return; }
-            if (r.data) applyParsedState(r.data);
-            document.getElementById("swReasonInp").value = "";
-            renderAll(); loadComms(false);
-            showToast(instantApprove ? "✅ Đã duyệt & cập nhật đổi trực 3 nơi!" : (isMgr ? "Đã tạo phiếu đổi trực (chờ duyệt)." : "Đã gửi phiếu đổi trực tới " + (sA === me ? sB : sA) + " xác nhận!"));
-            switchSwTab("list");
-          });
+          const payloadObj = {
+            swapType: swapType, oneWayScope: scopeVal,
+            staffA: sA, staffB: sB, dateA: dA, dateB: swapType === "cross" ? dB : "",
+            reason: reason, autoAddCompLeave: autoComp, instantApprove: instantApprove
+          };
+          const executeSubmit = () => {
+            btn.disabled = true;
+            callV68Api_("create_duty_swap", { payload: payloadObj }).then(r => {
+              btn.disabled = false;
+              if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+              if (!r || !r.ok) { showToast((r && r.error) || "Không tạo được phiếu đổi trực.", true); return; }
+              if (instantApprove) state.truc16DraftByDate = {};
+              if (r.data) applyParsedState(r.data);
+              document.getElementById("swReasonInp").value = "";
+              renderAll(); loadComms(false);
+              showToast(instantApprove ? "✅ Đã duyệt & cập nhật đổi trực 3 nơi!" : (isMgr ? "Đã tạo phiếu đổi trực (chờ duyệt)." : "Đã gửi phiếu đổi trực tới " + (sA === me ? sB : sA) + " xác nhận!"));
+              switchSwTab("list");
+            });
+          };
+          const severeWarns = evaluateDutySwapConflicts_(payloadObj).filter(w => String(w).indexOf("⚠️") === 0);
+          if (severeWarns.length) {
+            const wHtml = '<div class="swap-conflict-box" style="margin-bottom:8px;">' + severeWarns.map(w => '<div>' + esc(w) + '</div>').join("") + '</div><p>Bạn vẫn muốn ' + (instantApprove ? '<strong>Duyệt &amp; Cập nhật ngay</strong>' : '<strong>Gửi phiếu đổi trực</strong>') + ' dù có cảnh báo trên?</p>';
+            openV68Confirm_("⚠️ Cảnh báo xung đột lịch đổi trực", wHtml, executeSubmit, instantApprove ? "✅ Vẫn duyệt ngay" : "📤 Vẫn gửi phiếu", "Quay lại", "btn btn-amber");
+            return;
+          }
+          executeSubmit();
         });
 
         refreshModeUI();
@@ -4162,10 +4313,11 @@
               label: "💾 Lưu điều chỉnh",
               className: "btn btn-primary",
               onClick: btn => {
-                const nd = Number(document.getElementById("adjClDays").value);
+                const rawNd = (document.getElementById("adjClDays").value || "").trim();
+                const nd = Number(rawNd);
                 const nr = (document.getElementById("adjClReason").value || "").trim();
                 const dt = document.getElementById("adjClDate").value;
-                if (isNaN(nd) || nd < 0 || nd > 30) { showToast("Số ngày bù phải từ 0 đến 30.", true); return true; }
+                if (!rawNd || !isHalfStepClient_(nd, 0, 30)) { showToast("Số ngày bù điều chỉnh phải là bội số của 0.5 (từ 0 đến 30, ví dụ: 0, 0.5, 1, 1.5).", true); return true; }
                 if (!nr) { showToast("Lý do không được để trống.", true); return true; }
                 btn.disabled = true;
                 callV68Api_("update_comp_leave", { logId: entry.id, action: "edit", newDays: nd, newReason: nr, newDate: dt }).then(r => {
@@ -4211,17 +4363,19 @@
             if (ent) openAdjustCompEntryModal(ent);
           }));
           wrap.querySelectorAll("[data-cl-del]").forEach(b => b.addEventListener("click", () => {
-            if (!window.confirm("Xóa mục ngày bù này khỏi quỹ bù của nhân viên?")) return;
-            b.disabled = true;
-            callV68Api_("update_comp_leave", { logId: b.dataset.clDel, action: "delete" }).then(r => {
-              b.disabled = false;
-              if (r && r.authRequired) { showToast(r.error || "Hết phiên.", true); logout(); return; }
-              if (!r || !r.ok) { showToast((r && r.error) || "Xóa thất bại.", true); return; }
-              if (r.data) applyParsedState(r.data);
-              renderAll(); loadComms(false);
-              showToast("Đã xóa mục ngày bù.");
-              renderMgrCompList(); renderPersonalComp();
-            });
+            const logId = b.dataset.clDel;
+            openV68Confirm_("🗑 Xác nhận xóa mục ngày bù", "<p>Xóa mục ngày bù này khỏi quỹ bù của nhân viên?</p>", () => {
+              b.disabled = true;
+              callV68Api_("update_comp_leave", { logId: logId, action: "delete" }).then(r => {
+                b.disabled = false;
+                if (r && r.authRequired) { showToast(r.error || "Hết phiên.", true); logout(); return; }
+                if (!r || !r.ok) { showToast((r && r.error) || "Xóa thất bại.", true); return; }
+                if (r.data) applyParsedState(r.data);
+                renderAll(); loadComms(false);
+                showToast("Đã xóa mục ngày bù.");
+                renderMgrCompList(); renderPersonalComp();
+              });
+            }, "🗑 Xóa mục này", "Quay lại", "btn btn-rose-solid");
           }));
         };
 
@@ -4254,11 +4408,12 @@
           const btn = document.getElementById("clSaveBtn");
           const who = getTargetStaff();
           const dt = document.getElementById("clDateInp").value;
-          const daysVal = round1(Number(document.getElementById("clDaysInp").value));
+          const rawDaysStr = (document.getElementById("clDaysInp").value || "").trim();
+          const daysVal = Number(rawDaysStr);
           const reason = (document.getElementById("clReasonInp").value || "").trim();
           if (!who) { showToast("Vui lòng chọn nhân viên.", true); return; }
           if (!dt) { showToast("Vui lòng chọn ngày phát sinh công bù.", true); return; }
-          if (isNaN(daysVal) || daysVal <= 0 || daysVal > 30) { showToast("Số ngày bù phải từ 0.5 đến 30 ngày.", true); return; }
+          if (!rawDaysStr || !isHalfStepClient_(daysVal, 0.5, 30)) { showToast("Số ngày bù phải là bội số của 0.5 (từ 0.5 đến 30, ví dụ: 0.5, 1, 1.5, 2).", true); return; }
           if (!reason) { showToast("Vui lòng trình bày lý do có ngày bù.", true); return; }
 
           btn.disabled = true;
@@ -4461,6 +4616,7 @@
         state._syncingDutyGuard = true;
         try {
           const dk = formatDateKey(y, m, d), nextDk = getNextDateKey(dk);
+          if (state.truc16DraftByDate && state.truc16DraftByDate[dk]) delete state.truc16DraftByDate[dk];
           if (now16) {
             if (!state.assignments[dk]) state.assignments[dk] = {};
             if (!Array.isArray(state.assignments[dk][POS_TRUC_16H])) state.assignments[dk][POS_TRUC_16H] = [];
@@ -4494,40 +4650,56 @@
           showToast("Không có nhân viên khả dụng trong bản nháp để lưu. Hãy nhấn Sửa để chọn người trực thay.", true);
           return;
         }
-        const prevAssignJson = JSON.stringify(state.assignments), prevAttJson = JSON.stringify(state.attendance);
-        const savedDraft = Object.assign({}, draft);
-        syncDutyTwoWayFull(targetWorkDate, picked, "Trực 16H");
-        delete state.truc16DraftByDate[targetWorkDate];
-        renderAll();
-        saveState({
-          onOk: () => {
-            if (picked.length && state.sessionToken) {
-            gasPost_({ authAction: "notify_position", sessionToken: state.sessionToken, workDate: targetWorkDate, posName: POS_TRUC_16H, staffNames: picked, note: "Trực 16H" }).then(r => {
-              if (r && r.ok) loadComms(false);
-              else if (r && r.error) showToast(r.error, true);
-            });
-          }
-            showToast("Đã xác nhận & lưu tua Trực 16H ngày " + formatDisplayDate(targetWorkDate) + " (" + picked.length + " NV)!");
-          },
-          onFail: res => {
-            if (!(res && res.conflict)) {
-              try { state.assignments = JSON.parse(prevAssignJson); state.attendance = JSON.parse(prevAttJson); } catch (e) {}
-              state.truc16DraftByDate[targetWorkDate] = savedDraft;
-              renderAll();
+        const executeCommit = () => {
+          const prevAssignJson = JSON.stringify(state.assignments), prevAttJson = JSON.stringify(state.attendance);
+          const savedDraft = Object.assign({}, draft);
+          syncDutyTwoWayFull(targetWorkDate, picked, "Trực 16H");
+          delete state.truc16DraftByDate[targetWorkDate];
+          renderAll();
+          saveState({
+            onOk: () => {
+              if (picked.length && state.sessionToken) {
+                gasPost_({ authAction: "notify_position", sessionToken: state.sessionToken, workDate: targetWorkDate, posName: POS_TRUC_16H, staffNames: picked, note: "Trực 16H" }).then(r => {
+                  if (r && r.ok) loadComms(false);
+                  else if (r && r.error) showToast(r.error, true);
+                });
+              }
+              showToast("Đã xác nhận & lưu tua Trực 16H ngày " + formatDisplayDate(targetWorkDate) + " (" + picked.length + " NV)!");
+            },
+            onFail: res => {
+              if (!(res && res.conflict)) {
+                try { state.assignments = JSON.parse(prevAssignJson); state.attendance = JSON.parse(prevAttJson); } catch (e) {}
+                state.truc16DraftByDate[targetWorkDate] = savedDraft;
+                renderAll();
+              }
             }
-          }
-        });
+          });
+        };
+        const consecList = getConsecutiveDutyStaff_(targetWorkDate, picked);
+        if (consecList.length) {
+          const listHtml = consecList.map(c => '<li><strong>' + esc(c.staff) + '</strong>: ' + esc(c.reason) + '</li>').join("");
+          openV68Confirm_(
+            "⚠️ Xác nhận xếp trực nối 2 đêm liên tiếp (Nháp D-5)",
+            '<div class="swap-conflict-box" style="margin-bottom:8px;"><strong>Cảnh báo trực sát đêm (' + formatDisplayDate(targetWorkDate) + '):</strong><ul style="padding-left:18px;margin-top:4px;">' + listHtml + '</ul></div><p>Bạn vẫn muốn xác nhận lưu bản nháp <strong>Trực 16H</strong> ngày <strong>' + formatDisplayDate(targetWorkDate) + '</strong>?</p>',
+            executeCommit,
+            "✓ Vẫn lưu trực nối",
+            "Quay lại",
+            "btn btn-amber"
+          );
+          return;
+        }
+        executeCommit();
       }
 
       function loadTruc16Cycle5Draft_() {
         if (!isManagerUser()) return;
         const targetDate = state.workDate;
-        const sug = computeTruc16Cycle5Suggestion_(targetDate);
+        const curTruc = ((state.assignments[targetDate] || {})[POS_TRUC_16H] || []).filter(x => x && x.staff);
+        const sug = computeTruc16Cycle5Suggestion_(targetDate, curTruc.length > 0);
         if (!sug.rawNames.length) {
           showToast("Chưa tìm thấy dữ liệu Trực 16H ở các chu kỳ cách 5 ngày trước đó để nạp tự động.", true);
           return;
         }
-        const curTruc = ((state.assignments[targetDate] || {})[POS_TRUC_16H] || []).filter(x => x && x.staff);
         const applyDraft = () => {
           state.truc16DraftByDate[targetDate] = sug;
           renderPositionsBoard();
@@ -4775,7 +4947,7 @@
         const twoPosToggleHtml = (cfg.allowTwoPositions && cfg.hideAlreadyAssigned)
           ? '<label class="pop-two-pos-toggle"><input id="popTwoPosToggle" type="checkbox" /><span>2 vị trí</span></label>'
           : '';
-        const raTrucToggleHtml = (posName === POS_TRUC_16H)
+        const raTrucToggleHtml = (posName === POS_TRUC_16H && cfg.hideRaTruc)
           ? '<label class="pop-ratruc-toggle" title="Tạm hiện nhân viên đang Ra Trực hôm nay để xếp trực nối 2 đêm liên tiếp"><input id="popShowRaTrucToggle" type="checkbox" /><span>+ Hiện NV Ra Trực</span></label>'
           : '';
 
@@ -4838,10 +5010,14 @@
                 const consecList = getConsecutiveDutyStaff_(targetWorkDate, picked).filter(x => !prevDutySet.has(x.staff));
                 if (consecList.length) {
                   const listHtml = consecList.map(c => '<li><strong>' + esc(c.staff) + '</strong>: ' + esc(c.reason) + '</li>').join("");
-                  openModal("⚠️ Xác nhận xếp trực nối 2 đêm liên tiếp", '<div class="swap-conflict-box" style="margin-bottom:8px;"><strong>Cảnh báo trực sát đêm (' + formatDisplayDate(targetWorkDate) + '):</strong><ul style="padding-left:18px;margin-top:4px;">' + listHtml + '</ul></div><p>Bạn vẫn muốn xếp nhân viên trên vào ca <strong>Trực 16H</strong> ngày <strong>' + formatDisplayDate(targetWorkDate) + '</strong>?</p>', [
-                    { label: "Quay lại", className: "btn btn-slate", onClick: () => { setTimeout(() => openPositionPopup(posName), 20); return false; } },
-                    { label: "✓ Vẫn xếp trực nối", className: "btn btn-amber", onClick: () => { commitPosSave(); return false; } }
-                  ]);
+                  openV68Confirm_(
+                    "⚠️ Xác nhận xếp trực nối 2 đêm liên tiếp",
+                    '<div class="swap-conflict-box" style="margin-bottom:8px;"><strong>Cảnh báo trực sát đêm (' + formatDisplayDate(targetWorkDate) + '):</strong><ul style="padding-left:18px;margin-top:4px;">' + listHtml + '</ul></div><p>Bạn vẫn muốn xếp nhân viên trên vào ca <strong>Trực 16H</strong> ngày <strong>' + formatDisplayDate(targetWorkDate) + '</strong>?</p>',
+                    () => { commitPosSave(); closeModal(); },
+                    "✓ Vẫn xếp trực nối",
+                    "Quay lại",
+                    "btn btn-amber"
+                  );
                   return true;
                 }
               }
@@ -5468,7 +5644,6 @@
 
       function renderAdminStaffTableFull() {
         if (!isAdminUser()) return;
-        syncAssignPopupAdminForm_();
         const yLbl = document.getElementById("adminQuotaYearLabel");
         if (yLbl) yLbl.textContent = String(state.year);
         const hiddenList = sanitizeAssignHiddenStaff_(state.assignHiddenStaff);
@@ -5856,8 +6031,51 @@
       function openBackupRestoreModal_() {
         if (!isManagerUser()) return;
         openModal("💾 Sao lưu & Khôi phục JSON cục bộ", '<div class="menu-grid"><button type="button" id="btnExportJsonLocal" class="btn btn-primary btn-full">⬇ Tải file JSON (.json)</button><label class="btn btn-slate btn-full" style="cursor:pointer;">⬆ Nạp file JSON khôi phục<input id="importJsonFileInput" type="file" accept="application/json,.json" class="hidden" /></label></div>', [{ label: "Đóng", className: "btn btn-slate" }]);
-        document.getElementById("btnExportJsonLocal").addEventListener("click", () => { const blob = new Blob([JSON.stringify(getSerializableState(), null, 2)], { type: "application/json;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "Backup_NgoaiTietNieu_" + todayKey + ".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1500); showToast("Đã tải JSON."); });
-        document.getElementById("importJsonFileInput").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { applyParsedState(JSON.parse(String(ev.target.result || "{}"))); populateSelectors(); syncMarqueeAdminForm_(); saveState(); renderAll(); closeModal(); showToast("Đã khôi phục JSON."); } catch (err) { showToast("JSON không hợp lệ.", true); } }; r.readAsText(f, "utf-8"); });
+        document.getElementById("btnExportJsonLocal").addEventListener("click", () => { const blob = new Blob([JSON.stringify(getSerializableState(true), null, 2)], { type: "application/json;charset=utf-8;" }), url = URL.createObjectURL(blob), a = document.createElement("a"); a.href = url; a.download = "Backup_NgoaiTietNieu_" + todayKey + ".json"; document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 1500); showToast("Đã tải JSON."); });
+        document.getElementById("importJsonFileInput").addEventListener("change", e => {
+          const inp = e.target;
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          const reader = new FileReader();
+          reader.onload = ev => {
+            let parsed = null;
+            try {
+              parsed = JSON.parse(String(ev.target.result || ""));
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("invalid");
+            } catch (err) {
+              inp.value = "";
+              showToast("Tệp JSON không hợp lệ.", true);
+              return;
+            }
+            openV68Confirm_(
+              "⬆ Xác nhận khôi phục JSON cục bộ",
+              "<p>Khôi phục dữ liệu khoa từ tệp <strong>" + esc(f.name) + "</strong>? Toàn bộ dữ liệu phép, phân công, chấm công, đổi trực và sổ ngày bù sẽ được đồng bộ lại lên Google Sheets theo bản sao lưu này.</p>",
+              () => {
+                const b = document.getElementById("syncStatusBadge");
+                if (b) b.textContent = "Đang khôi phục JSON...";
+                gasPost_({ authAction: "restore_local_json", sessionToken: state.sessionToken || "", snapshot: parsed }).then(res => {
+                  inp.value = "";
+                  if (res && res.authRequired) { showToast(res.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
+                  if (!res || !res.ok) {
+                    if (b) b.textContent = "Lỗi khôi phục";
+                    showToast((res && res.error) || "Khôi phục JSON thất bại.", true);
+                    return;
+                  }
+                  state.truc16DraftByDate = {};
+                  if (res.data) applyParsedState(res.data);
+                  else applyParsedState(parsed);
+                  populateSelectors(); syncMarqueeAdminForm_(); renderAll(); closeModal();
+                  if (b) b.textContent = "Đã đồng bộ Sheet";
+                  showToast("✅ Đã khôi phục JSON cục bộ & đồng bộ Google Sheets!");
+                });
+              },
+              "⬆ Xác nhận khôi phục",
+              "Hủy",
+              "btn btn-amber"
+            );
+          };
+          reader.readAsText(f, "utf-8");
+        });
       }
       function openClearMonthConfirmModal_() {
         if (!isAdminUser()) return;
@@ -5892,9 +6110,7 @@
         document.getElementById("managerStaffTools").classList.toggle("hidden", !isMgr);
         document.getElementById("staffSearchWrap").classList.toggle("hidden", !isMgr);
         document.getElementById("adminOverrideWrap").classList.toggle("hidden", !isMgr);
-        const cmBtnRole = document.getElementById("clearMonthBtn"); if (cmBtnRole) cmBtnRole.classList.toggle("hidden", !isAdminUser());
         const gasInp = document.getElementById("gasUrlInput"); if (gasInp) gasInp.disabled = !isAdminUser();
-        const mgrPanel = document.getElementById("managerPanel"); if (mgrPanel) mgrPanel.classList.toggle("hidden", !isMgr);
         document.getElementById("myYearBanner").classList.toggle("hidden", isAdminUser());
         const saveAssignTopBtn = document.getElementById("saveAssignTopBtn");
         if (saveAssignTopBtn) saveAssignTopBtn.classList.toggle("hidden", !isMgr);
@@ -6064,21 +6280,32 @@
       }
 
       function logout(reasonMsg) {
-        flushPendingAttSave_(false);
+        const tok = state.sessionToken || "";
+        const hadPendingAtt = !!(attDirtyPending_ && tok);
+        const pendingPay = hadPendingAtt ? Object.assign({}, getSerializableState(false), isAdminUser() ? { preserveAssets: true } : {}, isManagerUser() ? { expectedVersion: state.dataVersion } : {}, { sessionToken: tok }) : null;
+        if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
+        attDirtyPending_ = false;
+        saveInFlight_ = false; pendingSaveQueue_.length = 0; assetsDirtySeq_ = 0;
         cleanupGeminiMedia_();
         clearInterval(commsPollTimer); commsPollTimer = null;
         clearInterval(idleCheckTimer_); idleCheckTimer_ = null;
         clearTimeout(dupPopupTimer_);
+        closeV68Confirm_();
         const dupOv = document.getElementById("dupPopupOverlay"); if (dupOv) dupOv.classList.add("hidden");
         oneSignalLogoutUser_();
-        const tok = state.sessionToken || "";
         state.sessionToken = ""; state.currentUser = null; state.selectedDates = [];
         state.notifications = []; state.messages = []; state.onlineCount = 0; state.onlineUsers = []; state.dataVersion = 0; state.bioStatus = {}; state.myAvatar = ""; state.myAvatarShape = "circle"; state.truc16DraftByDate = {}; state.dutySwaps = []; state.compLeaveLogs = [];
         clearTimeout(welcomeTimer_);
         const wBan = document.getElementById("welcomeBanner"); if (wBan) wBan.classList.add("hidden");
         const staffPwdInp = document.getElementById("loginStaffPassword"); if (staffPwdInp) staffPwdInp.value = "";
         const admPwdInp = document.getElementById("loginAdminPassword"); if (admPwdInp) admPwdInp.value = "";
-        if (tok) gasPost_({ authAction: "logout", sessionToken: tok });
+        if (tok) {
+          if (pendingPay) {
+            gasPost_(pendingPay).finally(() => gasPost_({ authAction: "logout", sessionToken: tok }));
+          } else {
+            gasPost_({ authAction: "logout", sessionToken: tok });
+          }
+        }
         document.getElementById("appShell").classList.add("hidden");
         document.getElementById("loginScreen").classList.remove("hidden");
         renderMarqueeDisplay_(); updateCommsBadges();
@@ -6099,7 +6326,7 @@
         restoreLastLoginName_(true);
         updateLoginStaffPasswordUI();
         loadPublicBoot_();
-        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8.1)";
+        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8.4)";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
         document.getElementById("loginTabStaff").addEventListener("click", () => { setLoginTabMode_("staff"); updateBioLoginButtons_(); });
@@ -6195,7 +6422,6 @@
         if (pushBtn) pushBtn.addEventListener("click", requestOneSignalPermission_);
         document.getElementById("openOnlineBtn").addEventListener("click", openOnlineModal);
         document.getElementById("openNotifBtn").addEventListener("click", openNotifModal);
-        const openMailEl = document.getElementById("openMailBtn"); if (openMailEl) openMailEl.addEventListener("click", openMailModal);
         const lvTypeEl = document.getElementById("leaveTypeSelect"); if (lvTypeEl) lvTypeEl.addEventListener("change", renderSelectedDatesPreview);
         const lvSessEl = document.getElementById("leaveSessionSelect"); if (lvSessEl) lvSessEl.addEventListener("change", renderSelectedDatesPreview);
         const openSwBtn = document.getElementById("openDutySwapBtn"); if (openSwBtn) openSwBtn.addEventListener("click", () => openDutySwapModal_());
@@ -6211,10 +6437,10 @@
         document.getElementById("prevMonthBtn").addEventListener("click", () => { flushPendingAttSave_(false); const dt = new Date(state.year, state.month - 2, 1); state.year = dt.getFullYear(); state.month = dt.getMonth() + 1; populateSelectors(); renderAll(); });
         document.getElementById("nextMonthBtn").addEventListener("click", () => { flushPendingAttSave_(false); const dt = new Date(state.year, state.month, 1); state.year = dt.getFullYear(); state.month = dt.getMonth() + 1; populateSelectors(); renderAll(); });
         document.getElementById("currMonthBtn").addEventListener("click", () => { flushPendingAttSave_(false); state.year = now.getFullYear(); state.month = now.getMonth() + 1; populateSelectors(); renderAll(); });
-        document.getElementById("refreshDataBtn").addEventListener("click", () => { loadFromSheet(true); loadComms(false); });
+        const reloadSheetSafe_ = () => { if (attDirtyPending_ || attSaveTimer_) { flushPendingAttSave_(false, { onOk: () => { loadFromSheet(true); loadComms(false); }, onFail: () => { loadFromSheet(true); loadComms(false); } }); } else { loadFromSheet(true); loadComms(false); } };
+        document.getElementById("refreshDataBtn").addEventListener("click", reloadSheetSafe_);
 
         document.getElementById("manageHolidaysBtn").addEventListener("click", openManageHolidaysModal_);
-        const bkMenuEl = document.getElementById("backupRestoreMenuBtn"); if (bkMenuEl) bkMenuEl.addEventListener("click", openBackupRestoreModal_);
 
         const togSumBtn = document.getElementById("toggleSummaryForStaffBtn");
         if (togSumBtn) togSumBtn.addEventListener("click", () => {
@@ -6443,6 +6669,7 @@
         const reorderPosBtn = document.getElementById("reorderPositionsBtn");
         if (reorderPosBtn) reorderPosBtn.addEventListener("click", openReorderPositionsModal_);
         document.getElementById("addAttStaffBtn").addEventListener("click", () => {
+          if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới có quyền thêm NV chấm công.", true); return; }
           const nEl = document.getElementById("addAttStaffName"), tEl = document.getElementById("addAttStaffTitle");
           const n = (nEl.value || "").trim().replace(/\s+/g, " "), t = (tEl.value || "").trim() || "Điều dưỡng hạng III";
           if (!n) { showToast("Nhập họ tên NV chấm công.", true); return; }
@@ -6452,6 +6679,7 @@
           saveState(); renderAttendanceTable(); showToast("Đã thêm NV chấm công: " + n);
         });
         document.getElementById("removeCheckedStaffBtn").addEventListener("click", () => {
+          if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới có quyền bớt NV chấm công.", true); return; }
           const set = new Set(Array.from(document.querySelectorAll(".att-cb:checked")).map(c => c.value));
           if (!set.size) { showToast("Chưa tích chọn nhân viên chấm công nào.", true); return; }
           state.attStaffList = state.attStaffList.filter(n => !set.has(n));
@@ -6459,6 +6687,7 @@
           saveState(); renderAttendanceTable(); showToast("Đã bớt " + set.size + " nhân viên khỏi bảng chấm công.");
         });
         document.getElementById("applyMultiMonthAttBtn").addEventListener("click", () => {
+          if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới có quyền chấm công tự động.", true); return; }
           const targets = Array.from(document.querySelectorAll(".att-cb:checked")).map(c => c.value);
           if (!targets.length) { showToast("Chọn ít nhất 1 NV chấm công.", true); return; }
           const months = Number(document.getElementById("attMultiMonthCount").value) || 1, mode = document.getElementById("attMultiMonthMode").value, stamp = document.getElementById("attStampSelect").value, startDay = Number(document.getElementById("attStartDay").value) || 1, stepRaw = Number(document.getElementById("attRepeatStep").value), step = isFinite(stepRaw) ? stepRaw : 5;
@@ -6482,7 +6711,9 @@
             return;
           }
           if (mode === "continuous") {
-            const cur = new Date(state.year, state.month - 1, startDay), end = new Date(state.year, state.month - 1 + months, 0);
+            const maxStartD = new Date(state.year, state.month, 0).getDate();
+            const safeStartDay = Math.min(Math.max(1, startDay), maxStartD);
+            const cur = new Date(state.year, state.month - 1, safeStartDay), end = new Date(state.year, state.month - 1 + months, 0);
             targets.forEach(n => {
               const d0 = new Date(cur);
               while (d0 <= end) {
@@ -6502,7 +6733,8 @@
               if (!state.attendance[k]) state.attendance[k] = {};
               targets.forEach(n => {
                 if (!state.attendance[k][n]) state.attendance[k][n] = {};
-                for (let d = startDay; d <= days; d += step) {
+                const safeDayStart = Math.max(1, startDay);
+                for (let d = safeDayStart; d <= days; d += step) {
                   const oldV = state.attendance[k][n][String(d)] || "";
                   const newV = stamp === "AUTO_BY_DAY" ? resolveAutoStamp(y, m, d) : stamp;
                   if (newV) state.attendance[k][n][String(d)] = newV; else delete state.attendance[k][n][String(d)];
@@ -6582,7 +6814,7 @@
                   onClick: () => {
                     const fileId = document.getElementById("driveBkSel").value;
                     gasPost_({ authAction: "restore_drive_backup", sessionToken: state.sessionToken || "", fileId }).then(r => { if (r && r.authRequired) { showToast(r.error || "Phiên đăng nhập hết hạn.", true); logout(); return; }
-                      if (r && r.ok) { if (r.data) applyParsedState(r.data); populateSelectors(); syncMarqueeAdminForm_(); renderAll(); showToast("Đã khôi phục!"); }
+                      if (r && r.ok) { state.truc16DraftByDate = {}; if (r.data) applyParsedState(r.data); populateSelectors(); syncMarqueeAdminForm_(); renderAll(); showToast("Đã khôi phục!"); }
                       else showToast((r && r.error) || "Lỗi khôi phục.", true);
                     });
                     return false;
@@ -6593,7 +6825,7 @@
           }
           else if (e.target.id === "mBkJsonLocal") { closeModal(); openBackupRestoreModal_(); }
           else if (e.target.id === "mClearMonth") { closeModal(); openClearMonthConfirmModal_(); }
-          else if (e.target.id === "mReload") { closeModal(); loadFromSheet(true); }
+          else if (e.target.id === "mReload") { closeModal(); reloadSheetSafe_(); }
         });
 
         document.getElementById("loginThemeSelect").addEventListener("change", e => {
@@ -6628,14 +6860,14 @@
         document.getElementById("uploadLogoBtn").addEventListener("click", () => document.getElementById("customLogoFileInput").click());
         document.getElementById("customLogoFileInput").addEventListener("change", e => {
           const f = e.target.files && e.target.files[0]; if (!f) return;
-          compressImageFileToDataUrl_(f, 256, "image/png", 0.85, url => { state.customLogo = url; renderAppLogos(); saveState(); });
+          compressImageFileToDataUrl_(f, 256, "image/png", 0.85, url => { state.customLogo = url; assetsDirtySeq_++; renderAppLogos(); saveState({ includeAssets: true }); });
         });
         document.getElementById("uploadLoginBgBtn").addEventListener("click", () => document.getElementById("loginBgFileInput").click());
         document.getElementById("loginBgFileInput").addEventListener("change", e => {
           const f = e.target.files && e.target.files[0]; if (!f) return;
-          compressImageFileToDataUrl_(f, 1280, "image/jpeg", 0.78, url => { state.loginBgImage = url; renderAppLogos(); saveState(); });
+          compressImageFileToDataUrl_(f, 1280, "image/jpeg", 0.78, url => { state.loginBgImage = url; assetsDirtySeq_++; renderAppLogos(); saveState({ includeAssets: true }); });
         });
-        document.getElementById("resetLoginThemeBtn").addEventListener("click", () => { if (!isAdminUser()) return; state.loginBgImage = ""; state.loginTheme = "sakura"; state.loginBgColor = "#e8b8b3"; state.loginBtnColor = "#1d63dc"; state.loginShowFloral = true; state.loginThemeVersion = 6; state.customLogo = ""; state.customLogoShape = "circle"; renderAppLogos(); saveState(); showToast("Đã khôi phục màn hình đăng nhập mặc định (Hồng Đào Sakura)."); });
+        document.getElementById("resetLoginThemeBtn").addEventListener("click", () => { if (!isAdminUser()) return; state.loginBgImage = ""; state.loginTheme = "sakura"; state.loginBgColor = "#e8b8b3"; state.loginBtnColor = "#1d63dc"; state.loginShowFloral = true; state.loginThemeVersion = 6; state.customLogo = ""; state.customLogoShape = "circle"; assetsDirtySeq_++; renderAppLogos(); saveState({ includeAssets: true }); showToast("Đã khôi phục màn hình đăng nhập mặc định (Hồng Đào Sakura)."); });
         document.getElementById("saveGasBtn").addEventListener("click", () => {
           if (isAdminUser()) {
             const nextUrl = document.getElementById("gasUrlInput").value.trim() || DEFAULT_GAS_URL;
@@ -6682,33 +6914,49 @@
             } }
           ]);
         });
-        const cmBtnEl = document.getElementById("clearMonthBtn"); if (cmBtnEl) cmBtnEl.addEventListener("click", openClearMonthConfirmModal_);
         const saveAssignTopBtn = document.getElementById("saveAssignTopBtn");
         if (saveAssignTopBtn) saveAssignTopBtn.addEventListener("click", () => {
           if (!isManagerUser()) return;
           const targetWorkDate = state.workDate;
-          const dayMap = state.assignments[targetWorkDate] || {};
-          const allAssigned = new Set();
-          Object.keys(dayMap).forEach(pos => (dayMap[pos] || []).forEach(it => { if (it && it.staff) allAssigned.add(it.staff); }));
-          saveAssignTopBtn.disabled = true;
-          saveState({
-            onOk: () => {
-              saveAssignTopBtn.disabled = false;
-              renderAll();
-              if (allAssigned.size && state.sessionToken) {
-                gasPost_({
-                  authAction: "notify_position",
-                  sessionToken: state.sessionToken,
-                  workDate: targetWorkDate,
-                  posName: "Lịch phân công trong ngày",
-                  staffNames: Array.from(allAssigned),
-                  note: "Vui lòng kiểm tra vị trí làm việc của bạn trên ứng dụng."
-                }).then(r => { if (r && r.ok) loadComms(false); else if (r && r.error) showToast(r.error, true); });
-              }
-              showToast("Đã lưu phân công ngày " + formatDisplayDate(targetWorkDate) + (allAssigned.size ? " & gửi thông báo!" : "!"));
-            },
-            onFail: () => { saveAssignTopBtn.disabled = false; }
-          });
+          const runSaveAssignDay = () => {
+            const dayMap = state.assignments[targetWorkDate] || {};
+            const allAssigned = new Set();
+            Object.keys(dayMap).forEach(pos => {
+              if (pos === POS_RA_TRUC) return;
+              (dayMap[pos] || []).forEach(it => { if (it && it.staff) allAssigned.add(it.staff); });
+            });
+            saveAssignTopBtn.disabled = true;
+            saveState({
+              onOk: () => {
+                saveAssignTopBtn.disabled = false;
+                renderAll();
+                if (allAssigned.size && state.sessionToken) {
+                  gasPost_({
+                    authAction: "notify_position",
+                    sessionToken: state.sessionToken,
+                    workDate: targetWorkDate,
+                    posName: "Lịch phân công trong ngày",
+                    staffNames: Array.from(allAssigned),
+                    note: "Vui lòng kiểm tra vị trí làm việc của bạn trên ứng dụng."
+                  }).then(r => { if (r && r.ok) loadComms(false); else if (r && r.error) showToast(r.error, true); });
+                }
+                showToast("Đã lưu phân công ngày " + formatDisplayDate(targetWorkDate) + (allAssigned.size ? " & gửi thông báo!" : "!"));
+              },
+              onFail: () => { saveAssignTopBtn.disabled = false; }
+            });
+          };
+          if (state.truc16DraftByDate && state.truc16DraftByDate[targetWorkDate]) {
+            openV68Confirm_(
+              "⚠️ Còn bản nháp Trực 16H (D-5) chưa xác nhận",
+              "<p>Ngày <strong>" + formatDisplayDate(targetWorkDate) + "</strong> đang có bản <strong>Nháp D-5</strong> cho mục Trực 16H chưa bấm <strong>Xác nhận &amp; Lưu</strong>.</p><p style='margin-top:6px;'>Bạn muốn bỏ qua nháp và chỉ lưu các vị trí đã chọn, hay quay lại xác nhận Nháp D-5 trước?</p>",
+              runSaveAssignDay,
+              "💾 Vẫn lưu các vị trí đã chọn",
+              "Quay lại xác nhận Nháp",
+              "btn btn-primary"
+            );
+            return;
+          }
+          runSaveAssignDay();
         });
 
         const shiftWorkDate_ = delta => { const p = String(state.workDate || todayKey).split("-"); const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]) + delta); state.workDate = formatDateKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); const inp = document.getElementById("assignWorkDateInput"); if (inp) inp.value = state.workDate; renderPositionsBoard(); };
@@ -6772,38 +7020,26 @@
             }
           }
         });
-        window.addEventListener("pagehide", () => {
+        const flushKeepaliveOnExit_ = () => {
           cleanupGeminiMedia_();
-          if (attDirtyPending_ && state.sessionToken) {
-            if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
-            attDirtyPending_ = false;
-            try {
-              const pay = getSerializableState();
-              if (isManagerUser()) pay.expectedVersion = state.dataVersion;
-              fetch(getGasEndpoint_(), {
-                method: "POST", keepalive: true, redirect: "follow",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(Object.assign({}, pay, { sessionToken: state.sessionToken }))
-              });
-            } catch (e) {}
-          }
-        });
-        window.addEventListener("beforeunload", () => {
-          cleanupGeminiMedia_();
-          if (attDirtyPending_ && state.sessionToken) {
-            if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
-            attDirtyPending_ = false;
-            try {
-              const pay = getSerializableState();
-              if (isManagerUser()) pay.expectedVersion = state.dataVersion;
-              fetch(getGasEndpoint_(), {
-                method: "POST", keepalive: true, redirect: "follow",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify(Object.assign({}, pay, { sessionToken: state.sessionToken }))
-              });
-            } catch (e) {}
-          }
-        });
+          if (!attDirtyPending_ || !state.sessionToken) return;
+          if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
+          attDirtyPending_ = false;
+          try {
+            const pay = getSerializableState(false);
+            pay.preserveAssets = true;
+            if (isManagerUser()) pay.expectedVersion = state.dataVersion;
+            const bodyStr = JSON.stringify(Object.assign({}, pay, { sessionToken: state.sessionToken }));
+            const canKeepalive = bodyStr.length < 58000;
+            fetch(getGasEndpoint_(), {
+              method: "POST", keepalive: canKeepalive, redirect: "follow",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: bodyStr
+            });
+          } catch (e) {}
+        };
+        window.addEventListener("pagehide", flushKeepaliveOnExit_);
+        window.addEventListener("beforeunload", flushKeepaliveOnExit_);
       }
 
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp); else initApp();
