@@ -4337,17 +4337,23 @@
             listEl.innerHTML = '<div class="helper-text">Chưa có lượt khai báo ngày bù nào trong năm ' + state.year + '.</div>';
             return;
           }
-          listEl.innerHTML = logs.map(c =>
-            '<div class="comm-item">' +
-              '<div class="comm-item-head"><span class="comm-item-title">+' + esc(c.days) + ' ngày • ' + formatDisplayDate(c.workDate) + '</span><span class="comm-item-meta">' + esc(c.createdAt || "") + '</span></div>' +
+          listEl.innerHTML = logs.map(c => {
+            const selfEdit = !isMgr && canStaffSelfEditComp_(c);
+            const editBtn = selfEdit ? ' <button type="button" class="btn btn-amber btn-xs" data-cl-self-edit="' + esc(c.id) + '">✎ Sửa (24h)</button>' : '';
+            return '<div class="comm-item">' +
+              '<div class="comm-item-head"><span class="comm-item-title">+' + esc(c.days) + ' ngày • ' + formatDisplayDate(c.workDate) + '</span><span class="comm-item-meta">' + esc(c.createdAt || "") + editBtn + '</span></div>' +
               '<div class="comm-item-body">' + esc(c.reason || "") + '</div>' +
               (c.adjustedBy ? '<div class="helper-text" style="color:var(--amber-700);">✎ Đã điều chỉnh bởi ' + esc(c.adjustedBy) + ' (' + esc(c.adjustedAt || "") + ', gốc: ' + esc(c.originalDays != null ? c.originalDays : c.days) + ' ngày)</div>' : '') +
-            '</div>'
-          ).join("");
+            '</div>';
+          }).join("");
+          listEl.querySelectorAll("[data-cl-self-edit]").forEach(b => b.addEventListener("click", () => {
+            const ent = (state.compLeaveLogs || []).find(x => x && x.id === b.dataset.clSelfEdit);
+            if (ent) openAdjustCompEntryModal(ent);
+          }));
         };
 
         const openAdjustCompEntryModal = entry => {
-          if (!isMgr || !entry) return;
+          if (!entry || (!isMgr && !canStaffSelfEditComp_(entry))) return;
           const bHtml =
             '<p style="margin-bottom:8px;">Nhân viên: <strong>' + esc(entry.staff) + '</strong> (khai báo gốc: <strong>' + esc(entry.originalDays != null ? entry.originalDays : entry.days) + ' ngày</strong>)</p>' +
             '<div class="form-row-2col">' +
@@ -4356,7 +4362,7 @@
             '</div>' +
             '<div class="field"><label>Lý do / Ghi chú điều chỉnh</label><textarea id="adjClReason" rows="2">' + esc(entry.reason || "") + '</textarea></div>';
           openModal("✎ Điều chỉnh ngày bù — " + entry.staff, bHtml, [
-            { label: "Quay lại", className: "btn btn-slate", onClick: () => { setTimeout(() => openCompLeaveModal_("manage"), 20); return false; } },
+            { label: "Quay lại", className: "btn btn-slate", onClick: () => { setTimeout(() => openCompLeaveModal_(isMgr ? "manage" : "add"), 20); return false; } },
             {
               label: "💾 Lưu điều chỉnh",
               className: "btn btn-primary",
@@ -4375,7 +4381,7 @@
                   if (r.data) applyParsedState(r.data);
                   renderAll(); loadComms(false);
                   showToast("Đã điều chỉnh ngày bù cho " + entry.staff + " thành " + nd + " ngày!");
-                  openCompLeaveModal_("manage");
+                  openCompLeaveModal_(isMgr ? "manage" : "add");
                 });
                 return true;
               }
@@ -6365,139 +6371,224 @@
 
       let pendingAiProposal_ = null;
 
-function cancelAiLeaveProposal_() {
-  pendingAiProposal_ = null;
-  const box = document.getElementById("aiLeaveConfirmBox");
-  if (box) box.classList.add("hidden");
-}
+      function parseCompCreatedMs_(entry) {
+        if (!entry) return 0;
+        const ms = Number(entry.createdAtMs);
+        if (isFinite(ms) && ms > 1000000000000) return ms;
+        const s = String(entry.createdAt || "").trim();
+        const m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/);
+        if (m) {
+          const dt = new Date(m[3] + "-" + m[2] + "-" + m[1] + "T" + m[4] + ":" + m[5] + ":" + (m[6] || "00") + "+07:00");
+          if (!isNaN(dt.getTime())) return dt.getTime();
+        }
+        return 0;
+      }
 
-function submitAiLeaveProposal_() {
-  if (!pendingAiProposal_ || !state.sessionToken) return;
-  const btn = document.getElementById("btnAiConfirmLeave");
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = "Đang lưu...";
-  }
-  gasPost_({
-    authAction: "confirm_ai_leave",
-    sessionToken: state.sessionToken,
-    proposal: pendingAiProposal_
-  }).then(res => {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = "✅ Xác nhận đăng ký";
-    }
-    if (res && res.authRequired) {
-      showToast(res.error || "Phiên đăng nhập đã hết hạn.", true);
-      logout();
-      return;
-    }
-    if (!res || !res.ok) {
-      showToast((res && res.error) || "Không thể lưu đơn đăng ký.", true);
-      return;
-    }
-    let msg = "Đã gửi " + (res.addedCount || 0) + " ngày nghỉ (trạng thái: Chờ duyệt).";
-    if (Array.isArray(res.warnings) && res.warnings.length) {
-      msg += " Lưu ý: " + res.warnings.join(" | ");
-    }
-    showToast(msg);
-    cancelAiLeaveProposal_();
-    loadFromSheet(false);
-    loadComms(false);
-  });
-}
-
-function openGeminiModal() {
-  if (!state.currentUser) return;
-  cleanupGeminiMedia_();
-  pendingAiProposal_ = null;
-
-  const modalBodyHtml =
-    '<div class="field">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;">' +
-        '<label>Yêu cầu</label>' +
-        '<button type="button" id="aiVoiceBtn" class="btn btn-slate btn-sm">🎤 Nói tiếng Việt</button>' +
-      '</div>' +
-      '<textarea id="aiPromptInput" rows="3" placeholder="Ví dụ: Tôi còn mấy ngày phép? Hoặc: Đăng ký nghỉ phép ngày 15/01/2027 lý do việc riêng"></textarea>' +
-      '<p id="aiVoiceStatus" class="helper-text">Hỗ trợ vi-VN (trên điện thoại dùng micro bàn phím).</p>' +
-    '</div>' +
-    '<div id="aiResultWrap" class="field hidden">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-        '<label>Kết quả</label>' +
-        '<div style="display:flex;gap:6px;">' +
-          '<button type="button" id="aiSpeakBtn" class="btn btn-slate btn-xs">🔊 Đọc</button>' +
-          (isManagerUser() ? '<button type="button" id="aiPushNotifBtn" class="btn btn-amber btn-xs">📢 Đưa sang Thông báo khoa</button>' : '') +
-        '</div>' +
-      '</div>' +
-      '<textarea id="aiResultOutput" rows="6" readonly></textarea>' +
-    '</div>' +
-    '<div id="aiLeaveConfirmBox" class="hidden" style="margin-top:10px;padding:12px;border:1.5px solid #0f766e;border-radius:12px;background:#f0fdfa;">' +
-      '<div style="font-weight:800;color:#0f4c45;margin-bottom:6px;">📋 Đề xuất đăng ký nghỉ phép từ AI</div>' +
-      '<div id="aiLeaveConfirmDetail" style="font-size:13px;color:#1e293b;line-height:1.55;"></div>' +
-      '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">' +
-        '<button type="button" id="btnAiConfirmLeave" class="btn btn-primary btn-sm">✅ Xác nhận đăng ký</button>' +
-        '<button type="button" id="btnAiCancelLeave" class="btn btn-slate btn-sm">Hủy</button>' +
-      '</div>' +
-    '</div>';
-
-  openModal("✨ Trợ lý AI Gemini", modalBodyHtml, [
-    { label: "Đóng", className: "btn btn-slate", onClick: () => { cleanupGeminiMedia_(); cancelAiLeaveProposal_(); return false; } },
-    {
-      label: "Gửi Gemini",
-      className: "btn btn-primary",
-      onClick: btn => {
-        cleanupGeminiMedia_();
-        cancelAiLeaveProposal_();
-        const prompt = document.getElementById("aiPromptInput").value.trim();
-        if (!prompt) return true;
-        btn.disabled = true;
-        gasPost_({
-          authAction: "ask_gemini",
-          sessionToken: state.sessionToken,
-          mode: "leave_assistant",
-          prompt: prompt,
-          context: {
-            year: state.year,
-            month: state.month,
-            workDate: state.workDate,
-            targetStaff: getActiveRegStaffName_()
-          }
-        }).then(res => {
-          btn.disabled = false;
-          if (!res || !res.ok) {
-            showToast((res && res.error) || "Lỗi AI", true);
-            return;
-          }
-          document.getElementById("aiResultWrap").classList.remove("hidden");
-          document.getElementById("aiResultOutput").value = res.reply || "";
-
-          const box = document.getElementById("aiLeaveConfirmBox");
-          const detail = document.getElementById("aiLeaveConfirmDetail");
-          if (res.mode === "PROPOSE_LEAVE" && res.proposal && Array.isArray(res.proposal.dates) && res.proposal.dates.length) {
-            pendingAiProposal_ = res.proposal;
-            const p = res.proposal;
-            const typeLabel = p.type === "NB" ? "Nghỉ bù (B)" : "Nghỉ phép (P)";
-            const sessLabel = p.session === "AM" ? "Buổi sáng (0.5)" : (p.session === "PM" ? "Buổi chiều (0.5)" : "Cả ngày (1.0)");
-            detail.innerHTML =
-              "<div>• <b>Nhân viên:</b> " + esc(p.staff || (state.currentUser && state.currentUser.name) || "") + "</div>" +
-              "<div>• <b>Loại nghỉ:</b> " + esc(typeLabel) + " — " + esc(sessLabel) + "</div>" +
-              "<div>• <b>Ngày (Dương lịch):</b> " + esc(p.dates.map(formatDisplayDate).join(", ")) + "</div>" +
-              "<div>• <b>Lý do:</b> " + esc(p.reason || "Đăng ký qua Trợ lý AI") + "</div>";
-            box.classList.remove("hidden");
-          }
-        });
+      function canStaffSelfEditComp_(entry) {
+        if (!entry || !state.currentUser) return false;
+        const me = state.currentUser.name;
+        if (entry.staff !== me || entry.createdBy !== me) return false;
+        if (entry.sourceSwapId) return false;
+        if (entry.adjustedBy && entry.adjustedBy !== me) return false;
+        const createdMs = parseCompCreatedMs_(entry);
+        if (createdMs > 0 && (Date.now() - createdMs) > 24 * 60 * 60 * 1000) return false;
         return true;
       }
-    }
-  ]);
 
-  document.getElementById("aiVoiceBtn").addEventListener("click", toggleGeminiVoiceInput_);
-  document.getElementById("aiSpeakBtn").addEventListener("click", toggleGeminiSpeech_);
-  document.getElementById("btnAiConfirmLeave").addEventListener("click", submitAiLeaveProposal_);
-  document.getElementById("btnAiCancelLeave").addEventListener("click", cancelAiLeaveProposal_);
-  const pushBtn = document.getElementById("aiPushNotifBtn");
-  if (pushBtn) pushBtn.addEventListener("click", pushAiResultToDepartmentNotif_);
-}
+      function buildAiContextSnapshot_() {
+        const me = (state.currentUser && state.currentUser.name) || "";
+        const isMgr = isManagerUser();
+        const yr = state.year;
+        const mKey = getMonthBucketKey(state.year, state.month);
+        const dayMap = (state.assignments && state.assignments[state.workDate]) || {};
+        const workDatePositions = {};
+        Object.keys(dayMap).forEach(pos => {
+          const names = (Array.isArray(dayMap[pos]) ? dayMap[pos] : []).filter(x => x && x.staff).map(x => x.staff);
+          if (names.length) workDatePositions[pos] = names;
+        });
+
+        const myLeaveStats = (!isAdminUser() && me) ? getYearStatsForStaff(me, yr) : null;
+        const myCompStats = (!isAdminUser() && me) ? getYearCompStatsForStaff_(me, yr) : null;
+        const myMaxP = (!isAdminUser() && me) ? getStaffMaxAnnualLeaveP(me, yr) : 0;
+        const myRecentRegs = (!isAdminUser() && me)
+          ? (state.registrations || []).filter(r => r && r.staff === me && r.date && r.date.startsWith(yr + "-")).slice(-20).map(r => ({ date: r.date, type: r.type, session: r.session, status: r.status }))
+          : [];
+        const myUpcomingDuty = (!isAdminUser() && me) ? getUpcomingNightDatesForStaff_(me) : [];
+        const myTodayPositions = (!isAdminUser() && me)
+          ? Object.keys(workDatePositions).filter(pos => workDatePositions[pos].indexOf(me) !== -1)
+          : [];
+
+        const ctx = {
+          today: todayKey,
+          selectedMonth: mKey,
+          workDate: state.workDate,
+          userRole: (state.currentUser && state.currentUser.role) || "staff",
+          userName: me,
+          meSummary: (!isAdminUser() && me) ? {
+            maxAnnualP: myMaxP,
+            usedP: myLeaveStats ? myLeaveStats.p : 0,
+            remainingP: myLeaveStats ? round1(myMaxP - myLeaveStats.p) : 0,
+            compEarned: myCompStats ? myCompStats.earned : 0,
+            compUsed: myCompStats ? myCompStats.used : 0,
+            compRemaining: myCompStats ? myCompStats.remaining : 0,
+            recentLeaves: myRecentRegs,
+            upcomingTruc16H: myUpcomingDuty,
+            positionsOnWorkDate: myTodayPositions
+          } : null,
+          positionsOnWorkDate: workDatePositions,
+          leavesOnWorkDate: (state.registrations || []).filter(r => r && r.date === state.workDate && r.status !== "Từ chối").map(r => ({ staff: r.staff, type: r.type, session: r.session, status: r.status }))
+        };
+        if (isMgr) {
+          ctx.staffLeaveOverview = (state.staffList || []).slice(0, 45).map(n => {
+            const ys = getYearStatsForStaff(n, yr), cs = getYearCompStatsForStaff_(n, yr), mx = getStaffMaxAnnualLeaveP(n, yr);
+            return { staff: n, p: ys.p + "/" + mx, b: ys.b, compRem: cs.remaining };
+          });
+        }
+        return ctx;
+      }
+
+      function extractAiLeaveProposal_(replyText) {
+        const raw = String(replyText || "");
+        const m = raw.match(/```json\s*([\s\S]*?)\s*```/i);
+        if (!m) return { cleanText: raw.trim(), proposal: null };
+        let parsed = null;
+        try { parsed = JSON.parse(m[1]); } catch (e) { parsed = null; }
+        const cleanText = raw.replace(m[0], "").trim();
+        if (!parsed || parsed.action !== "register_leave" || !Array.isArray(parsed.dates) || !parsed.dates.length) {
+          return { cleanText: cleanText || raw.trim(), proposal: null };
+        }
+        const validDates = parsed.dates.map(d => String(d || "").trim()).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d));
+        if (!validDates.length) return { cleanText: cleanText || raw.trim(), proposal: null };
+        const me = (state.currentUser && state.currentUser.name) || "";
+        const staffName = (isManagerUser() && parsed.staff && state.staffList.indexOf(String(parsed.staff).trim()) !== -1)
+          ? String(parsed.staff).trim()
+          : (state.staffList.indexOf(me) !== -1 ? me : "");
+        if (!staffName) return { cleanText: cleanText || raw.trim(), proposal: null };
+        return {
+          cleanText: cleanText || ("Đã soạn đề xuất đăng ký nghỉ cho " + staffName + "."),
+          proposal: {
+            staff: staffName,
+            dates: Array.from(new Set(validDates)).sort(),
+            type: (parsed.type === "NB" || parsed.type === "B") ? "NB" : "P",
+            session: (parsed.session === "AM" || parsed.session === "PM") ? parsed.session : "FULL",
+            reason: String(parsed.reason || "").trim().slice(0, 200)
+          }
+        };
+      }
+
+      function submitAiLeaveProposal_(triggerBtn) {
+        if (!pendingAiProposal_ || !state.currentUser) return;
+        const p = pendingAiProposal_;
+        const typeLabel = p.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)";
+        const sessW = (p.session === "AM" || p.session === "PM") ? 0.5 : 1;
+        const addW = round1(p.dates.length * sessW);
+        const dups = p.dates.filter(dk => hasStaffRegisteredDate_(p.staff, dk));
+        if (dups.length) {
+          showDuplicateDatePopup_(dups.map(formatDisplayDate).join(", "));
+          return;
+        }
+        if (p.type === "P") {
+          const addByYear = {};
+          p.dates.forEach(dk => { const yr = dk.slice(0, 4); addByYear[yr] = round1((addByYear[yr] || 0) + sessW); });
+          for (const yr of Object.keys(addByYear)) {
+            const curP = getYearStatsForStaff(p.staff, Number(yr)).p;
+            const maxP = getStaffMaxAnnualLeaveP(p.staff, yr);
+            if (round1(curP + addByYear[yr]) > maxP) {
+              showToast("Đã khóa: " + p.staff + " vượt định mức phép năm " + yr + " (" + round1(curP + addByYear[yr]) + "/" + maxP + " ngày P).", true);
+              return;
+            }
+          }
+        }
+        const prevRegs = state.registrations.slice();
+        const nowIso = new Date().toISOString();
+        const newEntries = p.dates.map((dk, i) => ({
+          id: "reg_ai_" + Date.now() + "_" + i + "_" + Math.random().toString(36).slice(2, 5),
+          date: dk, staff: p.staff, type: p.type, session: p.session,
+          reason: p.reason || "Đăng ký qua Trợ lý AI",
+          isOverride: false, status: "Chờ duyệt", createdAt: nowIso
+        }));
+        state.registrations = state.registrations.concat(newEntries);
+        renderAll();
+        if (triggerBtn) triggerBtn.disabled = true;
+        saveState({
+          onOk: () => {
+            pendingAiProposal_ = null;
+            const wrap = document.getElementById("aiProposalWrap"); if (wrap) wrap.classList.add("hidden");
+            if (triggerBtn) triggerBtn.disabled = false;
+            loadComms(false);
+            showToast("✅ Đã gửi đăng ký " + typeLabel + " (" + addW + " ngày) cho " + p.staff + "!");
+          },
+          onFail: res => {
+            if (triggerBtn) triggerBtn.disabled = false;
+            if (!(res && res.conflict)) {
+              state.registrations = prevRegs;
+              renderAll();
+            }
+          }
+        });
+      }
+
+      function openGeminiModal() {
+        if (!state.currentUser) return;
+        cleanupGeminiMedia_();
+        pendingAiProposal_ = null;
+        const quickChips = '<div class="comp-quick-chips" style="margin:6px 0 8px;">' +
+          '<button type="button" class="comp-quick-btn" data-ai-q="Báo cáo giúp mình số ngày phép (P) và ngày bù (B) còn lại năm ' + state.year + ' của tôi.">📊 Phép &amp; Bù còn lại</button>' +
+          '<button type="button" class="comp-quick-btn" data-ai-q="Liệt kê lịch trực 16H sắp tới và vị trí việc làm ngày ' + formatDisplayDate(state.workDate) + ' của tôi.">🌙 Lịch trực &amp; Vị trí</button>' +
+          '<button type="button" class="comp-quick-btn" data-ai-q="Tổng hợp vị trí việc làm và danh sách nhân viên nghỉ ngày ' + formatDisplayDate(state.workDate) + '.">📍 Phân công hôm nay</button>' +
+          '<button type="button" class="comp-quick-btn" data-ai-q="Đăng ký giúp tôi nghỉ phép 1 ngày vào ngày ' + todayKey + ', lý do việc cá nhân.">➕ Đăng ký phép nhanh</button>' +
+        '</div>';
+        const bodyHtml = '<div class="field">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;"><label>Yêu cầu</label><button type="button" id="aiVoiceBtn" class="btn btn-slate btn-sm">🎤 Nói tiếng Việt</button></div>' +
+          quickChips +
+          '<textarea id="aiPromptInput" rows="3" placeholder="Hỏi số ngày phép/bù, lịch trực 16H, vị trí việc làm hoặc nhờ đăng ký nghỉ..."></textarea>' +
+          '<p id="aiVoiceStatus" class="helper-text">Hỗ trợ vi-VN (trên điện thoại dùng micro bàn phím).</p>' +
+        '</div>' +
+        '<div id="aiProposalWrap" class="override-box hidden" style="margin-bottom:10px;">' +
+          '<div style="font-weight:700;margin-bottom:4px;">📋 Đề xuất đăng ký nghỉ từ AI</div>' +
+          '<div id="aiProposalText" style="font-size:13px;margin-bottom:8px;"></div>' +
+          '<button type="button" id="aiApplyProposalBtn" class="btn btn-primary btn-sm">✓ Xác nhận gửi đơn đăng ký</button>' +
+        '</div>' +
+        '<div id="aiResultWrap" class="field hidden"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><label>Kết quả</label><div style="display:flex;gap:6px;"><button type="button" id="aiSpeakBtn" class="btn btn-slate btn-xs">🔊 Đọc</button>' + (isManagerUser() ? '<button type="button" id="aiPushNotifBtn" class="btn btn-amber btn-xs">📢 Đưa sang Thông báo khoa</button>' : '') + '</div></div><textarea id="aiResultOutput" rows="7" readonly></textarea></div>';
+
+        openModal("✨ Trợ lý AI Gemini", bodyHtml, [
+          { label: "Đóng", className: "btn btn-slate", onClick: () => { cleanupGeminiMedia_(); return false; } },
+          { label: "Gửi Gemini", className: "btn btn-primary", onClick: btn => {
+            cleanupGeminiMedia_();
+            const prompt = document.getElementById("aiPromptInput").value.trim();
+            if (!prompt) return true;
+            btn.disabled = true;
+            gasPost_({ authAction: "ask_gemini", sessionToken: state.sessionToken, mode: "assistant", prompt, context: buildAiContextSnapshot_() }).then(res => {
+              btn.disabled = false;
+              if (res && res.ok) {
+                const parsed = extractAiLeaveProposal_(res.reply || "");
+                document.getElementById("aiResultWrap").classList.remove("hidden");
+                document.getElementById("aiResultOutput").value = parsed.cleanText || "";
+                const pWrap = document.getElementById("aiProposalWrap");
+                const pTxt = document.getElementById("aiProposalText");
+                pendingAiProposal_ = parsed.proposal;
+                if (parsed.proposal && pWrap && pTxt) {
+                  const tp = parsed.proposal.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)";
+                  const ss = parsed.proposal.session === "AM" ? "Sáng (0.5)" : (parsed.proposal.session === "PM" ? "Chiều (0.5)" : "Cả ngày (1.0)");
+                  pTxt.innerHTML = 'Nhân viên: <strong>' + esc(parsed.proposal.staff) + '</strong> • Loại: <strong>' + tp + '</strong> • Buổi: <strong>' + ss + '</strong><br/>Ngày: <strong>' + parsed.proposal.dates.map(formatDisplayDate).join(", ") + '</strong>' + (parsed.proposal.reason ? ('<br/>Lý do: ' + esc(parsed.proposal.reason)) : '');
+                  pWrap.classList.remove("hidden");
+                } else if (pWrap) {
+                  pWrap.classList.add("hidden");
+                }
+              } else showToast((res && res.error) || "Lỗi AI", true);
+            });
+            return true;
+          } }
+        ]);
+        document.querySelectorAll("[data-ai-q]").forEach(b => b.addEventListener("click", () => {
+          const inp = document.getElementById("aiPromptInput"); if (inp) inp.value = b.dataset.aiQ;
+        }));
+        const applyBtn = document.getElementById("aiApplyProposalBtn");
+        if (applyBtn) applyBtn.addEventListener("click", () => submitAiLeaveProposal_(applyBtn));
+        document.getElementById("aiVoiceBtn").addEventListener("click", toggleGeminiVoiceInput_);
+        document.getElementById("aiSpeakBtn").addEventListener("click", toggleGeminiSpeech_);
+        const pushBtn = document.getElementById("aiPushNotifBtn"); if (pushBtn) pushBtn.addEventListener("click", pushAiResultToDepartmentNotif_);
+      }
 
       function logout(reasonMsg) {
         const tok = state.sessionToken || "";
@@ -6546,7 +6637,7 @@ function openGeminiModal() {
         restoreLastLoginName_(true);
         updateLoginStaffPasswordUI();
         loadPublicBoot_();
-        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8.5)";
+        const vf = document.getElementById("verFoot"); if (vf) vf.textContent = "Khoa Ngoại Tiết Niệu • Bệnh viện Chợ Rẫy (V6.8.6)";
 
         document.querySelectorAll("[data-toggle-pwd]").forEach(btn => btn.addEventListener("click", () => { const inp = document.getElementById(btn.dataset.togglePwd); if (!inp) return; const h = inp.type === "password"; inp.type = h ? "text" : "password"; btn.textContent = h ? "🙈" : "👁"; }));
         document.getElementById("loginTabStaff").addEventListener("click", () => { setLoginTabMode_("staff"); updateBioLoginButtons_(); });
