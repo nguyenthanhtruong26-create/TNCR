@@ -2588,7 +2588,7 @@
         el.innerHTML = '<span>👋</span><span>' + esc(period) + ', <strong>' + esc(name) + '</strong>! Chúc bạn một ngày làm việc hiệu quả.</span>';
         el.classList.remove("hidden");
         clearTimeout(welcomeTimer_);
-        welcomeTimer_ = setTimeout(() => el.classList.add("hidden"), 3600);
+        welcomeTimer_ = setTimeout(() => el.classList.add("hidden"), 1500);
       }
       function renderUserProfileHeader_() {
         const nameEl = document.getElementById("headerUserName");
