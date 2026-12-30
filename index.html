@@ -2358,7 +2358,7 @@
       let aiSpeechRec_ = null, aiSpeechListening_ = false, aiSpeaking_ = false, commsPollTimer = null, toastTimer = null;
       let lastActivityAt_ = Date.now(), lastActivityThrottle_ = 0, lastCommsFetchAt_ = 0, idleCheckTimer_ = null;
       let attSaveTimer_ = null, attDirtyPending_ = false;
-      let saveInFlight_ = false, pendingSaveQueue_ = [], assetsDirtySeq_ = 0;
+      let saveInFlight_ = false, pendingSaveQueue_ = [], saveDirtyAfterFlight_ = false, assetsDirtySeq_ = 0;
 
       function touchUserActivity_() {
         const t = Date.now();
@@ -2897,11 +2897,13 @@
         if (!state.sessionToken) return;
         const b = document.getElementById("syncStatusBadge");
         if (saveInFlight_) {
-          pendingSaveQueue_.push(curOpts);
-          if (b) b.textContent = "Đang chờ lưu tiếp...";
-          return;
-        }
-        saveInFlight_ = true;
+  pendingSaveQueue_.push(curOpts);
+  saveDirtyAfterFlight_ = true;
+  if (b) b.textContent = "Đang chờ lưu tiếp...";
+  return;
+}
+saveInFlight_ = true;
+saveDirtyAfterFlight_ = false;
         const sendAssets = !!(isAdminUser() && (assetsDirtySeq_ > 0 || curOpts.includeAssets));
         const sentAssetsSeq = assetsDirtySeq_;
         const pay = getSerializableState(sendAssets);
@@ -2958,6 +2960,16 @@
           }
           if (typeof curOpts.onOk === "function") curOpts.onOk(res);
           if (!dispatchNextQueued_() && b) b.textContent = "Đã đồng bộ Sheet";
+          if (saveDirtyAfterFlight_ && state.sessionToken) {
+  saveDirtyAfterFlight_ = false;
+  const queued = pendingSaveQueue_.splice(0);
+  saveState({
+    forceSyncAttSheet: queued.some(q => q && q.forceSyncAttSheet),
+    includeAssets: queued.some(q => q && q.includeAssets),
+    onOk: r => queued.forEach(q => { if (q && typeof q.onOk === "function") q.onOk(r); }),
+    onFail: r => queued.forEach(q => { if (q && typeof q.onFail === "function") q.onFail(r); })
+  });
+}
         });
       }
 
@@ -3924,6 +3936,34 @@
         }
         return null;
       }
+      function getAssignedPositionsForStaffOnDate_(name, dk) {
+        const dayMap = (state.assignments && state.assignments[dk]) || {};
+        const out = [];
+        Object.keys(dayMap).forEach(pos => {
+          const arr = Array.isArray(dayMap[pos]) ? dayMap[pos] : [];
+          if (arr.some(it => it && it.staff === name)) out.push(pos);
+        });
+        return out;
+      }
+
+      function getApprovedSwapBadge_(name, dk, assignedPos) {
+        const swaps = Array.isArray(state.dutySwaps) ? state.dutySwaps : [];
+        for (let i = 0; i < swaps.length; i++) {
+          const sw = swaps[i];
+          if (!sw || sw.status !== "approved") continue;
+          if (sw.swapType === "two_days" && sw.staffB === name && (sw.dateA === dk || getNextDateKey(sw.dateA) === dk)) {
+            return { code: sw.dateA === dk ? "T16.s" : "RT.s", tone: "sub-duty", title: "Đổi trực lấy 2 ngày làm" };
+          }
+          if (sw.swapType === "cross" && ((sw.dateA === dk && sw.staffB === name) || (sw.dateB === dk && sw.staffA === name))) {
+            if (assignedPos.indexOf(POS_TRUC_16H) !== -1) return { code: "T16Đ", tone: "swap", title: "Nhận trực chéo" };
+          }
+          if (sw.swapType === "one_way" && sw.oneWayScope !== "day" && sw.dateA === dk && sw.staffA === name) {
+            return { code: "T16Đ", tone: "swap", title: "Trực 1 chiều thay " + sw.staffB };
+          }
+        }
+        return null;
+      }
+
       function resolveStaffDutyBadge_(name, dk) {
         if (!isDutyBadgeEnabled_()) return null;
         const staff = String(name || "").trim();
@@ -3931,34 +3971,16 @@
         if (isMaternityLeave_(staff, dk)) return { code: "TS", tone: "leave-ts", title: "Nghỉ thai sản / hậu sản" };
         const sec = getActiveSecondment_(staff, dk);
         if (sec) return { code: "TC", tone: "secondment", title: "Tăng cường " + (sec.targetDept || "khoa khác") };
-        const swaps = Array.isArray(state.dutySwaps) ? state.dutySwaps : [];
-        const twoDay = swaps.find(sw => sw && sw.status === "approved" && sw.swapType === "two_days" && sw.staffB === staff && (sw.dateA === dk || getNextDateKey(sw.dateA) === dk));
-        if (twoDay) return { code: twoDay.dateA === dk ? "T16.s" : "RT.s", tone: "sub-duty" };
-        const isNightToday = hasNightDutyOnDate_(staff, dk);
-        const d1 = getDateOffsetKey_(dk, -1), d2 = getDateOffsetKey_(dk, -2);
-        const prev1 = findLatestAnchorA_(d1, staff);
-        if (isNightToday && prev1) {
-          const c1 = DUTY_CYCLE_5_[prev1.step % 5];
-          if (c1 === "S1") return { code: "S1T", tone: "swap" };
-          if (c1 === "S2") return { code: "S2T", tone: "swap" };
-          if (c1 === "S3") return { code: "S3T", tone: "swap" };
-        }
-        if (d1 && hasNightDutyOnDate_(staff, d1)) {
-          const base1 = findLatestAnchorA_(getDateOffsetKey_(d1, -1), staff);
-          const cB1 = base1 ? DUTY_CYCLE_5_[base1.step % 5] : "";
-          if (cB1 === "S1") return { code: "S2R", tone: "swap" };
-          if (cB1 === "S2") return { code: "S3R", tone: "swap" };
-          if (cB1 === "S3") return { code: "T16R", tone: "swap" };
-        }
-        if (d2 && hasNightDutyOnDate_(staff, d2)) {
-          const base2 = findLatestAnchorA_(getDateOffsetKey_(d2, -1), staff);
-          const cB2 = base2 ? DUTY_CYCLE_5_[base2.step % 5] : "";
-          if (cB2 === "S1") return { code: "S3", tone: "cycle" };
-          if (cB2 === "S2") return { code: "T16", tone: "night" };
-          if (cB2 === "S3") return { code: "RT", tone: "post" };
-        }
+
+        const assignedPos = getAssignedPositionsForStaffOnDate_(staff, dk);
+        const swapBadge = getApprovedSwapBadge_(staff, dk, assignedPos);
+        if (swapBadge) return swapBadge;
+
+        if (assignedPos.indexOf(POS_TRUC_16H) !== -1) return { code: "T16", tone: "night", title: "Trực 16H" };
+        if (assignedPos.indexOf(POS_RA_TRUC) !== -1) return { code: "RT", tone: "post", title: "Ra Trực" };
+
         const hit = findLatestAnchorA_(dk, staff);
-        if (hit && !isMaternityLeave_(staff, hit.anchor) && !getActiveSecondment_(staff, hit.anchor)) {
+        if (hit) {
           const code = DUTY_CYCLE_5_[hit.step % 5];
           return { code: code, tone: code === "T16" ? "night" : (code === "RT" ? "post" : "cycle") };
         }
@@ -6745,7 +6767,7 @@
         const pendingPay = hadPendingAtt ? Object.assign({}, getSerializableState(false), isAdminUser() ? { preserveAssets: true } : {}, isManagerUser() ? { expectedVersion: state.dataVersion } : {}, { sessionToken: tok }) : null;
         if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
         attDirtyPending_ = false;
-        saveInFlight_ = false; pendingSaveQueue_.length = 0; assetsDirtySeq_ = 0;
+        saveInFlight_ = false; saveDirtyAfterFlight_ = false; pendingSaveQueue_.length = 0; assetsDirtySeq_ = 0;
         cleanupGeminiMedia_();
         clearInterval(commsPollTimer); commsPollTimer = null;
         clearInterval(idleCheckTimer_); idleCheckTimer_ = null;
@@ -7482,23 +7504,24 @@
           }
         });
         const flushKeepaliveOnExit_ = () => {
-          cleanupGeminiMedia_();
-          if (!attDirtyPending_ || !state.sessionToken) return;
-          if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
-          attDirtyPending_ = false;
-          try {
-            const pay = getSerializableState(false);
-            pay.preserveAssets = true;
-            if (isManagerUser()) pay.expectedVersion = state.dataVersion;
-            const bodyStr = JSON.stringify(Object.assign({}, pay, { sessionToken: state.sessionToken }));
-            const canKeepalive = bodyStr.length < 58000;
-            fetch(getGasEndpoint_(), {
-              method: "POST", keepalive: canKeepalive, redirect: "follow",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: bodyStr
-            });
-          } catch (e) {}
-        };
+  cleanupGeminiMedia_();
+  if ((!attDirtyPending_ && !saveDirtyAfterFlight_) || !state.sessionToken) return;
+  if (attSaveTimer_) { clearTimeout(attSaveTimer_); attSaveTimer_ = null; }
+  attDirtyPending_ = false;
+  saveDirtyAfterFlight_ = false;
+  try {
+    const pay = getSerializableState(false);
+    pay.preserveAssets = true;
+    if (isManagerUser()) pay.expectedVersion = state.dataVersion;
+    const bodyStr = JSON.stringify(Object.assign({}, pay, { sessionToken: state.sessionToken }));
+    const canKeepalive = bodyStr.length < 58000;
+    fetch(getGasEndpoint_(), {
+      method: "POST", keepalive: canKeepalive, redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: bodyStr
+    });
+  } catch (e) {}
+};
         window.addEventListener("pagehide", flushKeepaliveOnExit_);
         window.addEventListener("beforeunload", flushKeepaliveOnExit_);
       }
