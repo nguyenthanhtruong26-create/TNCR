@@ -2805,7 +2805,9 @@
           positions: state.positions, staffList: state.staffList, staffCodes: state.staffCodes, staffTitles: state.staffTitles,
           attStaffList: state.attStaffList, attStaffTitles: state.attStaffTitles,
           holidaysByDate: state.holidaysByDate, registrations: state.registrations, assignments: state.assignments, attendance: state.attendance,
-          dutySwaps: state.dutySwaps, compLeaveLogs: state.compLeaveLogs
+          dutySwaps: state.dutySwaps, compLeaveLogs: state.compLeaveLogs,
+          maternityLeaves: state.maternityLeaves || [],
+          secondments: state.secondments || []
         };
         if (isAdminUser() || !state.currentUser) {
           base.marqueeConfig = normalizeMarqueeConfig_(state.marqueeConfig);
@@ -2886,6 +2888,8 @@
         if (p.assignments) state.assignments = Object.assign({}, p.assignments);
         if (Array.isArray(p.dutySwaps)) state.dutySwaps = p.dutySwaps.slice();
         if (Array.isArray(p.compLeaveLogs)) state.compLeaveLogs = p.compLeaveLogs.slice();
+        if (Array.isArray(p.maternityLeaves)) state.maternityLeaves = p.maternityLeaves.slice();
+        if (Array.isArray(p.secondments)) state.secondments = p.secondments.slice();
         if (p.attendance && typeof p.attendance === "object" && !Array.isArray(p.attendance)) state.attendance = Object.assign({}, p.attendance);
         renderAppLogos();
       }
@@ -4046,37 +4050,154 @@ saveDirtyAfterFlight_ = false;
           if (!staff || !startDate || !endDate || startDate > endDate) { showToast("Kiểm tra lại nhân viên và khoảng ngày hợp lệ.", true); return; }
           if (mode === "tc" && !targetDept) { showToast("Vui lòng nhập tên khoa nhận tăng cường.", true); return; }
           const rec = { id: (mode === "ts" ? "ts_" : "tc_") + Date.now(), staff, startDate, endDate, targetDept: mode === "tc" ? targetDept : "", note, status: "active" };
-          if (mode === "ts") { if (!Array.isArray(state.maternityLeaves)) state.maternityLeaves = []; state.maternityLeaves.push(rec); }
-          else { if (!Array.isArray(state.secondments)) state.secondments = []; state.secondments.push(rec); }
-          saveState(); renderAll(); renderList();
+          saveSpecialLeaveWithRollback_(mode, rec, renderList);
           showToast(mode === "ts" ? ("Đã lưu nghỉ Thai sản cho " + staff) : ("Đã lưu Tăng cường khoa " + targetDept + " cho " + staff));
         });
         switchMode("ts");
       }
 
-      function renderAssignSwapReminders_() {
-        const box = document.getElementById("assignSwapReminderBox");
-        if (!box) return;
-        const dk = state.workDate;
-        const items = [];
-        (state.dutySwaps || []).forEach(sw => {
-          if (!sw || sw.status !== "approved") return;
-          if (sw.swapType === "two_days") {
-            const dNext = getNextDateKey(sw.dateA);
-            if (dk === sw.dateA) {
-              items.push("🔁 <strong>Đổi trực lấy 2 ngày làm (" + formatDisplayDate(sw.dateA) + "):</strong> <strong>" + esc(sw.staffA) + "</strong> trực đêm 16H thay <strong>" + esc(sw.staffB) + "</strong> • <strong>" + esc(sw.staffB) + "</strong> đi làm ban ngày thay <strong>" + esc(sw.staffA) + "</strong> (Ngày trực).");
-            } else if (dk === dNext) {
-              items.push("🔁 <strong>Đổi trực lấy 2 ngày làm (từ ca trực " + formatDisplayDate(sw.dateA) + "):</strong> <strong>" + esc(sw.staffB) + "</strong> đi làm ban ngày thay <strong>" + esc(sw.staffA) + "</strong> (Ngày ra trực — không xếp " + esc(sw.staffB) + " vào Ra Trực).");
-            }
-          } else if (sw.swapType === "one_way" && sw.oneWayScope === "day" && dk === sw.dateA) {
-            items.push("🔁 <strong>Làm thay 1 chiều (" + formatDisplayDate(sw.dateA) + "):</strong> <strong>" + esc(sw.staffA) + "</strong> làm hành chính ban ngày thay <strong>" + esc(sw.staffB) + "</strong>.");
-          }
-        });
-        if (!items.length) { box.innerHTML = ""; box.classList.add("hidden"); return; }
-        box.innerHTML = items.map(x => "<div>" + x + "</div>").join("");
-        box.classList.remove("hidden");
-      }
+      /* ==================== V6.8.8 PATCH: TS/TC PERSIST, X+1 B-REMINDER & S3->T16-R WARNING ==================== */
 
+// 1. Helper mô tả đơn nghỉ của B (hỗ trợ cả ngày 1.0 và nửa ngày AM/PM)
+function getStaffLeaveSummaryOnDate_(staffName, dk) {
+  if (!staffName || !dk) return null;
+  const matches = (state.registrations || []).filter(
+    r => r && r.staff === staffName && r.date === dk && r.status !== "Từ chối"
+  );
+  if (!matches.length) return null;
+  const parts = matches.map(r => {
+    const kind = r.type === "P" ? "Nghỉ phép (P)" : "Nghỉ bù (B)";
+    const sess = r.session === "AM" ? "Sáng 0.5" : (r.session === "PM" ? "Chiều 0.5" : "Cả ngày 1.0");
+    return kind + " • " + sess + (r.status !== "Đã duyệt" ? " [Chờ duyệt]" : "");
+  });
+  return {
+    count: matches.length,
+    isFullDay: matches.some(r => r.session !== "AM" && r.session !== "PM"),
+    label: parts.join("; ")
+  };
+}
+
+// 2. Helper cảnh báo riêng cho trường hợp A đang S3 nhận trực đêm -> ngày X+1 mang thẻ T16-R và tối X+1 vẫn có tua trực
+function getOneWayPostDayWarnings_(cfg) {
+  const warns = [];
+  if (!cfg || cfg.swapType !== "one_way" || cfg.oneWayScope === "day") return warns;
+  const sA = String(cfg.staffA || "").trim();
+  const sB = String(cfg.staffB || "").trim();
+  const dX = String(cfg.dateA || "").trim();
+  if (!sA || !dX) return warns;
+
+  const dNext = getNextDateKey(dX);
+  const phaseAtX = (typeof getStaffCyclePhaseOnDate_ === "function") ? getStaffCyclePhaseOnDate_(sA, dX) : "";
+  const phaseAtNext = (dNext && typeof getStaffCyclePhaseOnDate_ === "function") ? getStaffCyclePhaseOnDate_(sA, dNext) : "";
+
+  if (phaseAtX === "S3" || phaseAtNext === "T16") {
+    warns.push(
+      "⚠️ Cảnh báo S3 → T16-R: " + sA + " đang ở pha S3 ngày " + formatDisplayDate(dX) +
+      ". Ngày ra trực " + (dNext ? formatDisplayDate(dNext) : "X+1") +
+      " sẽ gắn thẻ T16-R (ban ngày nghỉ ra trực, tối vẫn có tua trực đêm đúng chu kỳ)."
+    );
+  }
+  if (dNext && sB) {
+    const bLeave = getStaffLeaveSummaryOnDate_(sB, dNext);
+    if (bLeave) {
+      warns.push(
+        "ℹ️ Ngày ra trực " + formatDisplayDate(dNext) + ": " + sB +
+        " đang có đơn " + bLeave.label + " → B được nghỉ, ĐDT xếp người khác làm hành chính thay " + sA + "."
+      );
+    } else {
+      warns.push(
+        "ℹ️ Ngày ra trực " + formatDisplayDate(dNext) + ": Nhắc " + sB +
+        " đi làm hành chính thay " + sA + "."
+      );
+    }
+  }
+  return warns;
+}
+
+// 3. Cập nhật renderAssignSwapReminders_ (nhắc B ngày X+1 + báo nếu B nghỉ P/B / nửa ngày)
+function renderAssignSwapReminders_() {
+  const box = document.getElementById("assignSwapReminderBox");
+  if (!box) return;
+  const dk = state.workDate;
+  const items = [];
+  (state.dutySwaps || []).forEach(sw => {
+    if (!sw || sw.status !== "approved") return;
+    if (sw.swapType === "two_days") {
+      const dNext = getNextDateKey(sw.dateA);
+      if (dk === sw.dateA) {
+        items.push(
+          "🔁 <strong>Đổi trực lấy 2 ngày làm (" + formatDisplayDate(sw.dateA) + "):</strong> <strong>" +
+          esc(sw.staffA) + "</strong> trực đêm 16H thay <strong>" + esc(sw.staffB) +
+          "</strong> • <strong>" + esc(sw.staffB) + "</strong> đi làm ban ngày thay <strong>" + esc(sw.staffA) + "</strong> (Ngày trực)."
+        );
+      } else if (dk === dNext) {
+        const bLeave = getStaffLeaveSummaryOnDate_(sw.staffB, dNext);
+        if (bLeave) {
+          items.push(
+            "🔁 <strong>Đổi trực lấy 2 ngày làm (từ ca trực " + formatDisplayDate(sw.dateA) + "):</strong> <strong>" +
+            esc(sw.staffB) + "</strong> có đơn <strong>" + esc(bLeave.label) + "</strong> ngày " + formatDisplayDate(dNext) +
+            " — <strong>" + esc(sw.staffB) + " nghỉ theo đơn</strong>, ĐDT phân người khác làm thay cho <strong>" + esc(sw.staffA) + "</strong> (Ngày ra trực)."
+          );
+        } else {
+          items.push(
+            "🔁 <strong>Đổi trực lấy 2 ngày làm (từ ca trực " + formatDisplayDate(sw.dateA) + "):</strong> <strong>" +
+            esc(sw.staffB) + "</strong> đi làm ban ngày thay <strong>" + esc(sw.staffA) +
+            "</strong> (Ngày ra trực — không xếp " + esc(sw.staffB) + " vào Ra Trực)."
+          );
+        }
+      }
+    } else if (sw.swapType === "one_way" && sw.oneWayScope === "day" && dk === sw.dateA) {
+      items.push(
+        "🔁 <strong>Làm thay 1 chiều (" + formatDisplayDate(sw.dateA) + "):</strong> <strong>" +
+        esc(sw.staffA) + "</strong> làm hành chính ban ngày thay <strong>" + esc(sw.staffB) + "</strong>."
+      );
+    } else if (sw.swapType === "one_way" && sw.oneWayScope !== "day") {
+      const dNext = getNextDateKey(sw.dateA);
+      if (dNext && dk === dNext) {
+        const bLeave = getStaffLeaveSummaryOnDate_(sw.staffB, dNext);
+        if (bLeave) {
+          items.push(
+            "⚠️ <strong>Đổi trực 1 chiều (ngày ra trực " + formatDisplayDate(dNext) + " sau ca " + formatDisplayDate(sw.dateA) + "):</strong> <strong>" +
+            esc(sw.staffB) + "</strong> có đơn <strong>" + esc(bLeave.label) + "</strong> — <strong>" +
+            esc(sw.staffB) + " được nghỉ</strong>, ĐDT phân người khác làm hành chính thay <strong>" + esc(sw.staffA) + "</strong>."
+          );
+        } else {
+          items.push(
+            "🔁 <strong>Đổi trực 1 chiều (ngày ra trực " + formatDisplayDate(dNext) + " sau ca " + formatDisplayDate(sw.dateA) + "):</strong> Nhắc <strong>" +
+            esc(sw.staffB) + "</strong> đi làm hành chính thay <strong>" + esc(sw.staffA) + "</strong>."
+          );
+        }
+      }
+    }
+  });
+  if (!items.length) { box.innerHTML = ""; box.classList.add("hidden"); return; }
+  box.innerHTML = items.map(x => "<div>" + x + "</div>").join("");
+  box.classList.remove("hidden");
+}
+
+// 4. Patch lưu/đọc TS & TC an toàn (có rollback nếu saveState lỗi/conflict)
+function saveSpecialLeaveWithRollback_(mode, rec, renderListFn) {
+  const prevTs = (state.maternityLeaves || []).slice();
+  const prevTc = (state.secondments || []).slice();
+  if (mode === "ts") {
+    state.maternityLeaves = prevTs.concat(rec);
+  } else {
+    state.secondments = prevTc.concat(rec);
+  }
+  renderAll();
+  if (typeof renderListFn === "function") renderListFn();
+  saveState({
+    onOk: () => showToast(mode === "ts" ? ("Đã lưu nghỉ Thai sản cho " + rec.staff) : ("Đã lưu Tăng cường khoa " + rec.targetDept + " cho " + rec.staff)),
+    onFail: res => {
+      if (!(res && res.conflict)) {
+        state.maternityLeaves = prevTs;
+        state.secondments = prevTc;
+        renderAll();
+        if (typeof renderListFn === "function") renderListFn();
+      }
+    }
+  });
+}
       function updateCompLeaveHintInRegister_() {
         const el = document.getElementById("compLeaveBalanceHint");
         const typeEl = document.getElementById("leaveTypeSelect");
@@ -4232,6 +4353,10 @@ saveDirtyAfterFlight_ = false;
             staffA: sA, staffB: sB,
             dateA: dAEl.value, dateB: dBEl.value
           });
+          if (swapType === "one_way" && scopeVal !== "day") {
+       getOneWayPostDayWarnings_({ swapType: swapType, oneWayScope: scopeVal, staffA: sA, staffB: sB, dateA: dAEl.value })
+         .forEach(w => { if (warns.indexOf(w) === -1) warns.push(w); });
+     }
           const cBox = document.getElementById("swConflictBox");
           if (warns.length) {
             cBox.innerHTML = warns.map(w => '<div>' + esc(w) + '</div>').join("");
@@ -4420,7 +4545,8 @@ saveDirtyAfterFlight_ = false;
               switchSwTab("list");
             });
           };
-          const severeWarns = evaluateDutySwapConflicts_(payloadObj).filter(w => String(w).indexOf("⚠️") === 0);
+          const allSwWarns = evaluateDutySwapConflicts_(payloadObj).concat(getOneWayPostDayWarnings_(payloadObj));
+     const severeWarns = allSwWarns.filter(w => String(w).indexOf("⚠️") === 0);
           if (severeWarns.length) {
             const wHtml = '<div class="swap-conflict-box" style="margin-bottom:8px;">' + severeWarns.map(w => '<div>' + esc(w) + '</div>').join("") + '</div><p>Bạn vẫn muốn ' + (instantApprove ? '<strong>Duyệt &amp; Cập nhật ngay</strong>' : '<strong>Gửi phiếu đổi trực</strong>') + ' dù có cảnh báo trên?</p>';
             openV68Confirm_("⚠️ Cảnh báo xung đột lịch đổi trực", wHtml, executeSubmit, instantApprove ? "✅ Vẫn duyệt ngay" : "📤 Vẫn gửi phiếu", "Quay lại", "btn btn-amber");
