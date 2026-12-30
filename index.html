@@ -1068,6 +1068,16 @@
     html[data-theme="dark"] .halfday-opt-btn.active { border-color: #2dd4bf; background: #143638; color: #ccfbf1; }
     @media (min-width: 640px) { .halfday-sheet-overlay { align-items: center; padding: 16px; } .halfday-sheet-box { border-radius: 18px; border: 1px solid var(--bd-card); } }
 
+
+    .duty-badge{display:inline-flex;align-items:center;padding:1px 6px;margin-left:5px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.35;vertical-align:middle;border:1px solid transparent;white-space:nowrap}
+    .duty-badge--night{background:#fee2e2;color:#991b1b;border-color:#fca5a5}
+    .duty-badge--post{background:#ffedd5;color:#9a3412;border-color:#fdba74}
+    .duty-badge--cycle{background:#ccfbf1;color:#115e59;border-color:#5eead4}
+    .duty-badge--swap{background:#ede9fe;color:#5b21b6;border-color:#c4b5fd}
+    .duty-badge--sub-duty{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+    .duty-badge--leave-ts{background:#fce7f3;color:#9d174d;border-color:#f9a8d4}
+    .duty-badge--secondment{background:#e0f2fe;color:#075985;border-color:#7dd3fc}
+    .duty-badge--hc{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
 </style>
 </head>
 <body>
@@ -1425,7 +1435,7 @@
           <div class="date-controls">
             <input id="summarySearchInput" type="text" placeholder="🔍 Tìm tên hoặc MSNV..." style="max-width:220px;" />
             <button id="toggleSummaryForStaffBtn" type="button" class="btn btn-slate btn-sm hidden">👁 Nhân viên: Đang ẩn</button>
-            <button id="summaryCompLeaveBtn" type="button" class="btn btn-amber btn-sm hidden">➕ Sổ ngày bù</button>
+            <button id="summaryCompLeaveBtn" type="button" class="btn btn-amber btn-sm hidden">➕ Sổ ngày bù</button><button id="summarySpecialLeaveBtn" type="button" class="btn btn-indigo btn-sm hidden">🤰 TS / 🏥 TC</button>
             <button id="exportSummaryExcelBtn" type="button" class="btn btn-primary btn-sm hidden">📊 Xuất Excel Phép</button>
           </div>
         </div>
@@ -1460,7 +1470,7 @@
         <div class="table-wrap"><table><thead><tr><th>STT</th><th>MSNV</th><th>Họ và tên</th><th>Quyền</th><th class="text-center">Popup PC</th><th class="text-center">Phép năm (P)</th><th>Mật khẩu</th><th class="text-right">Thao tác</th></tr></thead><tbody id="adminStaffTableBody"></tbody></table></div>
 
         <details class="collapsible-panel">
-          <summary><span>⚙ Kiểm soát hoạt động Popup Phân công vị trí (8 công tắc)</span><span class="tag tag-green">Hiện: <strong id="adminPcVisibleCount">0</strong> • Ẩn: <strong id="adminPcHiddenCount">0</strong></span></summary>
+          <summary><span>⚙ Kiểm soát hoạt động Popup Phân công vị trí (9 công tắc)</span><span class="tag tag-green">Hiện: <strong id="adminPcVisibleCount">0</strong> • Ẩn: <strong id="adminPcHiddenCount">0</strong></span></summary>
           <div class="collapsible-body">
             <div class="toolbar">
               <p class="helper-text" style="margin:0;">Quyết định quy tắc lọc ẩn/hiện, gợi ý xoay vòng Trực 16H cách 5 ngày và kiêm nhiệm trong Popup phân công cho toàn khoa.</p>
@@ -1474,7 +1484,7 @@
               <label class="assign-cfg-toggle"><input id="cfgSeparateTruc16FromDay" type="checkbox" /><span><strong>5. Tách riêng Trực 16H khỏi vị trí ban ngày</strong><br/><span class="helper-text" style="margin:0;">NV Trực 16H đêm vẫn hiện khi chia phòng ban ngày</span></span></label>
               <label class="assign-cfg-toggle"><input id="cfgPinStarSuggestions" type="checkbox" checked /><span><strong>6. Ghim gợi ý ★ lên đầu danh sách</strong><br/><span class="helper-text" style="margin:0;">D-1 cho vị trí thường, D-5 cho Trực 16H</span></span></label>
               <label class="assign-cfg-toggle"><input id="cfgAutoPreselectTruc16Cycle5" type="checkbox" checked /><span><strong>7. Tự tích sẵn kíp Trực 16H cách 5 ngày</strong><br/><span class="helper-text" style="margin:0;">Tự tích kíp D-5 khi mở Popup Trực 16H trống</span></span></label>
-              <label class="assign-cfg-toggle"><input id="cfgAllowTwoPositions" type="checkbox" checked /><span><strong>8. Cho phép chế độ kiêm nhiệm (2 vị trí)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ ẩn ô chọn "2 vị trí" trong Popup</span></span></label>
+              <label class="assign-cfg-toggle"><input id="cfgAllowTwoPositions" type="checkbox" checked /><span><strong>8. Cho phép chế độ kiêm nhiệm (2 vị trí)</strong><br/><span class="helper-text" style="margin:0;">Tắt sẽ ẩn ô chọn "2 vị trí" trong Popup</span></span></label><label class="assign-cfg-toggle"><input id="cfgShowDutyBadges" type="checkbox" checked /><span><strong>9. Hiện thẻ chu kỳ trực (T16/RT/S1–S3, TS, TC)</strong><br/><span class="helper-text" style="margin:0;">Tắt để ẩn toàn bộ thẻ trên bảng, popup &amp; poster Zalo</span></span></label>
             </div>
             <div class="date-controls">
               <button id="saveAssignPopupCfgBtn" type="button" class="btn btn-indigo btn-sm">💾 Lưu cấu hình Popup Phân công</button>
@@ -1700,7 +1710,8 @@
         separateTruc16FromDay: false,
         pinStarSuggestions: true,
         autoPreselectTruc16Cycle5: true,
-        allowTwoPositions: true
+        allowTwoPositions: true,
+        showDutyBadges: true
       };
       const now = new Date(), pad2 = n => String(n).padStart(2, "0"), formatDateKey = (y, m, d) => y + "-" + pad2(m) + "-" + pad2(d);
       const todayKey = formatDateKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -1772,7 +1783,7 @@
         staffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
         attStaffList: TEMPLATE_DEC_SEED.map(x => x.name), attStaffTitles: Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, x.title])),
         headNurses: [DEFAULT_HEAD_NURSE], staffPasswords: {}, bioStatus: {}, gasUrl: DEFAULT_GAS_URL,
-        holidaysByDate: {}, registrations: [], assignments: {}, dutySwaps: [], compLeaveLogs: [],
+        holidaysByDate: {}, registrations: [], assignments: {}, dutySwaps: [], compLeaveLogs: [], maternityLeaves: [], secondments: [],
         attendance: { "2026-12": Object.fromEntries(TEMPLATE_DEC_SEED.map(x => [x.name, Object.assign({}, x.marks)])) },
         checkedAttStaff: [], currentUser: null, sessionToken: "", selectedDates: [],
         listScope: "year", listPosterStaff: "", activeTab: "register", notifications: [], messages: [], onlineCount: 0, onlineUsers: [],
@@ -2137,7 +2148,8 @@
           separateTruc16FromDay: b("separateTruc16FromDay", DEFAULT_ASSIGN_POPUP_CONFIG.separateTruc16FromDay),
           pinStarSuggestions: b("pinStarSuggestions", DEFAULT_ASSIGN_POPUP_CONFIG.pinStarSuggestions),
           autoPreselectTruc16Cycle5: b("autoPreselectTruc16Cycle5", DEFAULT_ASSIGN_POPUP_CONFIG.autoPreselectTruc16Cycle5),
-          allowTwoPositions: b("allowTwoPositions", DEFAULT_ASSIGN_POPUP_CONFIG.allowTwoPositions)
+          allowTwoPositions: b("allowTwoPositions", DEFAULT_ASSIGN_POPUP_CONFIG.allowTwoPositions),
+          showDutyBadges: b("showDutyBadges", DEFAULT_ASSIGN_POPUP_CONFIG.showDutyBadges)
         };
       }
       function sanitizeAssignHiddenStaff_(rawArr) {
@@ -2165,6 +2177,7 @@
         setCb("cfgPinStarSuggestions", cfg.pinStarSuggestions);
         setCb("cfgAutoPreselectTruc16Cycle5", cfg.autoPreselectTruc16Cycle5);
         setCb("cfgAllowTwoPositions", cfg.allowTwoPositions);
+        setCb("cfgShowDutyBadges", cfg.showDutyBadges);
       }
       function readAssignPopupFormConfig_() {
         const getCb = (id, defVal) => { const el = document.getElementById(id); return el ? !!el.checked : defVal; };
@@ -2176,7 +2189,8 @@
           separateTruc16FromDay: getCb("cfgSeparateTruc16FromDay", false),
           pinStarSuggestions: getCb("cfgPinStarSuggestions", true),
           autoPreselectTruc16Cycle5: getCb("cfgAutoPreselectTruc16Cycle5", true),
-          allowTwoPositions: getCb("cfgAllowTwoPositions", true)
+          allowTwoPositions: getCb("cfgAllowTwoPositions", true),
+          showDutyBadges: getCb("cfgShowDutyBadges", true)
         });
       }
       function getDateOffsetKey_(dk, deltaDays) {
@@ -3885,6 +3899,139 @@
         });
       }
 
+      
+      const DUTY_CYCLE_5_ = ["T16", "RT", "S1", "S2", "S3"];
+      function isDutyBadgeEnabled_() {
+        const cfg = state && state.assignPopupConfig;
+        return (cfg && typeof cfg.showDutyBadges === "boolean") ? cfg.showDutyBadges : true;
+      }
+      function isMaternityLeave_(staff, dk) {
+        const name = String(staff || "").trim();
+        if (!name || !dk) return false;
+        const list = Array.isArray(state.maternityLeaves) ? state.maternityLeaves : [];
+        return list.some(r => r && r.staff === name && String(r.status || "active") !== "ended" && r.startDate <= dk && dk <= r.endDate);
+      }
+      function getActiveSecondment_(staff, dk) {
+        const name = String(staff || "").trim();
+        if (!name || !dk) return null;
+        const list = Array.isArray(state.secondments) ? state.secondments : [];
+        return list.find(r => r && r.staff === name && String(r.status || "active") !== "ended" && r.startDate <= dk && dk <= r.endDate) || null;
+      }
+      function findLatestAnchorA_(dk, staff) {
+        for (let off = 0; off <= 14; off++) {
+          const cand = getDateOffsetKey_(dk, -off);
+          if (cand && hasNightDutyOnDate_(staff, cand)) return { anchor: cand, step: off };
+        }
+        return null;
+      }
+      function resolveStaffDutyBadge_(name, dk) {
+        if (!isDutyBadgeEnabled_()) return null;
+        const staff = String(name || "").trim();
+        if (!staff || !dk) return { code: "HC", tone: "hc" };
+        if (isMaternityLeave_(staff, dk)) return { code: "TS", tone: "leave-ts", title: "Nghỉ thai sản / hậu sản" };
+        const sec = getActiveSecondment_(staff, dk);
+        if (sec) return { code: "TC", tone: "secondment", title: "Tăng cường " + (sec.targetDept || "khoa khác") };
+        const swaps = Array.isArray(state.dutySwaps) ? state.dutySwaps : [];
+        const twoDay = swaps.find(sw => sw && sw.status === "approved" && sw.swapType === "two_days" && sw.staffB === staff && (sw.dateA === dk || getNextDateKey(sw.dateA) === dk));
+        if (twoDay) return { code: twoDay.dateA === dk ? "T16.s" : "RT.s", tone: "sub-duty" };
+        const isNightToday = hasNightDutyOnDate_(staff, dk);
+        const d1 = getDateOffsetKey_(dk, -1), d2 = getDateOffsetKey_(dk, -2);
+        const prev1 = findLatestAnchorA_(d1, staff);
+        if (isNightToday && prev1) {
+          const c1 = DUTY_CYCLE_5_[prev1.step % 5];
+          if (c1 === "S1") return { code: "S1T", tone: "swap" };
+          if (c1 === "S2") return { code: "S2T", tone: "swap" };
+          if (c1 === "S3") return { code: "S3T", tone: "swap" };
+        }
+        if (d1 && hasNightDutyOnDate_(staff, d1)) {
+          const base1 = findLatestAnchorA_(getDateOffsetKey_(d1, -1), staff);
+          const cB1 = base1 ? DUTY_CYCLE_5_[base1.step % 5] : "";
+          if (cB1 === "S1") return { code: "S2R", tone: "swap" };
+          if (cB1 === "S2") return { code: "S3R", tone: "swap" };
+          if (cB1 === "S3") return { code: "T16R", tone: "swap" };
+        }
+        if (d2 && hasNightDutyOnDate_(staff, d2)) {
+          const base2 = findLatestAnchorA_(getDateOffsetKey_(d2, -1), staff);
+          const cB2 = base2 ? DUTY_CYCLE_5_[base2.step % 5] : "";
+          if (cB2 === "S1") return { code: "S3", tone: "cycle" };
+          if (cB2 === "S2") return { code: "T16", tone: "night" };
+          if (cB2 === "S3") return { code: "RT", tone: "post" };
+        }
+        const hit = findLatestAnchorA_(dk, staff);
+        if (hit && !isMaternityLeave_(staff, hit.anchor) && !getActiveSecondment_(staff, hit.anchor)) {
+          const code = DUTY_CYCLE_5_[hit.step % 5];
+          return { code: code, tone: code === "T16" ? "night" : (code === "RT" ? "post" : "cycle") };
+        }
+        return { code: "HC", tone: "hc" };
+      }
+      function renderStaffBadgeHtml_(name, dk) {
+        const b = resolveStaffDutyBadge_(name, dk);
+        if (!b) return "";
+        const ttl = b.title ? (' title="' + esc(b.title) + '"') : "";
+        return '<span class="duty-badge duty-badge--' + b.tone + '"' + ttl + '>' + esc(b.code) + '</span>';
+      }
+      function openSpecialLeaveModal_() {
+        if (!isManagerUser()) { showToast("Chỉ ĐDT hoặc Admin mới quản lý Thai sản / Tăng cường.", true); return; }
+        let mode = "ts";
+        const bodyHtml =
+          '<div class="v68-subtabs">' +
+            '<button type="button" id="spTabTs" class="v68-subtab-btn active">🤰 Thai sản / Hậu sản (TS)</button>' +
+            '<button type="button" id="spTabTc" class="v68-subtab-btn">🏥 Tăng cường khoa khác (TC)</button>' +
+          '</div>' +
+          '<div class="field"><label for="spStaffSel">Nhân viên</label><select id="spStaffSel">' + state.staffList.map(n => '<option value="' + esc(n) + '">' + esc(n) + '</option>').join("") + '</select></div>' +
+          '<div id="spDeptWrap" class="field hidden"><label for="spTargetDept">Khoa nhận tăng cường <span class="req">*</span></label><input id="spTargetDept" type="text" placeholder="Ví dụ: Hồi sức, Cấp cứu, Ngoại tổng quát..." /></div>' +
+          '<div class="form-row-2col">' +
+            '<div class="field"><label for="spStartDate">Từ ngày <span class="req">*</span></label><input id="spStartDate" type="date" value="' + esc(todayKey) + '" /></div>' +
+            '<div class="field"><label for="spEndDate">Đến ngày <span class="req">*</span></label><input id="spEndDate" type="date" value="' + esc(todayKey) + '" /></div>' +
+          '</div>' +
+          '<div class="field"><label for="spNote">Ghi chú</label><input id="spNote" type="text" placeholder="Ghi chú thêm (tùy chọn)..." /></div>' +
+          '<button type="button" id="spSaveBtn" class="btn btn-primary btn-full">💾 Lưu khoảng ngày</button>' +
+          '<div style="margin-top:12px;"><strong style="font-size:13px;">Danh sách đang lưu</strong><div id="spListWrap" class="comm-list" style="max-height:30vh;"></div></div>';
+        openModal("🤰 Thai sản (TS) & 🏥 Tăng cường khoa khác (TC)", bodyHtml, [{ label: "Đóng", className: "btn btn-slate" }]);
+        const renderList = () => {
+          const arr = (mode === "ts" ? (state.maternityLeaves || []) : (state.secondments || [])).slice().reverse();
+          const wrap = document.getElementById("spListWrap");
+          if (!arr.length) { wrap.innerHTML = '<div class="helper-text">Chưa có bản ghi nào.</div>'; return; }
+          wrap.innerHTML = arr.map(it =>
+            '<div class="comm-item"><div class="comm-item-head"><strong>' + esc(it.staff) +
+            (mode === "tc" ? (' <span class="tag tag-blue">' + esc(it.targetDept || "Khoa khác") + '</span>') : ' <span class="tag tag-rose">TS</span>') +
+            '</strong><span class="comm-item-meta">' + formatDisplayDate(it.startDate) + ' → ' + formatDisplayDate(it.endDate) +
+            ' <button type="button" class="btn btn-rose btn-xs" data-sp-del="' + esc(it.id) + '">Xóa</button></span></div>' +
+            (it.note ? '<div class="helper-text">' + esc(it.note) + '</div>' : '') + '</div>'
+          ).join("");
+          wrap.querySelectorAll("[data-sp-del]").forEach(b => b.addEventListener("click", () => {
+            const id = b.dataset.spDel;
+            if (mode === "ts") state.maternityLeaves = (state.maternityLeaves || []).filter(x => x.id !== id);
+            else state.secondments = (state.secondments || []).filter(x => x.id !== id);
+            saveState(); renderAll(); renderList();
+          }));
+        };
+        const switchMode = m => {
+          mode = m;
+          document.getElementById("spTabTs").classList.toggle("active", m === "ts");
+          document.getElementById("spTabTc").classList.toggle("active", m === "tc");
+          document.getElementById("spDeptWrap").classList.toggle("hidden", m !== "tc");
+          renderList();
+        };
+        document.getElementById("spTabTs").addEventListener("click", () => switchMode("ts"));
+        document.getElementById("spTabTc").addEventListener("click", () => switchMode("tc"));
+        document.getElementById("spSaveBtn").addEventListener("click", () => {
+          const staff = document.getElementById("spStaffSel").value;
+          const startDate = document.getElementById("spStartDate").value;
+          const endDate = document.getElementById("spEndDate").value;
+          const targetDept = (document.getElementById("spTargetDept").value || "").trim();
+          const note = (document.getElementById("spNote").value || "").trim();
+          if (!staff || !startDate || !endDate || startDate > endDate) { showToast("Kiểm tra lại nhân viên và khoảng ngày hợp lệ.", true); return; }
+          if (mode === "tc" && !targetDept) { showToast("Vui lòng nhập tên khoa nhận tăng cường.", true); return; }
+          const rec = { id: (mode === "ts" ? "ts_" : "tc_") + Date.now(), staff, startDate, endDate, targetDept: mode === "tc" ? targetDept : "", note, status: "active" };
+          if (mode === "ts") { if (!Array.isArray(state.maternityLeaves)) state.maternityLeaves = []; state.maternityLeaves.push(rec); }
+          else { if (!Array.isArray(state.secondments)) state.secondments = []; state.secondments.push(rec); }
+          saveState(); renderAll(); renderList();
+          showToast(mode === "ts" ? ("Đã lưu nghỉ Thai sản cho " + staff) : ("Đã lưu Tăng cường khoa " + targetDept + " cho " + staff));
+        });
+        switchMode("ts");
+      }
+
       function renderAssignSwapReminders_() {
         const box = document.getElementById("assignSwapReminderBox");
         if (!box) return;
@@ -5270,7 +5417,7 @@
               : '<div class="pos-note-sub" style="color:var(--emerald-800);font-style:normal;">Đề xuất từ ' + esc(draftTruc.sourceLabel) + ' (chưa lưu Sheet)</div>';
             return '<div class="pos-card pos-card-draft" data-open-pos="' + esc(pos) + '">' +
               '<div class="pos-card-head"><span>' + esc(pos) + ' <span class="tag tag-amber">Nháp D-5</span></span><span class="tag tag-amber">' + dNames.length + ' NV</span></div>' +
-              '<div>' + (dNames.length ? dNames.map(n => '<span class="pos-assign-pill">' + esc(n) + '</span>').join("") : '<span class="helper-text">Không có NV khả dụng — bấm Sửa để chọn</span>') + '</div>' +
+              '<div>' + (dNames.length ? dNames.map(n => '<span class="pos-assign-pill">' + esc(n) + renderStaffBadgeHtml_(n, state.workDate) + '</span>').join("") : '<span class="helper-text">Không có NV khả dụng — bấm Sửa để chọn</span>') + '</div>' +
               skipHtml +
               '<div class="pos-draft-actions">' +
                 '<button type="button" class="btn btn-primary btn-xs" data-commit-truc16="1">✓ Xác nhận &amp; Lưu</button>' +
@@ -5279,7 +5426,7 @@
               '</div></div>';
           }
           const isMgrCard = isManagerUser();
-          return '<div class="pos-card' + (isMgrCard ? '' : ' pos-card-readonly') + '" data-open-pos="' + esc(pos) + '"><div class="pos-card-head"><span>' + esc(pos) + '</span><span class="tag tag-pos">' + items.length + ' NV</span></div><div>' + (items.length ? items.map(it => '<span class="pos-assign-pill">' + esc(it.staff) + '</span>').join("") : '<span class="helper-text">' + (isMgrCard ? 'Nhấn để chọn NV' : 'Chưa phân công') + '</span>') + '</div>' + (note ? '<div class="pos-note-sub">Ghi chú: ' + esc(note) + '</div>' : '') + '</div>';
+          return '<div class="pos-card' + (isMgrCard ? '' : ' pos-card-readonly') + '" data-open-pos="' + esc(pos) + '"><div class="pos-card-head"><span>' + esc(pos) + '</span><span class="tag tag-pos">' + items.length + ' NV</span></div><div>' + (items.length ? items.map(it => '<span class="pos-assign-pill">' + esc(it.staff) + renderStaffBadgeHtml_(it.staff, state.workDate) + '</span>').join("") : '<span class="helper-text">' + (isMgrCard ? 'Nhấn để chọn NV' : 'Chưa phân công') + '</span>') + '</div>' + (note ? '<div class="pos-note-sub">Ghi chú: ' + esc(note) + '</div>' : '') + '</div>';
         }).join("");
         if (isManagerUser()) {
           board.querySelectorAll("[data-open-pos]").forEach(c => c.addEventListener("click", () => openPositionPopup(c.dataset.openPos)));
@@ -5297,7 +5444,7 @@
         const q = (document.getElementById("assignMatrixSearch") && document.getElementById("assignMatrixSearch").value) || "";
         document.getElementById("assignMatrixBody").innerHTML = state.staffList.filter(n => matchesStaffQuery(n, q)).map((n, i) => {
           const ps = state.positions.filter(p => (dayMap[p] || []).some(x => x.staff === n));
-          return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[n] || "") + '</td><td>' + esc(n) + '</td><td>' + (l.some(r => r.staff === n) ? "Nghỉ" : "Làm") + '</td><td class="text-center">' + ps.length + '</td><td>' + esc(ps.join(", ")) + '</td></tr>';
+          return '<tr><td>' + (i + 1) + '</td><td>' + esc(state.staffCodes[n] || "") + '</td><td>' + esc(n) + renderStaffBadgeHtml_(n, state.workDate) + '</td><td>' + (l.some(r => r.staff === n) ? "Nghỉ" : "Làm") + '</td><td class="text-center">' + ps.length + '</td><td>' + esc(ps.join(", ")) + '</td></tr>';
         }).join("");
       }
 
@@ -5865,7 +6012,7 @@
 
         const cards = activePositions.map(({ pos, items }) => {
           const note = (items[0] && items[0].note) || "";
-          const namesText = items.map(x => "• " + x.staff).join("\n");
+          const namesText = items.map(x => { const b = resolveStaffDutyBadge_(x.staff, state.workDate); return "• " + x.staff + (b ? (" [" + b.code + "]") : ""); }).join("\n");
           mCtx.font = "600 14.5px Arial";
           const nameLines = [];
           namesText.split("\n").forEach(seg => {
@@ -6259,6 +6406,8 @@
         if (expSummaryExcelBtn) expSummaryExcelBtn.classList.toggle("hidden", !isMgr);
         const sumCompBtn = document.getElementById("summaryCompLeaveBtn");
         if (sumCompBtn) sumCompBtn.classList.toggle("hidden", !isMgr);
+        const spLeaveBtnRole = document.getElementById("summarySpecialLeaveBtn");
+        if (spLeaveBtnRole) spLeaveBtnRole.classList.toggle("hidden", !isMgr);
         const togSumBtn = document.getElementById("toggleSummaryForStaffBtn");
         if (togSumBtn) {
           togSumBtn.classList.toggle("hidden", !isAdminUser());
@@ -6740,6 +6889,7 @@
         const attSwBtn = document.getElementById("attDutySwapShortcutBtn"); if (attSwBtn) attSwBtn.addEventListener("click", () => openDutySwapModal_("list"));
         const banClBtn = document.getElementById("bannerCompLeaveBtn"); if (banClBtn) banClBtn.addEventListener("click", () => openCompLeaveModal_("add"));
         const sumClBtn = document.getElementById("summaryCompLeaveBtn"); if (sumClBtn) sumClBtn.addEventListener("click", () => openCompLeaveModal_("manage"));
+        const spLeaveBtn = document.getElementById("summarySpecialLeaveBtn"); if (spLeaveBtn) spLeaveBtn.addEventListener("click", openSpecialLeaveModal_);
         document.getElementById("openAiBtn").addEventListener("click", openGeminiModal);
         document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
 
